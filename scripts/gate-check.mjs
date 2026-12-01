@@ -42,9 +42,10 @@ assert.equal(auth.searchParams.get("code_challenge_method"), "S256");
 assert.equal(auth.searchParams.get("redirect_uri"), `${base}/login/callback`);
 assert.match(r.headers.get("set-cookie"), /gmc_login=.*HttpOnly/i);
 
-// callback without valid state → 401 page, no session
+// callback without valid state → sign-in-failed page, no session
 r = await get("/login/callback?code=x&state=y");
-assert.equal(r.status, 401);
+// GMC redirects to its /sign-in-failed page; GMC-B and GMC-C answer with their own 401 page.
+assert.ok(r.status === 401 || (r.status === 303 && /\/sign-in-failed$/.test(r.headers.get("location"))), `callback rejected (${r.status})`);
 assert.equal(r.headers.get("set-cookie") ?? "", "");
 
 // tampered session → still blocked; valid session → content served
@@ -55,6 +56,10 @@ assert.equal(r.status, 200, "signed-in page served");
 assert.match(await r.text(), homeText);
 r = await get(assets[0], { cookie });
 assert.equal(r.status, 200, "signed-in video served");
-assert.equal((await get("/logout")).headers.get("set-cookie")?.includes(`${SESSION_COOKIE}=;`) ?? false, true, "logout clears session");
+r = await get("/logout");
+assert.equal(r.headers.get("set-cookie")?.includes(`${SESSION_COOKIE}=;`) ?? false, true, "logout clears session");
+// Blocks IAM keeps its own login, so going back to /login would sign the person straight in again.
+assert.doesNotMatch(r.headers.get("location") ?? "", /\/login$/, "logout doesn't bounce to sign-in");
+assert.equal(r.headers.get("x-nextjs-cache"), null, "logout runs per request (not prerendered)");
 
 console.log("gate self-check: all assertions passed");

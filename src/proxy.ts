@@ -4,7 +4,11 @@ import { config as authConfig, SESSION_COOKIE, unseal, type Session } from "@/li
 // The whole site is private (client request): every page, video, image and map file needs a signed-in session.
 // Only the sign-in routes and Next's own code bundles (no content) are reachable without one.
 // Without login configuration: local development stays open; a production build fails closed.
+// Client request (Dec 2026): the site is public for now. Set to false to require sign-in again.
+const PUBLIC = true;
+
 export async function proxy(request: NextRequest) {
+  if (PUBLIC) return NextResponse.next();
   const c = authConfig();
   if (!c) {
     if (process.env.NODE_ENV !== "production") return NextResponse.next();

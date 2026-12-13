@@ -51,7 +51,7 @@ export function Partners() {
     ))
 
   return (
-    <section ref={root} id="partners" className={s.partners}>
+    <section ref={root} id="partners" className={s.partners} data-nav="solid">
       <canvas ref={topo} className={s.topo} aria-hidden />
 
       <header className={s.head}>

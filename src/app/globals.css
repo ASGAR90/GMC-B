@@ -12,8 +12,9 @@
   --c-stone: #a89f95;
 
   /* From the reference recording (home intro + hero). */
-  --c-paper: #ece4ce;
-  --c-paper-light: #f5eed4;
+  /* cream, kept close to white (was #ece4ce / #f5eed4) */
+  --c-paper: #f5f0e4;
+  --c-paper-light: #fbf8ef;
   --c-brown: #4b4034;
   --c-brown-soft: #5c5344;
   --c-route: #8c826c;
@@ -22,12 +23,15 @@
   /* Section colour after the welcome dissolve: a deep terracotta from the GMC logo, dark enough for cream body text (about 4.6:1). */
   --c-terra: #b04e2a;
 
-  --font-sans: var(--font-display), system-ui, sans-serif;
-  --font-title: var(--font-title-face), var(--font-display), sans-serif;
-  --font-big: var(--font-big-face), var(--font-display), sans-serif;
-  --font-script: var(--font-script-face), cursive;
-  --font-code: var(--font-mono), ui-monospace, monospace;
-  --font-dzongkha: var(--font-dz), serif;
+  /* Three typefaces (src/styles/fonts.ts): Lora for titles, Inter for text, Baltime for the accent lines. */
+  --font-sans: var(--font-inter), system-ui, sans-serif; /* body and description text, navigation */
+  --font-title: var(--font-inter), system-ui, sans-serif; /* buttons, labels, small headings */
+  --font-big: var(--font-lora), Georgia, serif; /* the display titles */
+  /* accent lines */
+  --font-script: var(--font-baltime), cursive;
+  --font-code: ui-monospace, monospace; /* debug HUD only: the system's monospace, nothing loaded */
+  /* The Dzongkha language link: neither face has Tibetan script, so the system's own font draws it. */
+  --font-dzongkha: var(--font-inter), 'Kailasa', 'Microsoft Himalaya', 'Noto Serif Tibetan', serif;
 
   --gutter: clamp(16px, 4vw, 56px);
   --ease-breath: cubic-bezier(0.22, 0.61, 0.36, 1);

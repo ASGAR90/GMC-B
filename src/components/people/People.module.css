@@ -1,6 +1,6 @@
 /* Chapter 06 · The People, on the cream paper (after the cream Stories page).
-   Layout from the team-page reference: heading top-left; each group a row with its name on the left
-   and three tall portraits on the right, name and role under each. */
+   Heading top-left, the co-chief executives beside it, the directors in one row below; name and role
+   under each portrait. */
 
 .people {
   position: relative;
@@ -21,11 +21,19 @@
   pointer-events: none;
 }
 
+/* About one to one-and-a-half screens tall: on wide screens the heading sits top-left with the co-chief
+   executives to its right (both start on the same top line), and the seven directors fill two rows below,
+   left-aligned. One 5-column grid sets every portrait to the same width; each group's own grid repeats it. */
 .inner {
-  --label: minmax(0, 1fr);
-  --cards: minmax(0, 2.6fr);
+  --cols: 5;
   --gap: clamp(14px, 1.7vw, 32px);
   position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: clamp(36px, 6vh, 72px);
+  /* the heading and the co-chief executives share one top line */
+  align-items: start;
   max-width: 1440px;
   margin: 0 auto;
 }
@@ -33,6 +41,7 @@
 /* ── Heading, left-aligned (the About heading style) ───── */
 
 .head {
+  grid-column: 1 / span 3;
   max-width: 44em;
 }
 
@@ -51,14 +60,14 @@
   font-weight: 400;
   -webkit-text-stroke: 0.022em currentColor;
   paint-order: stroke fill;
-  font-size: clamp(44px, min(6.4vw, 11vh), 120px);
+  font-size: clamp(40px, min(5.2vw, 9.5vh), 104px);
   line-height: 0.92;
   letter-spacing: -0.005em;
   text-transform: uppercase;
 }
 
 .chair {
-  margin: clamp(18px, 2.8vh, 32px) 0 0;
+  margin: clamp(14px, 2.2vh, 26px) 0 0;
   font-family: var(--font-title);
   font-weight: 800;
   font-size: var(--fs-label);
@@ -74,49 +83,56 @@
   line-height: 1.5;
 }
 
-/* ── Groups: name on the left, portraits on the right ─── */
+/* ── Groups: a small title over each group's portraits ── */
 
 .group {
-  display: grid;
-  grid-template-columns: var(--label) var(--cards);
-  column-gap: var(--gap);
-  margin-top: clamp(48px, 8vh, 96px);
+  min-width: 0;
 }
 
-.group + .group {
-  padding-top: clamp(40px, 6vh, 72px);
+.group[data-group='executive'] {
+  grid-column: 4 / span 2;
+}
+
+.group[data-group='board'] {
+  grid-column: 1 / -1;
+  padding-top: clamp(24px, 3.5vh, 40px);
   border-top: 1px solid rgb(75 64 52 / 0.14);
 }
 
 .groupTitle {
   display: flex;
-  flex-direction: column;
-  margin: 0;
+  flex-wrap: wrap;
+  column-gap: 0.3em;
+  margin: 0 0 clamp(12px, 1.8vh, 20px);
   font-family: var(--font-big);
   font-weight: 400;
-  font-size: clamp(24px, 2.3vw, 44px);
-  line-height: 1.02;
+  font-size: clamp(18px, 1.5vw, 28px);
+  line-height: 1.05;
   text-transform: uppercase;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(36px, 5vh, 56px) var(--gap);
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: clamp(24px, 3.5vh, 40px) var(--gap);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.group[data-group='executive'] .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .person {
   min-width: 0;
 }
 
-/* Tall rounded portrait (the reference's 6:7). */
+/* Rounded portrait, 5:6 (a little shorter than the reference's 6:7). */
 .portrait {
-  --r: clamp(14px, 1.3vw, 22px);
+  --r: clamp(12px, 1.2vw, 20px);
   position: relative;
-  aspect-ratio: 6 / 7;
+  aspect-ratio: 5 / 6;
   overflow: hidden;
   border-radius: var(--r);
   /* A warm studio ground: the photos' white backdrops multiply into it, so they all sit on one colour. */
@@ -138,29 +154,45 @@
 }
 
 .name {
-  margin: 0.75em 0 0;
+  margin: 0.6em 0 0;
   font-family: var(--font-big);
-  font-size: clamp(20px, 1.7vw, 32px);
-  line-height: 1.05;
+  font-size: clamp(17px, 1.45vw, 26px);
+  line-height: 1.1;
 }
 
 .role {
-  margin: 0.5em 0 0;
+  margin: 0.4em 0 0;
   font-family: var(--font-title);
   font-weight: 800;
-  font-size: var(--fs-label);
+  font-size: clamp(10px, 0.82vw, 14px);
   line-height: 1.35;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--c-terra);
 }
 
+/* Narrower screens: heading on top, then four portraits across (two on phones); the co-chiefs take two
+   of those columns so every portrait stays the same size. */
 @media (max-width: 1000px) {
-  .group {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: clamp(20px, 3vh, 32px);
+  .inner {
+    --cols: 4;
+    row-gap: clamp(28px, 4vh, 48px);
   }
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .head,
+  .group[data-group='executive'],
+  .group[data-group='board'] {
+    grid-column: 1 / -1;
+  }
+  .group[data-group='executive'] .grid {
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  }
+  .role {
+    font-size: var(--fs-label);
+  }
+}
+
+@media (max-width: 560px) {
+  .inner {
+    --cols: 2;
   }
 }

@@ -19,16 +19,32 @@ export const header = {
   /** Shown instead when the header sits over the cream welcome page. */
   logoOnLight: '/images/gmc-logo-color.png',
   logoLabel: 'Gelephu Mindfulness City',
-  /** Left side of the header. Inquiry is the investor's way in. */
-  navLeft: [
-    { label: 'Inquiry', icon: 'mail' as const, href: '#inquiry' },
-    { label: 'Search', icon: 'search' as const, href: '#search' },
-  ],
+  /** Left side of the header: the Authority's name as a wordmark, then Search. */
+  brand: { label: 'GMCA', title: 'Gelephu Mindfulness City Authority', href: '#about-gmca' },
+  navLeft: [{ label: 'Search', icon: 'search' as const, href: '#search' }],
+  /** The slim row above the header (the Authority's links and the language switch): hidden for now. */
+  topRow: false,
   nav: [
     { label: 'Industries', icon: 'outline' as const, href: '#industries' },
     { label: '3D Map', icon: 'map' as const, href: '#map' },
   ],
   menuLabel: 'Menu',
+  /**
+   * The top row (wide screens, over the hero): the Authority on the left, its institutional links and the
+   * language switch on the right. Links are PLACEHOLDER anchors until those pages exist, except
+   * Leadership, which goes to the People section.
+   */
+  authority: { short: 'GMCA', full: 'Gelephu Mindfulness City Authority' },
+  utility: [
+    { label: 'About GMCA', href: '#about-gmca' },
+    { label: 'Leadership', href: '#people' },
+    { label: 'Offices', href: '#offices' },
+    { label: 'Legislation', href: '#legislation' },
+    { label: 'Notices', href: '#notices' },
+    { label: 'Publications', href: '#publications' },
+    { label: 'Immigration', href: '#immigration' },
+    { label: 'Contact', href: '#contact' },
+  ],
 }
 
 export const hero = {
@@ -43,6 +59,9 @@ export const hero = {
   },
   scrollCue: 'Scroll to explore',
   sound: 'Video sound',
+  /** The sound toggle, bottom left: a speaker and "Turn on" / "Turn off" in small caps. */
+  soundTurnOn: 'Turn on',
+  soundTurnOff: 'Turn off',
   unmute: 'Turn the video sound on',
   mute: 'Turn the video sound off',
   /**
@@ -88,9 +107,19 @@ export const weave = {
 export const about = {
   script: 'About',
   heading: ['A land of forest,', 'rivers and', 'mindful living'],
-  body: [
-    'Gelephu Mindfulness City sits in the southern plains of Bhutan, between Royal Manas National Park and Phibsoo Wildlife Sanctuary.',
-    'Placeholder: a second paragraph about the journey through the city, the places along the way, and what visitors and investors will find there.',
+  /**
+   * One picture and one short line per sector, in the same order as `stops`; they change as the line
+   * reaches each sector. Pictures: the client renders also used in Stories. Lines are PLACEHOLDER copy.
+   */
+  sectors: [
+    { image: '/images/gmc/stupa.jpg', text: 'Monasteries, retreats and quiet places for practice, at the heart of a city built around mindfulness.' },
+    { image: '/images/gmc/meditation-courtyard.jpg', text: 'Care for body and mind together, from traditional medicine to modern clinics and wellness retreats.' },
+    { image: '/images/gmc/campus-stream.jpg', text: 'Campuses and research that bring universities from around the world together with Bhutan\u2019s own ways of learning.' },
+    { image: '/images/gmc/rice-fields.jpg', text: 'Farming and forestry that grow food and timber while keeping the plains and the forest in balance.' },
+    { image: '/images/gmc/bridge-hall-interior.jpg', text: 'Hydropower, solar and geothermal energy, and the technologies built on clean power.' },
+    { image: '/images/gmc/campus-park.jpg', text: 'A financial centre for green and digital finance, under the region\u2019s own laws.' },
+    { image: '/images/gmc/airport-night.jpg', text: 'The air and land links that connect the city to the region and to the world.' },
+    { image: '/images/gmc/hotel-street.jpg', text: 'Journeys through forest, rivers and the city itself, for visitors who come to slow down.' },
   ],
   /**
    * The eight priority sectors (gmc.bt, checked 23 Nov 2026), in order around the GMC outline.
@@ -143,6 +172,8 @@ export const vision = {
  * Pictures: client renders in /images/gmc (24 Nov 2026). Full-screen backgrounds use only the 2000px-wide ones.
  */
 export const invest = {
+  /** The one full-screen picture behind all four figures (shown still and whole). */
+  statsBackground: '/images/gmc/masterplan-aerial.jpg',
   stats: [
     {
       value: '4,046',
@@ -150,7 +181,6 @@ export const invest = {
       label: 'Special Administrative Region',
       source: 'gmc.bt',
       asOf: '23 Nov 2026',
-      background: '/images/gmc/masterplan-aerial.jpg',
       photo: '/images/gmc/district-aerial.jpg',
     },
     {
@@ -158,7 +188,6 @@ export const invest = {
       label: 'Rivers crossing the site',
       source: 'Illustrative demo data',
       asOf: 'TBC',
-      background: '/images/gmc/airport-night.jpg',
       photo: '/images/gmc/dam-valley.jpg',
     },
     {
@@ -166,7 +195,6 @@ export const invest = {
       label: 'Projects under construction',
       source: 'Illustrative demo data',
       asOf: 'TBC',
-      background: '/images/gmc/campus-stream.jpg',
       photo: '/images/gmc/river-bridge.jpg',
     },
     {
@@ -174,7 +202,6 @@ export const invest = {
       label: 'Trees in the nursery',
       source: 'Illustrative demo data',
       asOf: 'TBC',
-      background: '/images/gmc/stupa.jpg',
       photo: '/images/gmc/timber-landmark.jpg',
     },
   ],
@@ -221,15 +248,21 @@ export const stories = {
   prev: 'Prev',
   next: 'Next',
   navNoun: 'sector',
+  /**
+   * Vision / Today: each story's render (the vision) can be switched to a photo of its site as it is now.
+   * The `today` photos are PLACEHOLDERS (one stand-in photo for all eight) until real site photos arrive;
+   * the note says so on screen.
+   */
+  compare: { vision: 'Vision', today: 'Today', label: 'Show the vision or the site today', note: 'Placeholder photo · site photos to come' },
   items: [
-    { name: 'Spiritual', image: '/images/gmc/stupa.jpg', href: '#story-spiritual' },
-    { name: 'Health and Wellness', image: '/images/gmc/meditation-courtyard.jpg', href: '#story-wellness' },
-    { name: 'Education and Knowledge', image: '/images/gmc/campus-stream.jpg', href: '#story-education' },
-    { name: 'Agri-Tech and Forestry', image: '/images/gmc/rice-fields.jpg', href: '#story-agritech' },
-    { name: 'Green Energy and Technologies', image: '/images/gmc/bridge-hall-interior.jpg', href: '#story-energy' },
-    { name: 'Finance and Digital Assets', image: '/images/gmc/campus-park.jpg', href: '#story-finance' },
-    { name: 'Aviation and Logistics', image: '/images/gmc/airport-night.jpg', href: '#story-aviation' },
-    { name: 'Tourism', image: '/images/gmc/hotel-street.jpg', href: '#story-tourism' },
+    { name: 'Spiritual', image: '/images/gmc/stupa.jpg', href: '#story-spiritual', today: '/images/hero-video-poster.jpg' },
+    { name: 'Health and Wellness', image: '/images/gmc/meditation-courtyard.jpg', href: '#story-wellness', today: '/images/hero-video-poster.jpg' },
+    { name: 'Education and Knowledge', image: '/images/gmc/campus-stream.jpg', href: '#story-education', today: '/images/hero-video-poster.jpg' },
+    { name: 'Agri-Tech and Forestry', image: '/images/gmc/rice-fields.jpg', href: '#story-agritech', today: '/images/hero-video-poster.jpg' },
+    { name: 'Green Energy and Technologies', image: '/images/gmc/bridge-hall-interior.jpg', href: '#story-energy', today: '/images/hero-video-poster.jpg' },
+    { name: 'Finance and Digital Assets', image: '/images/gmc/campus-park.jpg', href: '#story-finance', today: '/images/hero-video-poster.jpg' },
+    { name: 'Aviation and Logistics', image: '/images/gmc/airport-night.jpg', href: '#story-aviation', today: '/images/hero-video-poster.jpg' },
+    { name: 'Tourism', image: '/images/gmc/hotel-street.jpg', href: '#story-tourism', today: '/images/hero-video-poster.jpg' },
   ],
 }
 
@@ -490,6 +523,29 @@ export const footer = {
     { name: 'X', href: '#x' },
     { name: 'Instagram', href: '#instagram' },
   ] as { name: 'Facebook' | 'X' | 'Instagram'; href: string }[],
+}
+
+/**
+ * The choice between the King's address and About, as a split screen: Explore (keep scrolling: it takes
+ * over the screen and leads into About) or Experience (opens the 3D map). Copy is PLACEHOLDER.
+ * Images: client render /images/gmc/district-aerial.jpg; a still of the 3D map (/3d-map/fallback.webp).
+ */
+export const choice = {
+  explore: {
+    script: 'Explore',
+    title: ['Walk through', 'the city'],
+    body: 'Keep scrolling for the land, the eight sectors and the people building GMC.',
+    cue: 'Scroll to explore',
+    image: '/images/gmc/district-aerial.jpg',
+  },
+  experience: {
+    script: 'Experience',
+    title: ['Fly over', 'GMC in 3D'],
+    body: 'The whole region in three dimensions: its hills, its rivers and the city as planned.',
+    cta: 'Open the 3D map',
+    href: '#map',
+    image: '/3d-map/fallback.webp',
+  },
 }
 
 /** The full-screen 3D map (the GMC City 3D Section build, served from /3d-map), opened from "3D Map". */

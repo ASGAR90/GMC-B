@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PillButton } from '@/components/ui/PillButton'
 import { stories } from '@/content/home'
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
-import { headerZone, setOnCream } from '@/lib/headerTheme'
+import { headerZone } from '@/lib/headerTheme'
 import type { Outline } from '@/lib/outline'
 import { ridgeProfile } from '@/lib/pathPoints'
 
@@ -52,7 +52,7 @@ function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w: numb
  *   progress dashes on top, and along the bottom a pathway (the GMC outline's ridge, in the yellow
  *   route line) with a round stop per story; the current stop sits large in the middle.
  *   Changing story dissolves the picture away in islands, as the loader does.
- * It waits pinned underneath while the Investor block above dissolves away (Invest.tsx).
+ * It follows the Take part section as an ordinary section (no pin).
  */
 export function Stories({ outline }: { outline: Outline }) {
   const root = useRef<HTMLElement>(null)
@@ -63,9 +63,11 @@ export function Stories({ outline }: { outline: Outline }) {
   const textRef = useRef<HTMLDivElement>(null)
   const hintRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
+  // Vision (the render) or Today (the site as it is now), for the current story.
+  const [mode, setMode] = useState<'vision' | 'today'>('vision')
 
   // Mutable state used by the imperative parts.
-  const st = useRef({ pos: N, busy: false, dissolve: null as Dissolve | null, inView: false, hover: false })
+  const st = useRef({ pos: N, busy: false, dissolve: null as Dissolve | null, inView: false, hover: false, today: false })
   const timer = useRef<gsap.core.Tween | null>(null)
   const goRef = useRef<(d: number, to?: number) => void>(() => undefined)
 
@@ -130,18 +132,74 @@ export function Stories({ outline }: { outline: Outline }) {
         scaleX: 1,
         duration: AUTOPLAY,
         ease: 'none',
-        paused: !st.current.inView || st.current.hover,
+        paused: !st.current.inView || st.current.hover || st.current.today,
         onComplete: () => goRef.current(1),
       },
     )
   }, [])
 
   /** Move by d stories (or to an index with `to`). The picture dissolves away into the next one. */
+  /** Cuts `img` (what is on screen now) away in islands over whatever has just been put underneath it. */
+  const veilAway = useCallback((img: HTMLImageElement) => {
+    const S = st.current
+    const c = card.current
+    const cv = veil.current
+    const ctx = cv?.getContext('2d')
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced || !S.dissolve || !c || !cv || !ctx || !img.complete) return
+    S.busy = true
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    cv.width = Math.round(c.clientWidth * dpr)
+    cv.height = Math.round(c.clientHeight * dpr)
+    const dissolve = S.dissolve
+    const paint = (t: number) => {
+      ctx.globalCompositeOperation = 'source-over'
+      ctx.clearRect(0, 0, cv.width, cv.height)
+      drawCover(ctx, img, cv.width, cv.height)
+      if (t > 0) {
+        ctx.globalCompositeOperation = 'destination-out'
+        ctx.imageSmoothingEnabled = true
+        ctx.drawImage(dissolve.render(openAt(t)), 0, 0, cv.width, cv.height)
+      }
+    }
+    paint(0)
+    cv.style.visibility = 'visible'
+    const p = { t: 0 }
+    gsap.to(p, {
+      t: 1,
+      duration: 1,
+      ease: 'none',
+      onUpdate: () => paint(p.t),
+      onComplete: () => {
+        cv.style.visibility = 'hidden'
+        S.busy = false
+      },
+    })
+  }, [])
+
+  /** Vision ↔ Today for the current story: the picture on screen breaks away onto the other one. */
+  const show = useCallback(
+    (next: 'vision' | 'today') => {
+      const S = st.current
+      const c = card.current
+      if (S.busy || (next === 'today') === S.today || !c) return
+      const shown = S.today
+        ? c.querySelector<HTMLImageElement>(`.${s.today} img`)
+        : c.querySelector<HTMLImageElement>(`.${s.photo}[data-i="${mod(S.pos, N)}"] img`)
+      S.today = next === 'today'
+      setMode(next)
+      if (shown) veilAway(shown)
+      // Autoplay waits while the site is shown as it is today.
+      if (S.today) timer.current?.pause()
+      else if (S.inView && !S.hover) timer.current?.play()
+    },
+    [veilAway],
+  )
+
   const go = useCallback(
     (d: number, to?: number) => {
       const S = st.current
       const c = card.current
-      const cv = veil.current
       const from = mod(S.pos, N)
       const target = to ?? mod(from + d, N)
       if (target === from || S.busy) return
@@ -152,42 +210,19 @@ export function Stories({ outline }: { outline: Outline }) {
       S.pos += delta
 
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const oldImg = c?.querySelector<HTMLImageElement>(`.${s.photo}[data-i="${from}"] img`)
-      const ctx = cv?.getContext('2d')
-      if (!reduced && S.dissolve && c && cv && ctx && oldImg?.complete) {
-        S.busy = true
-        const dpr = Math.min(window.devicePixelRatio || 1, 2)
-        cv.width = Math.round(c.clientWidth * dpr)
-        cv.height = Math.round(c.clientHeight * dpr)
-        const dissolve = S.dissolve
-        const paint = (t: number) => {
-          ctx.globalCompositeOperation = 'source-over'
-          ctx.clearRect(0, 0, cv.width, cv.height)
-          drawCover(ctx, oldImg, cv.width, cv.height)
-          if (t > 0) {
-            ctx.globalCompositeOperation = 'destination-out'
-            ctx.imageSmoothingEnabled = true
-            ctx.drawImage(dissolve.render(openAt(t)), 0, 0, cv.width, cv.height)
-          }
-        }
-        paint(0)
-        cv.style.visibility = 'visible'
-        const p = { t: 0 }
-        gsap.to(p, {
-          t: 1,
-          duration: 1,
-          ease: 'none',
-          onUpdate: () => paint(p.t),
-          onComplete: () => {
-            cv.style.visibility = 'hidden'
-            S.busy = false
-          },
-        })
+      // What is on screen now (the today photo if Today is showing) is what breaks away.
+      const shown = S.today
+        ? c?.querySelector<HTMLImageElement>(`.${s.today} img`)
+        : c?.querySelector<HTMLImageElement>(`.${s.photo}[data-i="${from}"] img`)
+      if (shown) veilAway(shown)
+      if (S.today) {
+        S.today = false
+        setMode('vision')
       }
       setActive(target)
       placeStrip(reduced)
     },
-    [placeStrip],
+    [placeStrip, veilAway],
   )
 
   useEffect(() => {
@@ -226,17 +261,6 @@ export function Stories({ outline }: { outline: Outline }) {
       draw()
       window.addEventListener('resize', draw)
 
-      // Wait pinned, still, under the Investor block while it dissolves away (CSS pulls this section up).
-      let waitPin: ScrollTrigger | null = null
-      if (!reduced) {
-        waitPin = ScrollTrigger.create({
-          trigger: el,
-          start: 'top top',
-          end: () => `+=${window.innerHeight}`,
-          pin: true,
-          invalidateOnRefresh: true,
-        })
-      }
 
       // Build the islands field for the picture changes once the section is close.
       ScrollTrigger.create({
@@ -251,14 +275,10 @@ export function Stories({ outline }: { outline: Outline }) {
         },
       })
 
-      // The photo card: light header while it is under the header (the cream heading above it keeps dark).
+      // Header: light while the photo card is under it, brown over the cream heading above it. (The card's
+      // zone is registered first, so it wins while both are under the header.)
       const offZone = headerZone(c, 'light')
-      ScrollTrigger.create({
-        trigger: c,
-        pinnedContainer: reduced ? undefined : el,
-        start: 'top top+=40',
-        onLeaveBack: () => setOnCream(true),
-      })
+      const offHeadZone = headerZone(el, 'dark')
 
       // Autoplay runs like a social-media story: on its own while the card is on screen, paused only
       // while it is pressed and held.
@@ -268,7 +288,7 @@ export function Stories({ outline }: { outline: Outline }) {
       }
       const onRelease = () => {
         st.current.hover = false
-        if (st.current.inView) timer.current?.play()
+        if (st.current.inView && !st.current.today) timer.current?.play()
       }
       c.addEventListener('pointerdown', onHold)
       c.addEventListener('pointerup', onRelease)
@@ -285,19 +305,17 @@ export function Stories({ outline }: { outline: Outline }) {
         hint.dataset.show = String(on && !hintDone)
       }
 
-      // "Landed": the Investor block above has finished dissolving and the card is well on screen. Read
-      // from the card's own box on every scroll (start/end positions of triggers inside this pinned section
-      // come out wrong, so they are not used here). Drives autoplay and the swipe hint.
+      // "Landed": the card is well on screen, read from its own box on every scroll. Drives autoplay and
+      // the swipe hint.
       let landed = false
       const checkLanded = () => {
         const r = c.getBoundingClientRect()
         const vh = window.innerHeight
-        const free = !waitPin || window.scrollY >= waitPin.end - 1
-        const now = free && r.top < vh * 0.75 && r.bottom > vh * 0.3
+        const now = r.top < vh * 0.75 && r.bottom > vh * 0.3
         if (now === landed) return
         landed = now
         st.current.inView = now
-        if (now && !st.current.hover) timer.current?.play()
+        if (now && !st.current.hover && !st.current.today) timer.current?.play()
         else timer.current?.pause()
         setHint(now)
       }
@@ -331,6 +349,7 @@ export function Stories({ outline }: { outline: Outline }) {
 
       return () => {
         offZone()
+        offHeadZone()
         cancelled = true
         timer.current?.kill()
         window.removeEventListener('resize', draw)
@@ -348,7 +367,7 @@ export function Stories({ outline }: { outline: Outline }) {
 
   const story = items[active]!
   return (
-    <section ref={root} id="stories" className={s.stories}>
+    <section ref={root} id="stories" className={s.stories} data-nav="solid">
       <canvas ref={topo} className={s.topo} aria-hidden />
 
       <header className={s.head}>
@@ -364,7 +383,7 @@ export function Stories({ outline }: { outline: Outline }) {
         <p className={s.body}>{stories.body}</p>
       </header>
 
-      <div ref={card} className={s.card} aria-roledescription="carousel" aria-label="Sector stories">
+      <div ref={card} className={s.card} data-nav="glass" aria-roledescription="carousel" aria-label="Sector stories">
         {/* All pictures stacked; the current one on top. */}
         {items.map((it, i) => (
           <div key={it.name} className={s.photo} data-i={i} data-on={i === active} aria-hidden={i !== active}>
@@ -372,6 +391,11 @@ export function Stories({ outline }: { outline: Outline }) {
             <img src={it.image} alt="" loading={i < 2 ? 'eager' : 'lazy'} />
           </div>
         ))}
+        {/* Today: the current story's site as it is now, over the render when switched on. */}
+        <div className={s.today} data-on={mode === 'today'} aria-hidden={mode !== 'today'}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={story.today} alt="" loading="lazy" />
+        </div>
         {/* The outgoing picture, cut away in islands over the new one. */}
         <canvas ref={veil} className={s.veil} aria-hidden />
         <div className={s.shade} aria-hidden />
@@ -392,6 +416,20 @@ export function Stories({ outline }: { outline: Outline }) {
             </button>
           ))}
         </div>
+
+        {/* Vision / Today: the render, or the site as it is now. */}
+        <div className={s.compare} data-mode={mode} role="group" aria-label={stories.compare.label}>
+          <span className={s.thumb} aria-hidden />
+          <button type="button" aria-pressed={mode === 'vision'} onClick={() => show('vision')}>
+            {stories.compare.vision}
+          </button>
+          <button type="button" aria-pressed={mode === 'today'} onClick={() => show('today')}>
+            {stories.compare.today}
+          </button>
+        </div>
+        <p className={s.compareNote} data-on={mode === 'today'} aria-hidden={mode !== 'today'}>
+          {stories.compare.note}
+        </p>
 
         <div ref={textRef} className={s.text} aria-live="polite">
           <h3 className={s.storyTitle}>{story.name}</h3>

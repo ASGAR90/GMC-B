@@ -18,10 +18,11 @@
   font-family: var(--font-sans);
 }
 
-/* Pulled up behind the pinned Zhabtog section: its height + the one screen its dissolve takes. */
-@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+/* Pulled up behind the pinned Investor sectors block (its height + the one screen its dissolve takes), so
+   this picture waits underneath while that orange block breaks into islands over it. */
+@media (prefers-reduced-motion: no-preference) {
   .thread {
-    margin-top: calc(-1 * max(100svh, 640px) - var(--screen, 100vh));
+    margin-top: calc(-100svh - var(--screen, 100vh));
   }
 }
 

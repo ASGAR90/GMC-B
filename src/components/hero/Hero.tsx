@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { PillButton } from '@/components/ui/PillButton'
 import { hero } from '@/content/home'
 import { gsap, useGSAP } from '@/lib/gsap'
+import { setNav } from '@/lib/headerSurface'
 import { setHeroGone } from '@/lib/headerTheme'
 import { useExperience } from '@/lib/store'
 
@@ -98,7 +99,11 @@ export function Hero() {
               scrub: true,
               pin: true,
               pinSpacing: false,
-              onUpdate: (self) => setHeroGone(self.progress > 0.55),
+              onUpdate: (self) => {
+                setHeroGone(self.progress > 0.55)
+                // glass over the footage; once the card has flown off, the cream page under it decides
+                setNav(root.current, self.progress > 0.55 ? '' : 'glass')
+              },
               // The sound toggle stays fixed bottom-left while the hero is on screen, and goes with it.
               onLeave: () => {
                 video.current?.pause()
@@ -151,7 +156,7 @@ export function Hero() {
   const media = hero.media
   return (
     <>
-      <section ref={root} id="top" className={s.hero}>
+      <section ref={root} id="top" className={s.hero} data-nav="glass">
         <div className={s.card}>
           <div className={s.media}>
             {media?.type === 'video' && (
@@ -220,7 +225,7 @@ export function Hero() {
         </div>
       </section>
 
-      {/* Sound on: the bars move like a level meter. Off: they lie flat as a row of dashes. */}
+      {/* Sound toggle, bottom left: the moving bars and "Turn on" / "Turn off". */}
       {media?.type === 'video' && (
         <button
           ref={soundBtn}
@@ -232,11 +237,13 @@ export function Hero() {
           aria-label={hero.sound}
           title={muted ? hero.unmute : hero.mute}
         >
+          {/* The first wave icon: bars that move like a level meter with sound on, flat dashes with it off. */}
           <span className={s.bars} aria-hidden>
             {[0, 1, 2, 3, 4].map((i) => (
               <i key={i} />
             ))}
           </span>
+          <span className={s.soundVerb}>{muted ? hero.soundTurnOn : hero.soundTurnOff}</span>
         </button>
       )}
     </>

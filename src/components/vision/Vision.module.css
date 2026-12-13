@@ -6,16 +6,10 @@
   min-height: 100vh;
   min-height: 100svh;
   overflow: hidden;
-  background: var(--c-paper);
-  color: var(--c-brown);
+  /* The same orange ground as the Welcome before it and About after it, so the three read as one story. */
+  background: var(--c-terra);
+  color: var(--c-hero-text);
   font-family: var(--font-sans);
-}
-
-/* Pulled up behind the pinned About section: its height + the one screen its dissolve takes. */
-@media (prefers-reduced-motion: no-preference) {
-  .vision {
-    margin-top: calc(-1 * var(--screen, 100vh) - max(100svh, 560px));
-  }
 }
 
 .topo {
@@ -23,7 +17,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.7;
+  opacity: 0.6;
   pointer-events: none;
 }
 
@@ -52,24 +46,31 @@
   font-size: clamp(26px, 2.3vw, 48px);
 }
 
+/* The small line between the script and the title. Lora, like the title (a heading block uses two faces:
+   Baltime for the accent, Lora for the rest); kept apart from the title by size, a medium weight and
+   wide-spaced capitals. */
 .kicker {
   margin-top: 0.75em;
-  font-weight: 700;
-  font-size: var(--fs-label);
-  letter-spacing: 0.04em;
+  font-family: var(--font-big);
+  font-weight: 500;
+  font-size: calc(var(--fs-label) * 1.05);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 .title {
+  /* one line: the two words side by side */
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  flex-direction: row;
+  justify-content: center;
+  column-gap: 0.25em;
+  white-space: nowrap;
   margin: clamp(10px, 1.6vh, 24px) 0 0;
   font-family: var(--font-big);
   font-weight: 400;
   -webkit-text-stroke: 0.022em currentColor;
   paint-order: stroke fill;
-  font-size: min(9vw, 13vh);
+  font-size: min(5.4vw, 8.5vh);
   line-height: 0.9;
   letter-spacing: -0.005em;
   text-transform: uppercase;
@@ -86,7 +87,7 @@
   width: 100%;
   height: auto;
   border-radius: clamp(14px, 1.4vw, 28px);
-  box-shadow: 0 18px 50px -24px rgb(75 64 52 / 0.45);
+  box-shadow: 0 18px 50px -24px rgb(40 18 8 / 0.6);
 }
 
 .credit {
@@ -94,7 +95,7 @@
   font-size: var(--fs-meta);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--c-brown-soft);
+  color: rgb(246 237 211 / 0.75);
 }
 
 .quote {
@@ -122,7 +123,7 @@
 
 @media (max-width: 700px) {
   .title {
-    font-size: 13vw;
+    font-size: 9.5vw;
   }
   .figure {
     width: min(78vw, 420px);

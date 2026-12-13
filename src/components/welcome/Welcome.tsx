@@ -9,11 +9,20 @@ import { setWelcomeColoured } from '@/lib/headerTheme'
 import { Dissolve } from '../intro/dissolve'
 import { drawTopo } from '../intro/topo'
 import s from './Welcome.module.css'
+import { poppyState, WelcomePoppy } from './WelcomePoppy'
 
 /** How far each card ends up above its spot (in % of its height); it starts 1.6× that far below. Different speeds = depth. */
 const DRIFT = [-60, -35, -80, -25, -45, -70]
 /** On the way out, how far each card travels up beyond the scroll itself (× screen height): faster than the text. */
 const EXIT = [0.55, 0.7, 0.5, 0.85, 0.75, 0.95]
+/** Where the poppy's centre is at the end of the pin, as a share of the section's height from the top. It
+ *  starts hidden just below the bottom, so over the pin it rises through the whole section. */
+const FLOWER_REST = 0.2
+/** On the way out, how far the poppy travels up beyond the scroll itself (× screen height). */
+const FLOWER_EXIT = 0.9
+/** Side-to-side drift (in % of the flower's width) and lean (degrees) along the way, so it floats rather than slides. */
+const FLOWER_SWAY = [0, 22, -18, 14, -8]
+const FLOWER_LEAN = [0, 7, -6, 5, -3]
 const leavingClass = s.leaving ?? 'leaving'
 /** Space left between the title and the next section on narrow screens (wide screens have about the same). */
 const GAP_BELOW = 64
@@ -46,7 +55,7 @@ export function Welcome() {
       const paint = () => {
         pctx.globalCompositeOperation = 'source-over'
         pctx.globalAlpha = 1
-        pctx.fillStyle = getComputedStyle(el).getPropertyValue('--paper').trim() || '#ece4ce'
+        pctx.fillStyle = getComputedStyle(el).getPropertyValue('--paper').trim() || '#f5f0e4'
         pctx.fillRect(0, 0, pc.width, pc.height)
         pctx.globalAlpha = 0.7
         // skip the topo until it has a size (drawing a 0×0 canvas throws)
@@ -81,6 +90,10 @@ export function Welcome() {
       const inners = q(`.${s.cardInner}`)
       const cards = q(`.${s.card}`)
       const ink = q(`.${s.lead}, .${s.title}`)
+      const flower = q(`.${s.poppy}`)[0] as HTMLElement | undefined
+      const float = q(`.${s.poppyFloat}`)[0] as HTMLElement | undefined
+      /** The poppy's rest point: from hidden below the bottom up to FLOWER_REST of the section. */
+      const restY = () => (flower ? -(el.offsetHeight * (1 - FLOWER_REST) + flower.offsetHeight / 2) : 0)
 
       // On narrow screens the title only fills the top half of this full-screen section, which left a
       // half-screen of empty terra before the next section. The next section is pulled up under it so
@@ -117,6 +130,7 @@ export function Welcome() {
           onEnter: () => {
             gsap.set(pc, { autoAlpha: 0 })
             gsap.set(ink, { color: 'var(--c-hero-text)' })
+            if (flower) gsap.set(flower, { y: restY })
             setWelcomeColoured(true)
           },
         })
@@ -139,6 +153,7 @@ export function Welcome() {
           end: '+=160%',
           scrub: 0.6,
           pin: true,
+          invalidateOnRefresh: true,
         },
         onUpdate: () => setWelcomeColoured(state.t > 0.45),
       })
@@ -154,6 +169,19 @@ export function Welcome() {
         const drift = DRIFT[i % DRIFT.length]!
         tl.fromTo(card, { yPercent: -drift * 1.6 }, { yPercent: drift, duration: 1 }, 0)
       })
+      // The blue poppy: from just below the bottom middle it rises with the scroll through the whole
+      // section, opening as it comes up, drifting side to side and leaning like something carried on air,
+      // and turning a little more with every bit of scroll.
+      if (flower) {
+        poppyState.bloom = 0
+        poppyState.turn = 0
+        // sine.in: it eases in from below and is moving at about scroll speed when the pin lets go, so the
+        // hand-over to the exit below (which starts at scroll speed and speeds up) has no seam.
+        tl.fromTo(flower, { y: 0 }, { y: restY, duration: 1, ease: 'sine.in' }, 0)
+        tl.fromTo(poppyState, { bloom: 0 }, { bloom: 1, duration: 0.5, ease: 'power2.out' }, 0.05)
+        tl.fromTo(poppyState, { turn: 0 }, { turn: 1, duration: 1 }, 0)
+        if (float) tl.to(float, { keyframes: { xPercent: FLOWER_SWAY, rotation: FLOWER_LEAN, ease: 'sine.inOut' }, duration: 1 }, 0)
+      }
 
       // ── Leaving: once the pin lets go, the copy scrolls away at normal speed while the photos
       // overtake it, rushing up and out over the title (each at its own pace, for depth).
@@ -175,6 +203,12 @@ export function Welcome() {
       cards.forEach((card, i) => {
         exit.fromTo(card, { y: 0 }, { y: () => -window.innerHeight * EXIT[i % EXIT.length]!, duration: 1 }, 0)
       })
+      // ...and the poppy carries on up, out of the top with the photos.
+      if (flower) {
+        exit.fromTo(flower, { y: restY }, { y: () => restY() - window.innerHeight * FLOWER_EXIT, duration: 1, ease: 'power1.in' }, 0)
+        exit.fromTo(poppyState, { turn: 1 }, { turn: 1.6, duration: 1 }, 0)
+        if (float) exit.fromTo(float, { xPercent: FLOWER_SWAY.at(-1), rotation: FLOWER_LEAN.at(-1) }, { xPercent: 16, rotation: 9, duration: 1, ease: 'sine.in' }, 0)
+      }
 
       return () => {
         cancelled = true
@@ -186,7 +220,7 @@ export function Welcome() {
   )
 
   return (
-    <section ref={root} id="welcome" className={s.welcome}>
+    <section ref={root} id="welcome" className={s.welcome} data-nav="solid">
       <canvas ref={paper} className={s.paper} aria-hidden />
 
       <div className={s.cards} aria-hidden>
@@ -198,6 +232,7 @@ export function Welcome() {
             </div>
           </div>
         ))}
+        <WelcomePoppy />
       </div>
 
       <div className={s.copy}>

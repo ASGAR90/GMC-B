@@ -11,12 +11,6 @@
   font-family: var(--font-sans);
 }
 
-/* Pulled up behind the pinned Investor block: its height + the one screen its dissolve takes. */
-@media (prefers-reduced-motion: no-preference) {
-  .stories {
-    margin-top: calc(-100svh - var(--screen, 100vh));
-  }
-}
 
 .topo {
   position: absolute;
@@ -51,11 +45,15 @@
   font-size: clamp(26px, 2.3vw, 48px);
 }
 
+/* The small line between the script and the title. Lora, like the title (a heading block uses two faces:
+   Baltime for the accent, Lora for the rest); kept apart from the title by size, a medium weight and
+   wide-spaced capitals. */
 .kicker {
   margin-top: 0.75em;
-  font-weight: 700;
-  font-size: var(--fs-label);
-  letter-spacing: 0.04em;
+  font-family: var(--font-big);
+  font-weight: 500;
+  font-size: calc(var(--fs-label) * 1.05);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
@@ -120,6 +118,26 @@
   height: 100%;
   visibility: hidden;
   pointer-events: none;
+}
+
+/* Today: the site as it is now, laid over the render when the switch is on Today. */
+.today {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.today[data-on='true'] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.today img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* Darkens the middle and the bottom so the title, buttons and pathway read on any picture. */
@@ -423,7 +441,7 @@
   }
 }
 
-/* Phones: the sector name must fit inside the card (Belleza runs wide in caps). */
+/* Phones: the sector name must fit inside the card (Lora runs wide in caps). */
 @media (max-width: 700px) {
   .storyTitle {
     font-size: clamp(28px, 8.6vw, 40px);
@@ -457,5 +475,96 @@
 @media (max-width: 700px) {
   .navNoun {
     display: none;
+  }
+}
+
+/* ── Vision / Today switch: a pill under the progress dashes, the yellow thumb slides to the choice ── */
+
+.compare {
+  position: absolute;
+  top: calc(clamp(72px, 11.5%, 112px) + 30px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border: 1px solid rgb(246 237 211 / 0.35);
+  border-radius: 999px;
+  background: rgb(20 14 8 / 0.42);
+}
+
+.compare button {
+  position: relative;
+  z-index: 1;
+  min-width: 96px;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--c-hero-text);
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.4s;
+}
+
+.compare button[aria-pressed='true'] {
+  color: var(--c-brown);
+}
+
+.compare button:focus-visible {
+  outline: 2px solid var(--c-yellow);
+  outline-offset: 3px;
+}
+
+.thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--c-yellow);
+  transition: translate 0.55s var(--ease-settle);
+}
+
+.compare[data-mode='today'] .thumb {
+  translate: 100% 0;
+}
+
+/* Under the switch while Today is showing: says the photo is a stand-in. */
+.compareNote {
+  position: absolute;
+  top: calc(clamp(72px, 11.5%, 112px) + 84px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 3;
+  margin: 0;
+  font-size: var(--fs-meta);
+  letter-spacing: 0.04em;
+  color: rgb(246 237 211 / 0.85);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.compareNote[data-on='true'] {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .compare {
+    top: calc(clamp(72px, 11.5%, 112px) + 36px);
+  }
+  .compare button {
+    min-height: 40px;
+  }
+  .compareNote {
+    top: calc(clamp(72px, 11.5%, 112px) + 92px);
   }
 }

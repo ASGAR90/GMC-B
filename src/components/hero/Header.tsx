@@ -1,6 +1,7 @@
-import { header } from '@/content/home'
+import { footer, header } from '@/content/home'
 import { readOutline } from '@/lib/outline'
 
+import { HeaderSurface } from './HeaderSurface'
 import s from './Header.module.css'
 
 /**
@@ -66,35 +67,75 @@ function Logo() {
 
 export function Header() {
   return (
-    <header className={s.header}>
-      <nav className={s.navLeft} aria-label="Inquiry and search">
-        {header.navLeft.map((item) => (
-          <a key={item.label} className={s.cell} href={item.href}>
-            <span>{item.label}</span>
-            <Icon name={item.icon} />
-          </a>
-        ))}
-      </nav>
+    <header className={s.header} data-top={header.topRow}>
+      <HeaderSurface />
+      {/* Top row (wide screens): the Authority, its links and the language switch. It shows over the hero
+          and slides up out of view once the hero has gone, leaving the main row. */}
+      {header.topRow && (
+      <div className={s.top}>
+        <p className={s.authority}>
+          {header.authority.short}
+          {/* the full name drops on narrower screens, where the links need the room */}
+          <span> · {header.authority.full}</span>
+        </p>
+        <nav className={s.utility} aria-label="Gelephu Mindfulness City Authority">
+          <ul className={s.links}>
+            {header.utility.map((item) => (
+              <li key={item.label}>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))}
+          </ul>
+          <span className={s.dot} aria-hidden />
+          <ul className={s.langs} aria-label="Language">
+            {footer.languages.map((l) => (
+              <li key={l.lang}>
+                <a href={`?lang=${l.lang}`} lang={l.lang} aria-current={l.current ? 'true' : undefined}>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      )}
 
-      <a className={s.lockup} href="#top" aria-label={header.logoLabel}>
-        <Logo />
-      </a>
-
-      <nav className={s.nav} aria-label="Primary">
-        {header.nav.map((item) => (
-          <a key={item.label} className={s.cell} href={item.href}>
-            <span>{item.label}</span>
-            <Icon name={item.icon} />
+      <div className={s.bar}>
+        <nav className={s.navLeft} aria-label="Authority and search">
+          <a className={`${s.cell} ${s.brand}`} href={header.brand.href} aria-label={header.brand.title}>
+            {header.brand.label}
           </a>
-        ))}
-        {/* Opens the site menu (menu panel not built yet). */}
-        <button type="button" className={s.menu} aria-label={header.menuLabel}>
-          <span className={s.bars} aria-hidden>
-            <span />
-            <span />
-          </span>
-        </button>
-      </nav>
+          {header.navLeft.map((item) => (
+            <a key={item.label} className={s.cell} href={item.href}>
+              <span>{item.label}</span>
+              <Icon name={item.icon} />
+            </a>
+          ))}
+        </nav>
+
+        <a className={s.lockup} href="#top" aria-label={header.logoLabel}>
+          <Logo />
+        </a>
+
+        <nav className={s.nav} aria-label="Primary">
+          {header.nav.map((item) => (
+            <a key={item.label} className={s.cell} href={item.href}>
+              <span>{item.label}</span>
+              <Icon name={item.icon} />
+            </a>
+          ))}
+          {/* Opens the site menu (menu panel not built yet). */}
+          <button type="button" className={s.menu} aria-label={header.menuLabel}>
+            <span className={s.menuWord} aria-hidden>
+              {header.menuLabel}
+            </span>
+            <span className={s.bars} aria-hidden>
+              <span />
+              <span />
+            </span>
+          </button>
+        </nav>
+      </div>
     </header>
   )
 }

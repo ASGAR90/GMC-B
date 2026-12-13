@@ -1,8 +1,10 @@
 'use client'
 
-import { useMemo, useRef } from 'react'
+import { useLenis } from 'lenis/react'
+import { useEffect, useMemo, useRef } from 'react'
 
 import { about } from '@/content/home'
+import { setNav } from '@/lib/headerSurface'
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 import { setOnCream } from '@/lib/headerTheme'
 import type { Outline } from '@/lib/outline'
@@ -39,6 +41,11 @@ export function About({ outline }: { outline: Outline }) {
   const [, , vbW, vbH] = outline.viewBox.split(/[\s,]+/).map(Number) as [number, number, number, number]
   const n = about.stops.length
   const points = useMemo(() => pointsAlong(outline.boundary, n), [outline.boundary, n])
+  const lenis = useLenis()
+  const lenisRef = useRef(lenis)
+  useEffect(() => {
+    lenisRef.current = lenis
+  }, [lenis])
 
   useGSAP(
     () => {
@@ -61,6 +68,11 @@ export function About({ outline }: { outline: Outline }) {
       const tagNum = el.querySelector(`.${s.tagNum}`) as HTMLElement
       const tagName = el.querySelector(`.${s.tagName}`) as HTMLElement
       const count = el.querySelector(`.${s.count}`) as HTMLElement
+      const photos = q(`.${s.photo}`) as HTMLElement[]
+      const caption = el.querySelector<HTMLElement>(`.${s.caption}`)
+      const sectorNum = el.querySelector<HTMLElement>(`.${s.sectorNumValue}`)
+      const sectorName = el.querySelector<HTMLElement>(`.${s.sectorName}`)
+      const sectorText = caption?.querySelector<HTMLElement>(`.${s.body}`) ?? null
       let shown = -1
 
       // On narrow screens a tag centred on a stop near the edge would run off screen: slide it back
@@ -89,6 +101,12 @@ export function About({ outline }: { outline: Outline }) {
         const [x, y] = points[i] ?? [0, 0]
         tagNum.textContent = pad(i + 1)
         tagName.textContent = about.stops[i] ?? ''
+        // the picture, name and line on the right follow the same stop
+        photos.forEach((ph, j) => (ph.dataset.on = String(j === i)))
+        if (sectorNum) sectorNum.textContent = pad(i + 1)
+        if (sectorName) sectorName.textContent = about.stops[i] ?? ''
+        if (sectorText) sectorText.textContent = about.sectors[i]?.text ?? ''
+        if (caption) gsap.fromTo(caption, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out', overwrite: true })
         tag.style.left = pct(x, vbW)
         tag.style.top = pct(y, vbH)
         nudgeTag()
@@ -113,9 +131,10 @@ export function About({ outline }: { outline: Outline }) {
       }
       update(0)
 
-      // ── After the eighth stop: the whole section dissolves into the Vision page behind it ──
+      // ── After the eighth stop: the whole section dissolves into the Investor numbers behind it ──
       // The contents fade, then the terra ground breaks into islands rising from the bottom; the
-      // Vision section sits still underneath (pinned, see Vision.tsx) and shows through.
+      // Investor block's first picture sits still underneath (it waits a screen, see Invest.tsx) and
+      // shows through.
       const gc = ground.current
       const gctx = gc?.getContext('2d')
       const content = q(`.${s.rail}, .${s.topo}, .${s.map}, .${s.text}`)
@@ -134,7 +153,8 @@ export function About({ outline }: { outline: Outline }) {
 
       const dissolveTo = (d: number) => {
         gsap.set(content, { autoAlpha: 1 - Math.min(1, d / 0.15) })
-        setOnCream(d > 0.75)
+        // header: cream over this orange page; once it has mostly opened onto the picture below, glass
+        setNav(el, d > 0.6 ? '' : 'solid')
         // Scroll-driven, so the islands open at the rate you scroll (no time easing).
         const open = Math.min(1, d)
         if (!gc || !gctx || open === lastOpen) return
@@ -162,6 +182,8 @@ export function About({ outline }: { outline: Outline }) {
       }
 
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      // Reduced motion (no pinned scroll): a click just shows that sector.
+      let goTo = (i: number) => showStop(i)
       if (reduced) {
         gsap.to({ p: 0 }, {
           p: 1,
@@ -185,10 +207,26 @@ export function About({ outline }: { outline: Outline }) {
           },
         })
 
+        // Coming up over the Explore picture: the list, map and copy rise in from below and fade up, so
+        // the section arrives with its contents rather than as an empty orange screen. The rise is a top
+        // margin, not a transform: these blocks are centred with the CSS translate property, which a
+        // transform tween would take over and lose.
+        gsap.fromTo(
+          q(`.${s.rail}, .${s.map}, .${s.text}`),
+          { autoAlpha: 0, marginTop: 90 },
+          {
+            autoAlpha: 1,
+            marginTop: 0,
+            ease: 'power1.out',
+            stagger: 0.06,
+            scrollTrigger: { trigger: el, start: 'top 85%', end: 'top 10%', scrub: 0.5 },
+          },
+        )
+
         // One pin: the stops take n × 55% of a screen of scrolling, the dissolve one more screen.
         const stopsLen = () => n * 0.55 * window.innerHeight
         const total = () => stopsLen() + window.innerHeight
-        gsap.to(
+        const pin = gsap.to(
           { p: 0 },
           {
             p: 1,
@@ -207,11 +245,28 @@ export function About({ outline }: { outline: Outline }) {
               invalidateOnRefresh: true,
             },
           },
-        )
+        ).scrollTrigger
+
+        // Clicking a sector scrolls to the point where the scroll itself shows it (the middle of its hold),
+        // so the line, tag and picture move there the same way.
+        goTo = (i: number) => {
+          if (!pin) return
+          const y = pin.start + ((i + HOLD / 2) / n) * stopsLen()
+          if (lenisRef.current) lenisRef.current.scrollTo(y, { duration: 1.2 })
+          else window.scrollTo({ top: y, behavior: 'smooth' })
+        }
       }
+
+      const onPick = (e: MouseEvent) => {
+        const btn = (e.target as Element).closest<HTMLElement>('[data-stop]')
+        if (btn) goTo(Number(btn.dataset.stop))
+      }
+      const rail = el.querySelector<HTMLElement>(`.${s.rail}`)
+      rail?.addEventListener('click', onPick)
 
       return () => {
         cancelled = true
+        rail?.removeEventListener('click', onPick)
         window.removeEventListener('resize', draw)
         window.removeEventListener('resize', sizeGround)
         setOnCream(false)
@@ -221,7 +276,7 @@ export function About({ outline }: { outline: Outline }) {
   )
 
   return (
-    <section ref={root} id="about" className={s.about}>
+    <section ref={root} id="about" className={s.about} data-nav="solid">
       {/* The terra ground, cut into islands when the section dissolves into the next one. */}
       <canvas ref={ground} className={s.ground} aria-hidden />
       {/* Left: the eight sectors, and which one you're at */}
@@ -229,8 +284,10 @@ export function About({ outline }: { outline: Outline }) {
         <ol className={s.stops}>
           {about.stops.map((name, i) => (
             <li key={name} className={`${s.stop} ${i === 0 ? s.flag : ''}`}>
-              <span className={s.marker} aria-hidden />
-              <span className={s.stopName}>{name}</span>
+              <button type="button" className={s.stopBtn} data-stop={i}>
+                <span className={s.marker} aria-hidden />
+                <span className={s.stopName}>{name}</span>
+              </button>
             </li>
           ))}
         </ol>
@@ -277,11 +334,25 @@ export function About({ outline }: { outline: Outline }) {
             <span key={line}>{line}</span>
           ))}
         </h2>
-        {about.body.map((para) => (
-          <p key={para.slice(0, 24)} className={s.body}>
-            {para}
-          </p>
-        ))}
+
+        {/* The current sector: its picture, its name and one line; they change as the line reaches it. */}
+        <figure className={s.sector}>
+          <div className={s.frame}>
+            {about.sectors.map((it, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={it.image} className={s.photo} src={it.image} alt="" data-on={i === 0} loading="lazy" />
+            ))}
+          </div>
+          <figcaption className={s.caption} aria-live="polite">
+            <span className={s.sectorTitle}>
+              <span className={s.sectorNum}>
+                {about.stopLabel} <span className={s.sectorNumValue}>01</span>
+              </span>
+              <span className={s.sectorName}>{about.stops[0]}</span>
+            </span>
+            <span className={s.body}>{about.sectors[0]?.text}</span>
+          </figcaption>
+        </figure>
       </div>
     </section>
   )

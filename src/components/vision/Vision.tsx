@@ -5,16 +5,16 @@ import { useRef } from 'react'
 import { RevealText } from '@/components/dom/RevealText'
 import { PillButton } from '@/components/ui/PillButton'
 import { vision } from '@/content/home'
-import { ScrollTrigger, useGSAP } from '@/lib/gsap'
-import { setOnCream } from '@/lib/headerTheme'
+import { useGSAP } from '@/lib/gsap'
+import { headerZone } from '@/lib/headerTheme'
 
 import { drawTopo } from '../intro/topo'
 import s from './Vision.module.css'
 
 /**
  * The Vision, rebuilt from the third reference recording:
- *   the whole About section dissolves away (About.tsx) while this page waits still underneath it
- *   → script line, small caps, big two-line title, the rounded image, the quote.
+ *   script line, small caps, the title on one line, the rounded image, the quote. It follows the Welcome
+ *   directly (His Majesty's National Day address after "Where nature and culture shape a mindful city").
  * The image is shown whole and still (BIG render rule).
  */
 export function Vision() {
@@ -27,45 +27,25 @@ export function Vision() {
       if (!el) return
       const draw = () => {
         const t = topo.current
-        if (t) drawTopo(t, t.clientWidth, t.clientHeight)
+        if (t) drawTopo(t, t.clientWidth, t.clientHeight, '246, 237, 211')
       }
       draw()
       window.addEventListener('resize', draw)
 
-      // Waits underneath the About section, still, for the screen of scrolling it takes to dissolve
-      // (About.tsx); CSS pulls this section up behind it so the two pins line up.
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (!reduced) {
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top top',
-          end: () => `+=${window.innerHeight}`,
-          pin: true,
-          invalidateOnRefresh: true,
-        })
+      // On the orange ground: the header stays light (cream text, white logo) over it.
+      const offZone = headerZone(el, 'light')
+
+      return () => {
+        offZone()
+        window.removeEventListener('resize', draw)
       }
-
-      // The header goes brown over the cream (About turns it on as its dissolve ends); off past this section.
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top top+=40',
-        // Its own pin adds one screen of scrolling before the section's bottom gets to the top.
-        end: () => `+=${el.offsetHeight + (reduced ? 0 : window.innerHeight)}`,
-        invalidateOnRefresh: true,
-        onEnter: () => reduced && setOnCream(true),
-        onLeave: () => setOnCream(false),
-        onEnterBack: () => setOnCream(true),
-        onLeaveBack: () => reduced && setOnCream(false),
-      })
-
-      return () => window.removeEventListener('resize', draw)
     },
     { scope: root },
   )
 
   const img = vision.image
   return (
-    <section ref={root} id="vision" className={s.vision}>
+    <section ref={root} id="vision" className={s.vision} data-nav="solid">
       <canvas ref={topo} className={s.topo} aria-hidden />
 
       <div className={s.inner}>

@@ -1,0 +1,313 @@
+/* The choice: Explore | Experience as a split screen on the orange ground (see Choice.tsx).
+   Both halves are full-screen layers cut to their share by clip-path, so nothing reflows while the split
+   moves; the copy of each half stays centred in whatever part of it is showing. */
+
+.choice {
+  --split: 50%;
+  --take: 0;
+  --out: 0;
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: var(--c-terra);
+  color: var(--c-hero-text);
+  font-family: var(--font-sans);
+}
+
+.topo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ── The halves ────────────────────────────────────────── */
+
+.half {
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.explore {
+  z-index: 2;
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+
+.experience {
+  z-index: 1;
+  clip-path: inset(0 0 0 var(--split));
+}
+
+.img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 1.4s var(--ease-settle);
+}
+
+/* Each picture sits centred on its own half (not on the whole screen) while they are side by side. Once
+   Explore fills the screen it stays, and fades away only as About comes up over it (--out). */
+.explore .img {
+  object-position: 30% 50%;
+  opacity: calc(1 - var(--out));
+}
+
+.experience .img {
+  object-position: 62% 40%;
+}
+
+/* Keeps the cream copy readable on any picture: an even wash over the whole picture, darker at the top
+   and bottom, and a deeper pool centred on the copy itself (--cx: the middle of this half, which is where
+   its copy sits, not the middle of the screen). */
+.shade {
+  --cx: 50%;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 34% 46% at var(--cx) 50%, rgb(20 14 8 / 0.5), rgb(20 14 8 / 0.22) 60%, transparent 100%),
+    linear-gradient(to bottom, rgb(20 14 8 / 0.45), transparent 24%, transparent 60%, rgb(20 14 8 / 0.55)),
+    rgb(20 14 8 / 0.28);
+  pointer-events: none;
+}
+
+.explore .shade {
+  --cx: calc(var(--split) / 2);
+}
+
+.experience .shade {
+  --cx: calc(var(--split) + (100% - var(--split)) / 2);
+}
+
+.explore .shade {
+  opacity: calc(1 - var(--out));
+}
+
+/* The 3D map still is pale: a deeper even wash so the cream copy holds on it. */
+.experience .shade {
+  background:
+    radial-gradient(ellipse 34% 46% at var(--cx) 50%, rgb(20 14 8 / 0.42), rgb(20 14 8 / 0.18) 60%, transparent 100%),
+    linear-gradient(to bottom, rgb(20 14 8 / 0.4), transparent 30%, transparent 62%, rgb(20 14 8 / 0.5)),
+    rgb(20 14 8 / 0.48);
+}
+
+/* The hairline between the halves, gone once Explore has taken over. */
+.seam {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 1px;
+  background: rgb(246 237 211 / 0.4);
+  opacity: calc(1 - var(--take) * 4);
+  pointer-events: none;
+}
+
+/* ── Copy ──────────────────────────────────────────────── */
+
+.copy {
+  /* As in the hero, everything scales from the title size (--t): the script, the small line, the text and
+     every gap between them, so the spacing keeps one rhythm on any screen. */
+  --t: clamp(36px, min(4.6vw, 8vh), 88px);
+  position: absolute;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(40vw, 560px);
+  translate: -50% -50%;
+  text-align: center;
+}
+
+.explore .copy {
+  left: calc(var(--split) / 2);
+  /* the title stays through the take-over, centred on the full screen; it fades as About arrives */
+  opacity: calc(1 - min(1, var(--out) * 1.8));
+}
+
+/* While Explore takes over, its text and cue go, leaving the script and the title in the middle. */
+.explore .body,
+.explore .cue {
+  opacity: calc(1 - min(1, var(--take) * 2.2));
+}
+
+.experience .copy {
+  left: calc(var(--split) + (100% - var(--split)) / 2);
+}
+
+.lead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  line-height: 1;
+}
+
+/* Every line of copy gets the hero's soft dark halo, not just the title. */
+.script,
+.body {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 2px 18px rgb(0 0 0 / 0.55);
+}
+
+.script {
+  font-family: var(--font-script);
+  font-size: max(26px, calc(var(--t) * 0.58));
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: calc(var(--t) * 0.26) 0 0;
+  font-family: var(--font-big);
+  font-weight: 400;
+  -webkit-text-stroke: 0.022em currentColor;
+  paint-order: stroke fill;
+  font-size: var(--t);
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px rgb(0 0 0 / 0.3), 0 4px 40px rgb(0 0 0 / 0.45);
+}
+
+.body {
+  display: block;
+  max-width: 26em;
+  margin: calc(var(--t) * 0.36) 0 0;
+  font-weight: 500;
+  font-size: max(15px, calc(var(--t) * 0.29));
+  line-height: 1.5;
+}
+
+.cta {
+  margin-top: calc(var(--t) * 0.5);
+}
+
+/* Scroll to explore: the hero's cue (yellow caps, two nudging chevrons), as a button. */
+.cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: calc(var(--t) * 0.5 - 8px); /* minus its own padding, so it lines up with the button */
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--c-yellow);
+  font: inherit;
+  cursor: pointer;
+  filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.55));
+}
+
+.cue:focus-visible,
+.experience:focus-visible .cta {
+  outline: 2px solid var(--c-yellow);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+.cueLabel {
+  font-weight: 700;
+  font-size: var(--fs-nav);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chevrons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.chevrons svg {
+  width: clamp(10px, 0.72vw, 16px);
+  height: auto;
+  margin-top: -1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chevrons {
+    animation: nudge 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+/* ── Hover (pointer screens): the picture under the pointer slowly closes in ── */
+
+@media (hover: hover) and (pointer: fine) {
+  .half:hover .img {
+    scale: 1.05;
+  }
+}
+
+/* ── Phones: the same split, top (Explore) and bottom (Experience) ── */
+
+@media (max-width: 700px) {
+  .explore {
+    clip-path: inset(0 0 calc(100% - var(--split)) 0);
+  }
+  .experience {
+    clip-path: inset(var(--split) 0 0 0);
+  }
+  .explore .img,
+  .experience .img {
+    object-position: 50% 50%;
+  }
+  /* the copy sits in the top half of the picture here, over bright roofs: an even, deeper wash behind it */
+  .explore .shade {
+    background: rgb(20 14 8 / 0.5);
+  }
+  .experience .shade {
+    background: rgb(20 14 8 / 0.55);
+  }
+  .seam {
+    top: var(--split);
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 1px;
+  }
+  .copy {
+    left: 50%;
+    width: 86%;
+  }
+  .explore .copy {
+    left: 50%;
+    top: calc(var(--split) / 2);
+  }
+  .experience .copy {
+    left: 50%;
+    top: calc(var(--split) + (100% - var(--split)) / 2);
+  }
+  .copy {
+    --t: clamp(28px, 8.4vw, 40px);
+  }
+}
+
+/* Short phones: the body line goes, so each half still fits its copy. */
+@media (max-width: 700px) and (max-height: 760px) {
+  .body {
+    display: none;
+  }
+}

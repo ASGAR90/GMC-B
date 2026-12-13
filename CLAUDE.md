@@ -71,7 +71,8 @@ section, and `src/app/page.tsx` renders a section only when its flag is `true`. 
 assets stay in the repo.
 
 - `weave`: "The weave opens onto the city" (the GMC mark with video quadrants and the river, between
-  Welcome and About). Currently on (`weave: true`); set it to `false` to hide it again.
+  the King's address and About). Currently off (`weave: false`, hidden 9 Dec 2026); set it to `true` to
+  bring it back.
 
 ## Verified facts (gmc.bt, checked 23 Nov 2026)
 

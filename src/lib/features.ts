@@ -7,8 +7,9 @@
 export const features = {
   /**
    * "The weave opens onto the city": the GMC mark with video in its four quadrants and the river,
-   * between the Welcome and About sections. Hidden 24 Nov 2026, switched back on the same day.
+   * between the Welcome and About sections. Hidden 24 Nov 2026, switched back on the same day, hidden
+   * again 9 Dec 2026 (the King's address now follows the Welcome, then About).
    * Code: src/components/weave/ (Weave.tsx, Weave.module.css, mark.ts) · copy: `weave` in src/content/home.ts.
    */
-  weave: true,
+  weave: false,
 } as const

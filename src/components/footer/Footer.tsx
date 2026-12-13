@@ -66,14 +66,14 @@ export function Footer() {
   )
 
   return (
-    <footer ref={root} className={s.footer}>
+    <footer ref={root} className={s.footer} data-nav="glass">
       <div className={s.back} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={footer.image} alt="" loading="lazy" />
       </div>
       <div className={s.fade} aria-hidden />
 
-      <div className={s.card}>
+      <div className={s.card} data-nav="solid">
         <canvas ref={topo} className={s.topo} aria-hidden />
         <div className={s.top}>
           <nav className={s.links} aria-label="Footer">

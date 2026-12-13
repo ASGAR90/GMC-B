@@ -1,11 +1,19 @@
 .invest {
   position: relative;
-  /* Above the Stories section, which waits underneath while the sectors block dissolves. */
+  /* Above the Take part section, which waits underneath while the sectors block dissolves. */
   z-index: 2;
   font-family: var(--font-sans);
 }
 
-/* ── 1 · Numbers (fourth reference recording: card 67–92% across, 17–88% down) ── */
+/* Pulled up behind the pinned About section (its height + the one screen its dissolve takes), so the
+   first picture waits underneath while About dissolves away over it. */
+@media (prefers-reduced-motion: no-preference) {
+  .invest {
+    margin-top: calc(-1 * var(--screen, 100vh) - max(100svh, 560px));
+  }
+}
+
+/* ── 1 · Numbers: one still picture, all four figures on it at once ── */
 
 .stats {
   position: relative;
@@ -17,7 +25,6 @@
   color: var(--c-hero-text);
 }
 
-.backs,
 .back {
   position: absolute;
   inset: 0;
@@ -32,38 +39,37 @@
   object-fit: cover;
 }
 
-/* Keeps the header readable on any picture. */
+/* Keeps the header readable on any picture, and the row of cards seated at the bottom. */
 .shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgb(0 0 0 / 0.35), transparent 22%);
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.35), transparent 22%, transparent 55%, rgb(0 0 0 / 0.35));
   pointer-events: none;
 }
 
-.statCard {
-  --r: clamp(16px, 1.5vw, 26px);
-  --pad: clamp(12px, 1.05vw, 18px);
+/* The four cards in one row along the bottom, clear of the floating orb at the bottom right. */
+.statRow {
+  --r: clamp(14px, 1.3vw, 24px);
+  --pad: clamp(10px, 0.9vw, 16px);
   position: absolute;
-  left: 67%;
-  top: 17%;
-  width: 25%;
-  /* ends well above the Explore in 3D pill */
-  height: 61%;
-  min-width: 260px;
-  border-radius: var(--r);
-  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6);
+  left: 50%;
+  bottom: clamp(56px, 9vh, 110px);
+  width: min(80vw, 1400px);
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 24px);
 }
 
-/* One per step: an inset photo on top, the number and its label in the panel below.
-   Later ones are clipped away below and wipe up over the one before. */
+/* A card: an inset photo on top, the label and its source, the big number at the bottom. */
 .slide {
-  position: absolute;
-  inset: 0;
   display: flex;
   flex-direction: column;
+  height: clamp(300px, 52vh, 520px);
   padding: var(--pad) var(--pad) 0;
   border-radius: var(--r);
   background: var(--c-brown);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6);
 }
 
 /* Rounded to sit concentric inside the card. */
@@ -88,7 +94,7 @@
   margin: 0;
   font-family: var(--font-big);
   font-weight: 400;
-  font-size: clamp(44px, min(5.2vw, 10vh), 104px);
+  font-size: clamp(36px, min(3.6vw, 8vh), 80px);
   line-height: 0.8;
   white-space: nowrap;
 }
@@ -132,7 +138,7 @@
   min-height: 100vh;
   min-height: 100svh;
   padding: clamp(72px, 10vh, 120px) 0 clamp(26px, 4.4vh, 90px);
-  /* Terra, so it can dissolve away into the cream Stories page below (as About does into the Vision). */
+  /* Terra, so it can dissolve away into the Take part picture below (as About does into the numbers). */
   background: var(--c-terra);
   color: var(--c-hero-text);
 }
@@ -180,11 +186,15 @@
   font-size: clamp(26px, 2.3vw, 48px);
 }
 
+/* The small line between the script and the title. Lora, like the title (a heading block uses two faces:
+   Baltime for the accent, Lora for the rest); kept apart from the title by size, a medium weight and
+   wide-spaced capitals. */
 .kicker {
   margin-top: 0.75em;
-  font-weight: 700;
-  font-size: var(--fs-label);
-  letter-spacing: 0.04em;
+  font-family: var(--font-big);
+  font-weight: 500;
+  font-size: calc(var(--fs-label) * 1.05);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
@@ -335,24 +345,47 @@
   }
 }
 
+@media (max-width: 1000px) {
+  /* Tablets: two by two, still with their photos. */
+  .statRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(88vw, 760px);
+  }
+  .slide {
+    height: clamp(200px, 30vh, 300px);
+  }
+}
+
 @media (max-width: 700px) {
-  /* Phones: the full-screen picture is the subject, so the card drops its inset photo and becomes a
-     compact panel at the bottom (label, source, number), ending above the Explore in 3D orb. */
-  .statCard {
+  /* Phones: two by two compact panels (label, source, number) over the picture, no inset photos. */
+  .statRow {
+    bottom: 104px;
+    width: auto;
     left: 16px;
     right: 16px;
-    top: auto;
-    bottom: 108px;
-    width: auto;
-    min-width: 0;
-    height: 172px;
+    translate: none;
+    gap: 10px;
+  }
+  .slide {
+    height: auto;
+    padding: 14px 12px 16px;
   }
   .photo {
     display: none;
   }
   .info {
-    flex: 1 1 auto;
-    padding: 18px 8px 22px;
+    gap: 14px;
+    padding: 0;
+  }
+  .value {
+    font-size: clamp(30px, 9vw, 40px);
+  }
+  .label {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .source {
+    font-size: 11px;
   }
   .stage {
     grid-template-columns: 1fr minmax(0, 76vw) 1fr;

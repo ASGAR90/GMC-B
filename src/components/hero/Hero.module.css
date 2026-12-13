@@ -78,19 +78,19 @@
 .center {
   /* All three title lines scale from one size (--t), so their spacing holds on any screen shape.
      --t follows width, capped by height for wide, short screens. */
-  --t: clamp(56px, min(9.6vw, 15vh), 230px);
+  --t: clamp(64px, min(13vw, 17vh), 300px);
   position: absolute;
   left: 0;
   right: 0;
-  top: 51%;
+  top: 52%;
   translate: 0 -50%;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-/* Invest on top, Watch Dream GMC (text + icon) centred under it. One column as wide as the wider
-   button, so the yellow pill matches the width of the line under it. */
+/* Invest on top, Take a tour (text + icon) centred under it, under the title. One column as wide as the
+   wider button, so the yellow pill matches the width of the line under it. */
 .actions {
   display: grid;
   grid-template-columns: max-content;
@@ -117,7 +117,7 @@
   line-height: 1;
 }
 
-/* Script lead-in above the name (Heldies). */
+/* Script lead-in above the name (Baltime). */
 .welcome {
   font-family: var(--font-script);
   font-weight: 400;
@@ -129,7 +129,7 @@
 /* The name, at full display size. */
 .title {
   font-family: var(--font-big);
-  /* Belleza has one weight; a thin stroke in the text colour makes it a touch bolder. */
+  /* A thin stroke in the text colour makes the title a touch bolder. */
   font-weight: 400;
   -webkit-text-stroke: 0.022em currentColor;
   paint-order: stroke fill;
@@ -140,7 +140,7 @@
   text-shadow: 0 4px 40px rgb(0 0 0 / 0.35);
 }
 
-/* Second line of the name in Belleza, with the title's slight stroke. */
+/* Second line of the name in Lora, with the title's slight stroke. */
 .subtitle {
   font-family: var(--font-big);
   font-weight: 400;
@@ -159,12 +159,12 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 3.1%;
+  bottom: clamp(18px, 3.4vh, 40px);
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: center;
-  gap: clamp(10px, 1.1vw, 24px);
-  color: var(--c-yellow);
+  gap: 6px;
+  color: var(--c-hero-text);
   filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.55));
 }
 
@@ -183,9 +183,10 @@
 
 .cueLabel {
   font-weight: 700;
-  font-size: var(--fs-nav);
-  letter-spacing: 0.04em;
+  font-size: var(--fs-meta);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  opacity: 0.85;
 }
 
 @keyframes nudge {
@@ -200,58 +201,43 @@
 
 /* ── Sound toggle ─────────────────────────────────────── */
 
-/* Sound toggle: fixed bottom-left while the hero is on screen (52px, a comfortable pointer and touch target). */
+/* Sound toggle: fixed bottom-left while the hero is on screen. Small and quiet: a speaker and
+   "Turn on" / "Turn off" in small caps (the tap area stays 40px tall). */
 .sound {
   position: fixed;
-  left: clamp(16px, 1.6vw, 36px);
-  bottom: clamp(16px, 3vh, 32px);
+  left: clamp(16px, 2.2vw, 44px);
+  bottom: clamp(14px, 3vh, 32px);
   z-index: 30;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  border: 1px solid rgb(246 237 211 / 0.4);
-  border-radius: 50%;
-  background: rgb(18 14 10 / 0.4);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
   color: var(--c-hero-text);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.55);
+  opacity: 0.9;
   cursor: pointer;
-  transition:
-    background-color 0.25s,
-    border-color 0.25s,
-    color 0.25s;
-}
-
-/* Dev only: the Next.js badge (36px, 20px from the corner) takes the corner; the toggle sits beside it,
-   centred on the same line. */
-:global(html[data-dev-badge]) .sound {
-  left: 70px;
-  bottom: 12px;
+  transition: opacity 0.25s;
 }
 
 .sound:hover {
-  background: rgb(18 14 10 / 0.6);
-  border-color: rgb(246 237 211 / 0.7);
-}
-
-.sound:focus-visible {
-  outline: 2px solid var(--c-yellow);
-  outline-offset: 3px;
+  opacity: 1;
 }
 
 /* Five bars: a moving level meter with sound on, flat dashes with it off. */
 .bars {
   display: flex;
   align-items: center;
-  gap: 2.5px;
-  height: 18px;
+  gap: 2px;
+  height: 14px;
+  filter: drop-shadow(0 1px 4px rgb(0 0 0 / 0.5));
 }
 
 .bars i {
-  width: 2.5px;
-  height: 18px;
+  width: 2px;
+  height: 14px;
   border-radius: 2px;
   background: currentColor;
   transform-origin: center;
@@ -289,14 +275,10 @@
 }
 
 /* Off: the bars stop and lie flat as a dashed line. */
-.sound[data-muted='true'] .bars {
-  gap: 2px;
-}
-
 .sound[data-muted='true'] .bars i {
-  width: 4px;
+  width: 3px;
   animation: none;
-  transform: scaleY(0.12);
+  transform: scaleY(0.14);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -308,18 +290,38 @@
   }
 }
 
+.soundVerb {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sound:focus-visible {
+  outline: 2px solid var(--c-yellow);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
 /* Hidden until the loader dissolves (only when JS will animate them in). */
 :global(html.js) .sound,
 :global(html.js) .cue {
   visibility: hidden;
 }
 
-/* Touch screens: no live blur behind the sound button (it would be recomputed over the moving footage
-   on every frame of the hero's exit); a slightly darker fill keeps it readable instead. */
-@media (pointer: coarse) {
+
+/* Phones: the name fills the width. */
+@media (max-width: 700px) {
+  .center {
+    --t: clamp(56px, 19vw, 96px);
+    top: 44%;
+  }
   .sound {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: rgb(18 14 10 / 0.55);
+    bottom: 12px;
+  }
+  /* above the sound toggle's line, so the two never touch */
+  .cue {
+    bottom: 64px;
   }
 }

@@ -4,11 +4,10 @@ import { useRef } from 'react'
 
 import { PillButton } from '@/components/ui/PillButton'
 import { zhabtog } from '@/content/home'
-import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
-import { headerZone, refreshHeader } from '@/lib/headerTheme'
+import { gsap, useGSAP } from '@/lib/gsap'
+import { headerZone } from '@/lib/headerTheme'
 import { tilt } from '@/lib/tilt'
 
-import { Dissolve } from '../intro/dissolve'
 import { drawTopo } from '../intro/topo'
 import s from './Zhabtog.module.css'
 
@@ -20,7 +19,6 @@ import s from './Zhabtog.module.css'
 export function Zhabtog() {
   const root = useRef<HTMLElement>(null)
   const topo = useRef<HTMLCanvasElement>(null)
-  const ground = useRef<HTMLCanvasElement>(null)
 
   useGSAP(
     () => {
@@ -36,86 +34,9 @@ export function Zhabtog() {
       draw()
       window.addEventListener('resize', draw)
 
-      // Cream page: dark header while this section is under it, until its dissolve has mostly opened
-      // onto the Take part picture below (then that section's light header takes over).
-      let dissolved = 0
-      const offZone = headerZone(el, () => (dissolved > 0.75 ? null : 'dark'))
-
-      // ── Dissolve into the Take part section (desktop, with motion) ──
-      // Pinned for one more screen: the content fades, then the cream ground breaks into islands rising
-      // from the bottom, over the Take part picture waiting (pinned) underneath. Same as About → Vision.
-      const mm = gsap.matchMedia()
-      let cancelled = false
-      mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
-        const gc = ground.current
-        const gctx = gc?.getContext('2d')
-        const content = q(`.${s.inner}, .${s.topo}`)
-        let dissolve: Dissolve | null = null
-        let lastOpen = -1
-        const sizeGround = () => {
-          if (!gc) return
-          const dpr = Math.min(window.devicePixelRatio || 1, 2)
-          gc.width = Math.round(el.clientWidth * dpr)
-          gc.height = Math.round(el.clientHeight * dpr)
-          lastOpen = -1
-        }
-        sizeGround()
-        window.addEventListener('resize', sizeGround)
-
-        const dissolveTo = (d: number) => {
-          dissolved = d
-          refreshHeader()
-          gsap.set(content, { autoAlpha: 1 - Math.min(1, d / 0.15) })
-          const open = Math.min(1, d)
-          if (!gc || !gctx || open === lastOpen) return
-          lastOpen = open
-          if (open <= 0) {
-            el.style.background = ''
-            gc.style.visibility = 'hidden'
-            return
-          }
-          el.style.background = 'transparent'
-          gc.style.visibility = open >= 1 ? 'hidden' : 'visible'
-          gctx.globalCompositeOperation = 'source-over'
-          gctx.fillStyle = getComputedStyle(gc).color
-          gctx.fillRect(0, 0, gc.width, gc.height)
-          if (!dissolve) {
-            gc.style.opacity = String(1 - open)
-            return
-          }
-          gc.style.opacity = '1'
-          gctx.globalCompositeOperation = 'destination-out'
-          gctx.imageSmoothingEnabled = true
-          gctx.imageSmoothingQuality = 'high'
-          gctx.drawImage(dissolve.render(open), 0, 0, gc.width, gc.height)
-        }
-
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top bottom+=100%',
-          once: true,
-          onEnter: () => {
-            Dissolve.prepare(el.clientWidth, el.clientHeight, () => cancelled, 'bottom').then((d) => {
-              dissolve = d
-              lastOpen = -1
-            })
-          },
-        })
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top top',
-          end: () => `+=${window.innerHeight}`,
-          pin: true,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => dissolveTo(self.progress),
-        })
-
-        return () => {
-          window.removeEventListener('resize', sizeGround)
-          dissolveTo(0)
-          dissolved = 0
-        }
-      })
+      // Cream page: dark header while this section is under it. (It used to dissolve into the Take part
+      // section, which now follows the Investor sectors; the FAQ, also cream, simply follows it.)
+      const offZone = headerZone(el, 'dark')
 
       if (!reduced) {
         const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 70%', once: true } })
@@ -127,8 +48,6 @@ export function Zhabtog() {
       const offTilt = tilt(q(`.${s.photo}`), 5)
 
       return () => {
-        cancelled = true
-        mm.revert()
         offTilt()
         offZone()
         window.removeEventListener('resize', draw)
@@ -138,9 +57,7 @@ export function Zhabtog() {
   )
 
   return (
-    <section ref={root} id="zhabtog" className={s.zhabtog}>
-      {/* The cream ground, cut into islands when the section dissolves into the Take part picture. */}
-      <canvas ref={ground} className={s.ground} aria-hidden />
+    <section ref={root} id="zhabtog" className={s.zhabtog} data-nav="solid">
       <canvas ref={topo} className={s.topo} aria-hidden />
 
       <div className={s.inner}>

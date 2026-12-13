@@ -17,6 +17,16 @@ export const DURATION = {
   world: 1.8,
 } as const
 
+/**
+ * Landing after a dissolve: a section revealed by the one above breaking away holds still, whole, for
+ * `hold` screens of scroll before it scrolls on, and its cards start coming in at `cardsAt` (0..1) of the
+ * dissolve. Used by Invest (numbers, under About) and Thread (Take part, under the sectors).
+ */
+export const LANDING = {
+  hold: 1,
+  cardsAt: 0.85,
+} as const
+
 /** Damping factors for maath `easing.damp*` inside useFrame (seconds to ~settle). */
 export const DAMP = {
   camera: 0.35,

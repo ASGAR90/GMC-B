@@ -1,7 +1,7 @@
 /* Positions are % of the viewport, measured from the second reference recording at 1280×644. */
 
 .welcome {
-  --paper: #ece4ce;
+  --paper: #f5f0e4;
   position: relative;
   z-index: 1;
   height: 100vh;
@@ -137,5 +137,36 @@
   .c4,
   .c6 {
     width: 28%;
+  }
+}
+
+/* ── Blue poppy (WelcomePoppy.tsx) ────────────────────────── */
+/* Starts just below the bottom middle; Welcome.tsx lifts it with the scroll (yPercent, then y on the way out). */
+.poppy {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: clamp(300px, 36vw, 640px);
+  aspect-ratio: 1;
+  margin-left: calc(clamp(300px, 36vw, 640px) / -2);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.poppyFloat {
+  width: 100%;
+  height: 100%;
+}
+
+.poppyCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 700px) {
+  .poppy {
+    width: 78vw;
+    margin-left: -39vw;
   }
 }

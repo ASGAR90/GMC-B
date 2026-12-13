@@ -5,17 +5,14 @@ import { useEffect, useRef } from 'react'
 
 import { PillButton } from '@/components/ui/PillButton'
 import { invest } from '@/content/home'
+import { setNav } from '@/lib/headerSurface'
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
-import { setOnCream } from '@/lib/headerTheme'
+import { LANDING } from '@/lib/motion'
 import { tilt } from '@/lib/tilt'
 
 import { Dissolve } from '../intro/dissolve'
 import { drawTopo } from '../intro/topo'
 import s from './Invest.module.css'
-
-/** Hidden below its own bottom edge; wipes up to fully shown. */
-const CLOSED = 'inset(100% 0% 0% 0%)'
-const OPEN = 'inset(0% 0% 0% 0%)'
 
 function Arrow({ dir }: { dir: 'prev' | 'next' }) {
   return (
@@ -27,10 +24,10 @@ function Arrow({ dir }: { dir: 'prev' | 'next' }) {
 
 /**
  * Invest, for investors.
- *   1 · the numbers (fourth reference recording): pinned; at each step a new full-screen picture wipes up
- *       from the bottom, and with it the card on the right (inset photo, big number, label).
+ *   1 · the numbers: one full-screen picture with all four figures on it at once, a card each (inset
+ *       photo, label and source, big number); About dissolves away over it.
  *   2 · the eight sectors (fifth reference recording), on the terra ground: heading, card row and button pin
- *       as one block and the row pages sideways, four at a time; then the block dissolves into the Stories page.
+ *       as one block and the row pages sideways, four at a time; then the block dissolves into the Take part picture.
  *       On phones the row is a swipe slider instead, and the pin only holds for the dissolve.
  */
 export function Invest() {
@@ -59,33 +56,44 @@ export function Invest() {
       draw()
       window.addEventListener('resize', draw)
 
-      // ── 1 · Numbers: hold, then the next picture and card wipe up together ──
-      const backs = q(`.${s.back}`)
-      const slides = q(`.${s.slide}`)
-      // The card is rounded, so its wipe keeps the same corner radius.
-      const r = slides[0] ? getComputedStyle(slides[0]).borderTopLeftRadius : '0px'
-      const cardClosed = `inset(100% 0% 0% 0% round ${r})`
-      const cardOpen = `inset(0% 0% 0% 0% round ${r})`
-      gsap.set(backs.slice(1), { clipPath: CLOSED })
-      gsap.set(slides.slice(1), { clipPath: cardClosed })
-      const HOLD = 0.4
-      const tl = gsap.timeline({
-        defaults: { ease: reduced ? 'steps(1)' : 'power2.inOut' },
-        scrollTrigger: {
+      // ── 1 · Numbers: one still picture with all four cards on it. The block is pulled up under the
+      // About section (CSS) and waits, still, while About dissolves away over it (About.tsx), then holds
+      // a while longer with the cards in, then scrolls on. With reduced motion there is no pull-up, so nothing to wait for.
+      // The four cards are not driven by the scroll: they stay hidden while About dissolves, and once you
+      // have landed (the dissolve done) they come in on their own, one after another. Scrolling back
+      // up above the section hides them again, so they play again next time.
+      const statCards = q(`.${s.slide}`)
+      let cardsIn = false
+      const showCards = (on: boolean) => {
+        if (on === cardsIn) return
+        cardsIn = on
+        gsap.to(
+          statCards,
+          on
+            ? { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.32, overwrite: true }
+            : { autoAlpha: 0, y: 40, duration: 0.3, overwrite: true },
+        )
+      }
+      if (!reduced) {
+        gsap.set(statCards, { autoAlpha: 0, y: 40 })
+        // The pin covers About's dissolve (one screen), then holds the section still for LANDING.hold more
+        // screens so it can be seen whole, cards and all, before it scrolls on. The cards start coming in
+        // as the dissolve finishes (LANDING.cardsAt of that first screen).
+        const len = 1 + LANDING.hold
+        const cardsAt = LANDING.cardsAt / len
+        ScrollTrigger.create({
           trigger: q(`.${s.stats}`)[0],
           start: 'top top',
-          end: () => `+=${(stats.length - 1) * window.innerHeight}`,
-          scrub: reduced ? true : 0.6,
+          end: () => `+=${window.innerHeight * len}`,
           pin: true,
           invalidateOnRefresh: true,
-        },
-      })
-      for (let i = 1; i < stats.length; i++) {
-        const at = (i - 1) * (1 + HOLD) + HOLD
-        tl.to(backs[i] ?? {}, { clipPath: OPEN, duration: 1 }, at)
-        tl.to(slides[i] ?? {}, { clipPath: cardOpen, duration: 1 }, at)
+          onUpdate: (self) => showCards(self.progress > cardsAt),
+          onLeave: () => showCards(true),
+          onLeaveBack: () => showCards(false),
+          // already past it (a reload partway down the page): just show them
+          onRefresh: (self) => self.progress > cardsAt && showCards(true),
+        })
       }
-      tl.to({}, { duration: HOLD })
 
       // ── 2 · Sectors: the row pins in the middle and pages sideways, a page per stretch of scroll ──
       const track = q(`.${s.track}`)[0] as HTMLElement
@@ -134,7 +142,7 @@ export function Invest() {
       // The heading and the row pin together as one block (so nothing drifts apart). It is laid out to
       // fit one screen; if a short screen can't fit it, it pins once its bottom reaches the bottom.
       // After the last page it stays pinned one more screen and dissolves away (like About → Vision):
-      // the contents fade, then the terra ground breaks into islands over the Stories page waiting below.
+      // the contents fade, then the terra ground breaks into islands over the Take part picture waiting below.
       const block = q(`.${s.sectors}`)[0] as HTMLElement
       // On phones the row is swiped, so instead of paging, the screen locks in place for a stretch of
       // scroll (time to swipe through the sectors), then the next scroll carries on into the dissolve.
@@ -160,7 +168,8 @@ export function Invest() {
 
       const dissolveTo = (d: number) => {
         gsap.set(content, { autoAlpha: 1 - Math.min(1, d / 0.15) })
-        if (d > 0) setOnCream(d > 0.75)
+        // header: cream over this orange block; once it has mostly opened onto Take part, glass
+        setNav(block, d > 0.6 ? '' : 'solid')
         const open = Math.min(1, d)
         if (!gc || !gctx || open === lastOpen) return
         lastOpen = open
@@ -253,18 +262,14 @@ export function Invest() {
   return (
     <section ref={root} id="invest" className={s.invest}>
       {/* 1 · The numbers */}
-      <div className={s.stats}>
-        <div className={s.backs} aria-hidden>
-          {stats.map((st, i) => (
-            <div key={i} className={s.back}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={st.background} alt="" loading="lazy" />
-            </div>
-          ))}
+      <div className={s.stats} data-nav="glass">
+        <div className={s.back} aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={invest.statsBackground} alt="" loading="lazy" />
         </div>
         <div className={s.shade} aria-hidden />
 
-        <div className={s.statCard}>
+        <div className={s.statRow}>
           {stats.map((st, i) => (
             <article key={i} className={s.slide}>
               <div className={s.photo}>
@@ -289,8 +294,8 @@ export function Invest() {
       </div>
 
       {/* 2 · The eight sectors */}
-      <div className={s.sectors}>
-        {/* The terra ground, cut into islands when the block dissolves into the Stories page. */}
+      <div className={s.sectors} data-nav="solid">
+        {/* The terra ground, cut into islands when the block dissolves into the Take part picture. */}
         <canvas ref={ground} className={s.ground} aria-hidden />
         <canvas ref={topo} className={s.topo} aria-hidden />
 

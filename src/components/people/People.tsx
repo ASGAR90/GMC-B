@@ -11,9 +11,9 @@ import { drawTopo } from '../intro/topo'
 import s from './People.module.css'
 
 /**
- * Chapter 06 · The People, "Woven by many hands" (laid out after the team-page reference): the heading
- * on the left, then each group of the GMCA board as a row — the group's name on the left, its people on
- * the right as tall rounded portraits with the name and role underneath.
+ * Chapter 06 · The People, "Woven by many hands", laid out compactly so the whole board is seen in
+ * about one screen: on wide screens the heading top-left with the co-chief executives beside it, and all
+ * the directors in one row below; rounded portraits with the name and role underneath.
  */
 export function People() {
   const root = useRef<HTMLElement>(null)
@@ -62,7 +62,7 @@ export function People() {
   )
 
   return (
-    <section ref={root} id="people" className={s.people}>
+    <section ref={root} id="people" className={s.people} data-nav="solid">
       <canvas ref={topo} className={s.topo} aria-hidden />
 
       <div className={s.inner}>
@@ -78,7 +78,7 @@ export function People() {
         </header>
 
         {people.groups.map((g) => (
-          <div key={g.id} className={s.group}>
+          <div key={g.id} className={s.group} data-group={g.id}>
             <h3 className={s.groupTitle}>
               {g.title.map((line) => (
                 <span key={line}>{line}</span>

@@ -4,6 +4,7 @@ import { useRef } from 'react'
 
 import { thread } from '@/content/home'
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
+import { LANDING } from '@/lib/motion'
 import { headerZone } from '@/lib/headerTheme'
 import { tilt } from '@/lib/tilt'
 
@@ -29,34 +30,47 @@ export function Thread() {
       const el = root.current
       if (!el) return
       const q = gsap.utils.selector(el)
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
       // Over the picture: light header while this section is under it.
       const offZone = headerZone(el, 'light')
 
-      // Waits pinned for one screen while the Zhabtog section above dissolves away over it.
+      // Waits pinned for one screen while the Investor sectors block above dissolves away over it, then
+      // holds still, whole, for LANDING.hold more screens before it scrolls on. The cards stay hidden
+      // during the dissolve and settle in, one after another, as it finishes; scrolling back above the
+      // section hides them again so they play again next time.
+      const cards = q(`.${s.card}`)
+      let cardsIn = false
+      const showCards = (on: boolean) => {
+        if (on === cardsIn) return
+        cardsIn = on
+        gsap.to(
+          cards,
+          on
+            ? { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: { each: 0.09, from: 'random' }, overwrite: true }
+            : { autoAlpha: 0, y: 30, duration: 0.3, overwrite: true },
+        )
+      }
       const mm = gsap.matchMedia()
-      mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.set(cards, { autoAlpha: 0, y: 30 })
+        const len = 1 + LANDING.hold
+        const cardsAt = LANDING.cardsAt / len
         ScrollTrigger.create({
           trigger: el,
           start: 'top top',
-          end: () => `+=${window.innerHeight}`,
+          end: () => `+=${window.innerHeight * len}`,
           pin: true,
           invalidateOnRefresh: true,
+          onUpdate: (self) => showCards(self.progress > cardsAt),
+          onLeave: () => showCards(true),
+          onLeaveBack: () => showCards(false),
+          onRefresh: (self) => self.progress > cardsAt && showCards(true),
         })
+        return () => {
+          cardsIn = false
+          gsap.set(cards, { clearProps: 'opacity,visibility,transform' })
+        }
       })
-
-      // The cards settle in once, one after another; nothing moves with the scroll.
-      if (!reduced) {
-        gsap.from(q(`.${s.card}`), {
-          autoAlpha: 0,
-          y: 30,
-          duration: 0.9,
-          ease: 'power3.out',
-          stagger: { each: 0.09, from: 'random' },
-          scrollTrigger: { trigger: el, start: 'top 55%', once: true },
-        })
-      }
 
       // Hover tilt: each card leans toward the pointer.
       const offTilt = tilt(q(`.${s.link}`), 9)
@@ -71,7 +85,7 @@ export function Thread() {
   )
 
   return (
-    <section ref={root} id="take-part" className={s.thread}>
+    <section ref={root} id="take-part" className={s.thread} data-nav="glass">
       <div className={s.back} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={thread.image} alt="" loading="lazy" />

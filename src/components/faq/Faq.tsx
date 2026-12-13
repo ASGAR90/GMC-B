@@ -39,7 +39,7 @@ export function Faq() {
   )
 
   return (
-    <section ref={root} id="faq" className={s.faq}>
+    <section ref={root} id="faq" className={s.faq} data-nav="solid">
       <canvas ref={topo} className={s.topo} aria-hidden />
 
       <div className={s.inner}>

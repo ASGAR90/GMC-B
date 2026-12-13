@@ -1,19 +1,141 @@
 /* Measured from the reference recording at 1920px wide. */
 
+/* Two rows: the slim top row (the Authority, its links, language) over the main row (inquiry and search,
+   the logo, the primary nav and the menu). The top row only shows over the hero: once the hero has gone
+   (html[data-past-hero='1'] from lib/headerTheme) the whole header slides up by its height, so the rest
+   of the page keeps the single main row it was laid out for. */
 .header {
+  --top-h: clamp(36px, 2.3vw, 48px);
   position: fixed;
   inset: 0 0 auto;
   z-index: 20;
+  display: flex;
+  flex-direction: column;
+  /* Glass over the hero (a light tint, the footage blurred behind it); a solid cream bar with brown
+     type once the hero has gone, over everything else (see the end of this file). */
+  background: rgb(20 14 8 / 0.16);
+  color: var(--c-hero-text);
+  font-family: var(--font-sans);
+  transition: transform 0.6s var(--ease-settle);
+}
+
+:global(html[data-past-hero='1']) .header {
+  transform: translateY(calc(-1 * var(--top-h)));
+}
+
+.bar {
   height: clamp(56px, 4.2vw, 96px);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: stretch;
-  /* Transparent over the hero; the hero's top shade keeps the light text readable. */
-  background: transparent;
   /* Same hairline as the dividers between the nav items, run across the full width. */
   border-bottom: 1px solid rgb(246 237 211 / 0.28);
-  color: var(--c-hero-text);
-  font-family: var(--font-sans);
+  transition: border-color 0.35s;
+}
+
+/* ── Top row ───────────────────────────────────────────── */
+
+.top {
+  height: var(--top-h);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+  padding: 0 clamp(20px, 2.6vw, 56px);
+  border-bottom: 1px solid rgb(246 237 211 / 0.28);
+  font-size: var(--fs-meta);
+  line-height: 1;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.45);
+  transition:
+    opacity 0.4s,
+    visibility 0s,
+    border-color 0.35s;
+}
+
+/* Out of view (and out of the tab order) once it has slid away. */
+:global(html[data-past-hero='1']) .top {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.6s;
+}
+
+.authority {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.utility {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.2vw, 24px);
+  min-width: 0;
+}
+
+.links,
+.langs {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links {
+  gap: clamp(14px, 1.3vw, 28px);
+}
+
+.links a,
+.langs a {
+  color: inherit;
+  white-space: nowrap;
+  opacity: 0.85;
+  transition: opacity 0.25s;
+}
+
+.links a:hover,
+.links a:focus-visible,
+.langs a:hover,
+.langs a:focus-visible,
+.langs a[aria-current='true'] {
+  opacity: 1;
+}
+
+.links a:focus-visible,
+.langs a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* EN / Dzongkha, the current one in bold, a slash between. */
+.langs li + li::before {
+  content: '/';
+  margin: 0 0.45em;
+  opacity: 0.6;
+}
+
+.langs a {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.langs a[lang='dz'] {
+  font-family: var(--font-dzongkha);
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .header a {
@@ -53,7 +175,12 @@
 
 :global(html[data-header='dark']) .header {
   color: var(--c-brown);
+}
+
+:global(html[data-header='dark']) .bar,
+:global(html[data-header='dark']) .top {
   border-bottom-color: rgb(75 64 52 / 0.2);
+  text-shadow: none;
 }
 
 :global(html[data-header='dark']) .cell {
@@ -161,11 +288,189 @@
 
 /* Phones keep the equal side columns (1fr auto 1fr), so the logo stays in the middle of the screen
    even though only the right side holds something (the menu button). */
+/* Below ~1240px the eight links no longer fit beside the Authority's name: keep the name short. */
+@media (max-width: 1240px) {
+  .authority span {
+    display: none;
+  }
+}
+
+/* Tablets and phones: one row only (the top row's links belong in the menu there). */
 @media (max-width: 900px) {
+  .header {
+    --top-h: 0px;
+  }
+  .top {
+    display: none;
+  }
   .cell {
     display: none;
   }
   .lockup {
     justify-self: center;
   }
+}
+
+/* The yellow block on the right: the word and the two bars side by side (square on phones). */
+.menu {
+  aspect-ratio: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1vw, 20px);
+  padding: 0 clamp(20px, 2.2vw, 44px);
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: var(--fs-nav);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+  .menu {
+    aspect-ratio: 1;
+    justify-content: center;
+    padding: 0;
+  }
+  .menuWord {
+    display: none;
+  }
+}
+
+/* Top row switched off (header.topRow in content): no room kept for it, nothing to slide away. */
+.header[data-top='false'] {
+  --top-h: 0px;
+}
+
+/* GMCA, the Authority's name as a wordmark in the first cell (like the partner logos in the reference). */
+.brand {
+  font-family: var(--font-big);
+  font-weight: 400;
+  -webkit-text-stroke: 0.02em currentColor;
+  paint-order: stroke fill;
+  font-size: clamp(18px, 1.25vw, 22px);
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.brand:hover,
+.brand:focus-visible {
+  color: var(--c-terra);
+}
+
+/* No full-height dividers; the cells keep their padding, so the spacing is the same. Between GMCA and
+   Search, and between Industries and 3D Map, a very subtle short line instead. */
+.cell,
+.navLeft .cell {
+  position: relative;
+  border-left: 0;
+  border-right: 0;
+  font-size: 14px;
+}
+
+.navLeft .cell + .cell::before,
+.nav .cell + .cell::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 34%;
+  bottom: 34%;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.22;
+}
+
+.menu {
+  font-size: 14px;
+}
+
+/* ── Glass over the hero ── */
+
+/* The frosted blur only where a real pointer is (it would be recomputed over the moving footage on every
+   frame of the hero's exit on phones); touch screens keep the plain tint. */
+@media (hover: hover) and (pointer: fine) {
+  .header {
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+    backdrop-filter: blur(14px) saturate(1.15);
+  }
+}
+
+/* ── Solid over flat colour (html[data-nav='solid'], lib/headerSurface): cream, brown type, the colour
+   logo, brown hairlines. It fades in and out over the glass. ── */
+
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-paper);
+  box-shadow: 0 1px 0 rgb(75 64 52 / 0.16);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-settle);
+  pointer-events: none;
+}
+
+:global(html[data-nav='solid']) .header::before {
+  opacity: 1;
+}
+
+:global(html[data-nav='solid']) .header {
+  color: var(--c-brown);
+}
+
+:global(html[data-nav='solid']) .bar,
+:global(html[data-nav='solid']) .top {
+  border-bottom-color: rgb(75 64 52 / 0.18);
+}
+
+:global(html[data-nav='solid']) .cell,
+:global(html[data-nav='solid']) .top {
+  text-shadow: none;
+}
+
+:global(html[data-nav='solid']) .cell svg,
+:global(html[data-nav='solid']) .logo {
+  filter: none;
+}
+
+:global(html[data-nav='solid']) .logoLight {
+  opacity: 0;
+}
+
+:global(html[data-nav='solid']) .logoDark {
+  opacity: 1;
+}
+
+/* ── Glass over pictures and video (html[data-nav='glass']): cream type, the white logo, cream hairlines,
+   whatever colour the section under it would otherwise ask for. ── */
+:global(html[data-nav='glass']) .header {
+  color: var(--c-hero-text);
+}
+
+:global(html[data-nav='glass']) .bar,
+:global(html[data-nav='glass']) .top {
+  border-bottom-color: rgb(246 237 211 / 0.28);
+}
+
+:global(html[data-nav='glass']) .cell {
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
+}
+
+:global(html[data-nav='glass']) .logoLight {
+  opacity: 1;
+}
+
+:global(html[data-nav='glass']) .logoDark {
+  opacity: 0;
+}
+
+/* GMCA stays a touch larger than the 14px nav words, as a wordmark. */
+.cell.brand {
+  font-size: clamp(18px, 1.25vw, 22px);
+}
+
+/* Glass ↔ cream: the type colour cross-fades with the cream layer, so the change reads as one smooth move. */
+.header {
+  transition:
+    transform 0.6s var(--ease-settle),
+    color 0.45s ease;
 }

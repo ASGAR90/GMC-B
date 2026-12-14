@@ -71,6 +71,7 @@
 
 .script {
   font-family: var(--font-script);
+  -webkit-text-stroke: var(--script-weight);
   font-weight: 400;
   font-size: 1.55em;
   text-transform: none;

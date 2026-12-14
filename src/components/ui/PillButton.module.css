@@ -34,7 +34,7 @@
 .primary {
   background: var(--c-yellow);
   color: var(--c-brown);
-  outline-color: rgb(251 223 74 / 0.65);
+  outline-color: rgb(255 217 102 / 0.65); /* the accent, Golden Dawn (--c-yellow) */
 }
 
 /* Just the icon and the words: no background, border or ring. A soft shadow keeps it readable on video. */

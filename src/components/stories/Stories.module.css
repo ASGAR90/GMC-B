@@ -42,11 +42,12 @@
 
 .script {
   font-family: var(--font-script);
+  -webkit-text-stroke: var(--script-weight);
   font-size: clamp(26px, 2.3vw, 48px);
 }
 
 /* The small line between the script and the title. Lora, like the title (a heading block uses two faces:
-   Baltime for the accent, Lora for the rest); kept apart from the title by size, a medium weight and
+   Parisienne for the accent, Lora for the rest); kept apart from the title by size, a medium weight and
    wide-spaced capitals. */
 .kicker {
   margin-top: 0.75em;

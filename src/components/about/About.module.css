@@ -314,6 +314,7 @@
 
 .tagScript {
   font-family: var(--font-script);
+  -webkit-text-stroke: var(--script-weight);
   font-size: clamp(15px, 1.15vw, 24px);
   line-height: 1;
 }
@@ -353,6 +354,7 @@
 .kicker {
   margin: 0 0 0.15em;
   font-family: var(--font-script);
+  -webkit-text-stroke: var(--script-weight);
   font-size: clamp(22px, 2.1vw, 46px);
   line-height: 1;
 }
@@ -430,6 +432,7 @@
 
 .sectorNum {
   font-family: var(--font-script);
+  -webkit-text-stroke: var(--script-weight);
   font-size: clamp(18px, 1.5vw, 28px);
   line-height: 1;
 }

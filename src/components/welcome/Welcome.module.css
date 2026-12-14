@@ -1,7 +1,7 @@
 /* Positions are % of the viewport, measured from the second reference recording at 1280×644. */
 
 .welcome {
-  --paper: #f5f0e4;
+  --paper: var(--c-paper);
   position: relative;
   z-index: 1;
   height: 100vh;
@@ -46,6 +46,7 @@
 
 .script {
   font-family: var(--font-script);
+  -webkit-text-stroke: var(--script-weight);
   font-weight: 400;
   font-size: 1.6em;
   text-transform: none;

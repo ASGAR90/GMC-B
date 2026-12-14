@@ -288,6 +288,7 @@
 .place {
   margin: 0;
   font-family: var(--font-script);
+  -webkit-text-stroke: var(--script-weight);
   font-size: clamp(20px, 1.5vw, 26px);
   line-height: 1.1;
 }

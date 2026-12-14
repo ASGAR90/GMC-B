@@ -3,8 +3,11 @@
 .vision {
   position: relative;
   z-index: 1;
-  min-height: 100vh;
-  min-height: 100svh;
+  /* One screen: the heading, portrait, quote and button all fit; the portrait takes whatever height is
+     left. Very short screens (under 640px) scroll instead of squeezing it to nothing. */
+  height: 100vh;
+  height: 100svh;
+  min-height: 640px;
   overflow: hidden;
   /* The same orange ground as the Welcome before it and About after it, so the three read as one story. */
   background: var(--c-terra);
@@ -29,7 +32,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: clamp(112px, 17vh, 200px) clamp(16px, 4vw, 64px) clamp(96px, 16vh, 200px);
+  box-sizing: border-box;
+  height: 100%;
+  /* top clears the fixed header */
+  padding: clamp(88px, 12vh, 140px) clamp(16px, 4vw, 64px) clamp(24px, 5vh, 56px);
   text-align: center;
 }
 
@@ -43,11 +49,12 @@
 
 .script {
   font-family: var(--font-script);
+  -webkit-text-stroke: var(--script-weight);
   font-size: clamp(26px, 2.3vw, 48px);
 }
 
 /* The small line between the script and the title. Lora, like the title (a heading block uses two faces:
-   Baltime for the accent, Lora for the rest); kept apart from the title by size, a medium weight and
+   Parisienne for the accent, Lora for the rest); kept apart from the title by size, a medium weight and
    wide-spaced capitals. */
 .kicker {
   margin-top: 0.75em;
@@ -76,16 +83,27 @@
   text-transform: uppercase;
 }
 
-/* The portrait of His Majesty: rounded, shown whole (its own aspect ratio, no crop) and still. */
+/* The portrait of His Majesty: rounded and still. It fills the height left between the title and the
+   quote in a wider 4:3 frame, so the tall photo is cropped top and bottom: the frame sits near the top of
+   the photo (object-position) to keep his head, the robe and the microphone in view. */
 .figure {
-  margin: clamp(28px, 5vh, 64px) 0 0;
-  width: min(34vw, 62vh, 520px);
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  width: 100%;
+  margin: clamp(16px, 3vh, 44px) 0 0;
 }
 
 .figure img {
   display: block;
-  width: 100%;
-  height: auto;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 4 / 3;
+  max-width: min(100%, 680px);
+  object-fit: cover;
+  object-position: 50% 12%;
   border-radius: clamp(14px, 1.4vw, 28px);
   box-shadow: 0 18px 50px -24px rgb(40 18 8 / 0.6);
 }
@@ -99,7 +117,7 @@
 }
 
 .quote {
-  margin: clamp(32px, 6vh, 72px) 0 0;
+  margin: clamp(16px, 3vh, 44px) 0 0;
   max-width: 34em;
   font-size: clamp(16px, 1.3vw, 26px);
   line-height: 1.5;
@@ -112,20 +130,18 @@
 .attribution {
   margin-top: 0.7em;
   font-family: var(--font-script);
+  -webkit-text-stroke: var(--script-weight);
   font-weight: 400;
   font-size: 1.05em;
   line-height: 1.2;
 }
 
 .cta {
-  margin-top: clamp(28px, 5vh, 56px);
+  margin-top: clamp(16px, 3vh, 40px);
 }
 
 @media (max-width: 700px) {
   .title {
     font-size: 9.5vw;
-  }
-  .figure {
-    width: min(78vw, 420px);
   }
 }

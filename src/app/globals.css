@@ -3,6 +3,20 @@
    src/webgl/palette.ts so DOM and WebGL always match.
    ------------------------------------------------------------------ */
 :root {
+  /* Moodboard palette ("Colour in proportion, type with a sense of place"), the colour guideline.
+     Named swatches with their printed hex; the three thin unnamed stripes (the accents, listed as
+     "Earth Ember, Moss Bronze and Harvest Ochre") sampled from the board image, so check them against
+     the source file. Only Golden Dawn is wired in so far (as --c-yellow, the accent). */
+  --mb-ivory-mist: #f8f4e9;
+  --mb-sacred-forest: #386d35;
+  --mb-himalayan-azure: #1776b2;
+  --mb-gmc-crimson: #993c4b;
+  --mb-golden-dawn: #ffd966;
+  --mb-golden-clay: #b69a59;
+  --mb-earth-ember: #c3562f; /* red-orange stripe */
+  --mb-harvest-ochre: #d38932; /* orange stripe */
+  --mb-moss-bronze: #949365; /* olive stripe */
+
   --c-cloth: #f1ece3;
   --c-ink: #14120f;
   --c-terracotta: #d2643a;
@@ -12,23 +26,27 @@
   --c-stone: #a89f95;
 
   /* From the reference recording (home intro + hero). */
-  /* cream, kept close to white (was #ece4ce / #f5eed4) */
-  --c-paper: #f5f0e4;
-  --c-paper-light: #fbf8ef;
+  /* page background: white for now (was cream #f5f0e4 / #fbf8ef) */
+  --c-paper: #ffffff;
+  --c-paper-light: #ffffff;
   --c-brown: #4b4034;
   --c-brown-soft: #5c5344;
   --c-route: #8c826c;
   --c-hero-text: #f6edd3;
-  --c-yellow: #fbdf4a;
+  /* the accent (buttons, markers, focus rings): Golden Dawn from the moodboard (was #fbdf4a) */
+  --c-yellow: var(--mb-golden-dawn);
   /* Section colour after the welcome dissolve: a deep terracotta from the GMC logo, dark enough for cream body text (about 4.6:1). */
   --c-terra: #b04e2a;
 
-  /* Three typefaces (src/styles/fonts.ts): Lora for titles, Inter for text, Baltime for the accent lines. */
+  /* Three typefaces (src/styles/fonts.ts): Lora for titles, Inter for text, Parisienne for the accent lines. */
   --font-sans: var(--font-inter), system-ui, sans-serif; /* body and description text, navigation */
   --font-title: var(--font-inter), system-ui, sans-serif; /* buttons, labels, small headings */
   --font-big: var(--font-lora), Georgia, serif; /* the display titles */
-  /* accent lines */
-  --font-script: var(--font-baltime), cursive;
+  /* accent lines (Baltime is set up too: var(--font-baltime), cursive) */
+  --font-script: var(--font-parisienne), cursive;
+  /* Parisienne comes in one thin weight: a hairline stroke in the text colour makes every script line a
+     little bolder. 0 turns it off; raise it (0.03em, 0.04em) for heavier. */
+  --script-weight: 0.025em currentColor;
   --font-code: ui-monospace, monospace; /* debug HUD only: the system's monospace, nothing loaded */
   /* The Dzongkha language link: neither face has Tibetan script, so the system's own font draws it. */
   --font-dzongkha: var(--font-inter), 'Kailasa', 'Microsoft Himalaya', 'Noto Serif Tibetan', serif;

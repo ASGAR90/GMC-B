@@ -162,6 +162,7 @@
 
 .script {
   font-family: var(--font-script);
+  -webkit-text-stroke: var(--script-weight);
   font-size: max(26px, calc(var(--t) * 0.58));
 }
 

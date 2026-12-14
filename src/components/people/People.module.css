@@ -48,6 +48,7 @@
 .script {
   margin: 0 0 0.15em;
   font-family: var(--font-script);
+  -webkit-text-stroke: var(--script-weight);
   font-size: clamp(24px, 2.2vw, 46px);
   line-height: 1;
 }

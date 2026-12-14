@@ -40,6 +40,7 @@
 
 .script {
   font-family: var(--font-script);
+  -webkit-text-stroke: var(--script-weight);
   font-size: clamp(26px, 2.3vw, 48px);
 }
 

@@ -55,7 +55,7 @@ export function Welcome() {
       const paint = () => {
         pctx.globalCompositeOperation = 'source-over'
         pctx.globalAlpha = 1
-        pctx.fillStyle = getComputedStyle(el).getPropertyValue('--paper').trim() || '#f5f0e4'
+        pctx.fillStyle = getComputedStyle(el).getPropertyValue('--paper').trim() || '#ffffff'
         pctx.fillRect(0, 0, pc.width, pc.height)
         pctx.globalAlpha = 0.7
         // skip the topo until it has a size (drawing a 0×0 canvas throws)

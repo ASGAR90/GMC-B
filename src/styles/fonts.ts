@@ -9,8 +9,11 @@ import { Inter } from 'next/font/google'
  *   SIL Open Font License, free for commercial use (fonts/Lora-OFL.txt).
  * - Inter: navigation, body and description text, buttons and labels. Variable weight 100–900.
  *   SIL Open Font License, free for commercial use.
- * - Baltime (Khurasan Studio): the accent lines ("Welcome to", "It began with", "About"), brush script.
- *   "100% free for personal use & commercial use" (fonts/Baltime-license.txt).
+ * - Parisienne (Astigmatic): the accent lines ("Welcome to", "It began with", "About"), a script face.
+ *   SIL Open Font License (fonts/Parisienne-OFL.txt).
+ * - Baltime (Khurasan Studio), the script face before Parisienne, set up but not in use: to switch back,
+ *   point --font-script in app/globals.css at var(--font-baltime). "100% free for personal use &
+ *   commercial use" (fonts/Baltime-license.txt).
  *
  * Faces used before (Satoshi, Belleza, Centra No.2, Heldies, Outfit, JetBrains Mono, Jomolhari) are no
  * longer loaded; their files stay in fonts/ and the repo root.
@@ -33,10 +36,18 @@ export const baltime = localFont({
   fallback: ['cursive'],
 })
 
+export const parisienne = localFont({
+  src: './fonts/Parisienne-Regular.ttf',
+  weight: '400',
+  variable: '--font-parisienne',
+  display: 'swap',
+  fallback: ['cursive'],
+})
+
 export const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
   display: 'swap',
 })
 
-export const fontVariables = [lora.variable, inter.variable, baltime.variable].join(' ')
+export const fontVariables = [lora.variable, inter.variable, parisienne.variable, baltime.variable].join(' ')

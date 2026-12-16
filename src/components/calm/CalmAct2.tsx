@@ -18,10 +18,12 @@ import s from './CalmAct2.module.css'
  * Reality" draft.
  *
  * The strip: the opening (a cream statement panel beside a blurred picture with a maroon card), then for each
- * landmark a cream card (number, status, name, its mark, a line, a link), the vision (the render whole, still,
- * uncropped, on maroon, credited) and today (two to four pictures filling the deep brown panel, the name large under
- * them; placeholders until real photos come), and last a calm cream close with the dragon and the draft's words.
- * The maroon and brown grounds and the close carry the faint topo map of the white sections.
+ * landmark two panels that fill the screen together: on white, a cream card set out like the vision (its number,
+ * status and name above, today's two to four pictures in the middle, level with the render, "View the project" below;
+ * the pictures are placeholders until real photos come) and the vision (the render whole, still, uncropped, on
+ * maroon, credited); last a calm cream close with the dragon and the draft's words (user, 17 Dec 2026: today folded
+ * into the landmark's card, the separate dark today panel and the card's mark and line gone). The maroon ground
+ * and the close carry the faint topo map of the white sections.
  *
  * The switcher: minimal tabs at the bottom, one per landmark, from the moment the landmark's card comes in until the
  * close (not over the opening). Small capitals on a barely tinted ground, the others faded, the current one full
@@ -44,7 +46,8 @@ const SIDEWAYS = '(min-width: 901px) and (prefers-reduced-motion: no-preference)
 const LANDMARKS: 'tabs' | 'scroll' = 'tabs'
 
 /**
- * The hold (user, 17 Dec 2026): when a landmark's vision and today fill the screen together, the strip rests there
+ * The hold (user, 17 Dec 2026): when a landmark's card (with today's pictures) and its vision fill the screen
+ * together, the strip rests there
  * for this many screens of scrolling (the tabs still swap the landmark while it rests), then goes on to the close.
  */
 const HOLD = 1
@@ -213,12 +216,12 @@ export function CalmAct2() {
       if (!cards[0] || !end) return
 
       // Sideways, the section is as tall as the strip is long beyond one screen, plus the screen it holds on, plus
-      // the rests on each vision + today screen (the visible ones: one in tab mode, five in the full scroll).
+      // the rests on each landmark + vision screen (the visible ones: one in tab mode, five in the full scroll).
       const dist = () => Math.max(0, strip.scrollWidth - window.innerWidth)
       const size = () => {
         const across = sideways() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
         const holds = across
-          ? (q(`${cls(s.vision)}`) as HTMLElement[])
+          ? (q('[data-landmark]') as HTMLElement[])
               .filter((v) => v.offsetParent)
               .map((v) => Math.min(v.offsetLeft, dist()))
               .sort((a, b) => a - b)
@@ -364,7 +367,7 @@ export function CalmAct2() {
 
         // Each of today's pictures drifts a little inside its frame as the strip passes. The renders never move.
         if (sideways()) {
-          q(`${cls(s.today)}`).forEach((panel) => {
+          q(`${cls(s.landmark)}`).forEach((panel) => {
             ;(panel as HTMLElement).querySelectorAll(`${cls(s.shot)}`).forEach((img, k) => {
               const d = 4 + (k % 2) * 2
               gsap.fromTo(
@@ -420,19 +423,18 @@ export function CalmAct2() {
             )
         }
         const kids = (el: Element, sel: string) => Array.from(el.querySelectorAll(sel))
-        q(`${cls(s.landmark)}`).forEach((panel) => enter(panel, kids(panel, `${cls(s.sheet)} > *`)))
+        q(`${cls(s.landmark)}`).forEach((panel) =>
+          enter(
+            panel,
+            kids(panel, `${cls(s.sheet)} > :not(${cls(s.frames)})`),
+            kids(panel, `${cls(s.sheet)} > ${cls(s.frames)} > li`),
+          ),
+        )
         q(`${cls(s.vision)}`).forEach((panel) =>
           enter(
             panel,
             kids(panel, `:scope > :not(${cls(s.render)})`),
             kids(panel, `:scope > ${cls(s.render)}`),
-          ),
-        )
-        q(`${cls(s.today)}`).forEach((panel) =>
-          enter(
-            panel,
-            kids(panel, `:scope > :not(${cls(s.frames)})`),
-            kids(panel, `:scope > ${cls(s.frames)} > li`),
           ),
         )
         q(`${cls(s.end)}`).forEach((panel) => enter(panel, kids(panel, `${cls(s.endSide)} > *`)))
@@ -590,7 +592,7 @@ export function CalmAct2() {
               data-group={i}
               data-off={LANDMARKS === 'tabs' && i !== sel ? '' : undefined}
             >
-              {/* The landmark's card. */}
+              {/* The landmark: its name, today's pictures (level with the render beside it), the way to the project. */}
               <article
                 id={`gmc-${l.id}`}
                 className={s.landmark}
@@ -599,31 +601,56 @@ export function CalmAct2() {
                 aria-labelledby={`gmc-${l.id}-name`}
               >
                 <div className={s.sheet}>
-                  <p className={s.kicker}>
-                    {l.num} · {l.status ?? 'Status to come'}
-                  </p>
-                  <h3 id={`gmc-${l.id}-name`} className={s.name}>
-                    {l.full ?? l.name}
-                  </h3>
-                  <span className={s.mark} style={{ ['--mark' as string]: `url(${l.mark})` }} aria-hidden />
-                  <p className={s.about}>{l.about ?? 'Its story and progress are to come.'}</p>
-                  <a className={s.cta} href={act2.end.link.href}>
-                    <span className={s.ctaInner}>
-                      <svg
-                        className={s.loop}
-                        viewBox="0 0 280 100"
-                        fill="none"
-                        preserveAspectRatio="none"
-                        aria-hidden
-                      >
-                        <path
-                          d="M142 7 C62 11 5 31 7 58 C9 85 88 97 158 92 C228 87 277 64 274 43 C271 27 233 19 196 17"
-                          vectorEffect="non-scaling-stroke"
-                        />
-                      </svg>
-                      <span className={s.ctaText}>View the project</span>
-                    </span>
-                  </a>
+                  <div className={s.cardHead}>
+                    <p className={s.kicker}>
+                      {l.num} · {l.status ?? 'Status to come'}
+                    </p>
+                    <h3 id={`gmc-${l.id}-name`} className={s.name}>
+                      {l.full ?? l.name}
+                    </h3>
+                    <p className={`${s.side} ${s.todayLabel}`}>
+                      Today
+                      {l.stage && <span className={s.stage}>{l.stage}</span>}
+                    </p>
+                  </div>
+                  <ol className={s.frames} data-count={l.today.length} aria-label="Today">
+                    {l.today.map((c, k) => (
+                      <li key={c.src + k} className={s.frame}>
+                        <span className={s.pic}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img className={s.shot} src={c.src} alt="" loading="lazy" />
+                        </span>
+                        {/* Under the picture (user, 16 Dec 2026): its date and phase number, and the percentage on
+                            the right; the phase's description stays in the content, unshown. */}
+                        <span className={s.cap}>
+                          <span>
+                            {c.date ?? 'Date to come'}
+                            {c.phase && <span className={s.capPhase}>{c.phase.split(' · ')[0]}</span>}
+                          </span>
+                          {c.pct && <span className={s.pct}>{c.pct}</span>}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className={s.cardFoot}>
+                    <a className={s.cta} href={act2.end.link.href}>
+                      <span className={s.ctaInner}>
+                        <svg
+                          className={s.loop}
+                          viewBox="0 0 280 100"
+                          fill="none"
+                          preserveAspectRatio="none"
+                          aria-hidden
+                        >
+                          <path
+                            d="M142 7 C62 11 5 31 7 58 C9 85 88 97 158 92 C228 87 277 64 274 43 C271 27 233 19 196 17"
+                            vectorEffect="non-scaling-stroke"
+                          />
+                        </svg>
+                        <span className={s.ctaText}>View the project</span>
+                      </span>
+                    </a>
+                  </div>
                 </div>
               </article>
 
@@ -634,33 +661,6 @@ export function CalmAct2() {
                 <img className={s.render} src={l.render.src} alt={l.render.alt} loading="lazy" />
                 <figcaption className={s.credit}>{l.render.credit || 'Render · credit to come'}</figcaption>
               </figure>
-
-              {/* Today: two to four pictures filling the panel (placeholders until the dated site photos come). */}
-              <div className={s.today} data-tone="dark">
-                <div className={s.todayHead}>
-                  <p className={s.side}>Today</p>
-                  {l.stage && <p className={s.stage}>{l.stage}</p>}
-                  {l.latest && <p className={s.latest}>{l.latest}</p>}
-                </div>
-                <ol className={s.frames} data-count={l.today.length}>
-                  {l.today.map((c, k) => (
-                    <li key={c.src + k} className={s.frame}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img className={s.shot} src={c.src} alt="" loading="lazy" />
-                      <span className={s.cap}>
-                        <span className={s.capDate}>
-                          {c.date ?? 'Date to come'}
-                          {c.pct && <span className={s.pct}>{c.pct}</span>}
-                        </span>
-                        {c.phase && <span className={s.capPhase}>{c.phase}</span>}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-                <p className={s.big} aria-hidden>
-                  {l.name}
-                </p>
-              </div>
             </div>
           ))}
 

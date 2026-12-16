@@ -46,7 +46,7 @@
   height: 100%;
 }
 
-/* A landmark's three panels (card, vision, today). The group itself leaves the layout as it is; in tab mode only
+/* A landmark's two panels (its card with today's pictures, and the vision). The group itself leaves the layout as it is; in tab mode only
    the chosen one shows, and while the tabs swap it, its words and pictures fade on the panels' own grounds. */
 .group {
   display: contents;
@@ -261,54 +261,69 @@
   text-transform: uppercase;
 }
 
-/* ── A landmark's card: a cream sheet framed on sand ── */
+/* ── A landmark (user, 16 Dec 2026): on white, a cream card set out like the vision beside it: its number, status
+   and name, then "Today" over today's pictures (level with the render, as tall), then "View the project",
+   centred with room above. The panel takes the width the vision leaves, so the two fill the screen together. ── */
 .landmark {
+  position: relative;
   display: grid;
-  width: clamp(380px, 34vw, 580px);
-  padding: clamp(84px, 11vh, 112px) clamp(18px, 2vw, 32px) var(--clear);
-  background: var(--sand);
+  grid-template-rows: 1fr var(--rh) 1fr;
+  gap: 14px;
+  width: calc(100vw - (var(--rh) * 16 / 9 + 2 * var(--vpad)));
+  /* the vision's padding less the same amount top and bottom: the card gets room around the pictures, and the
+     pictures stay centred where the render is */
+  padding: calc(clamp(84px, 11vh, 112px) - var(--lift)) var(--vpad) calc(var(--clear) - var(--lift));
+  --lift: clamp(8px, 1.4vh, 16px);
+  background: #fff;
+  color: var(--ink);
 }
 
+/* The card shares the panel's rows (subgrid), so its pictures stay level with the render. */
 .sheet {
+  grid-row: 1 / -1;
   display: grid;
-  grid-template-rows: auto auto 1fr auto auto;
-  justify-items: center;
-  gap: clamp(10px, 1.6vh, 18px);
-  padding: clamp(22px, 3.2vh, 40px) clamp(20px, 2.4vw, 40px) clamp(10px, 2vh, 24px);
+  grid-template-rows: subgrid;
+  padding: clamp(14px, 2vh, 24px) clamp(20px, 2vw, 32px) clamp(18px, 2.6vh, 28px);
   background: var(--cream);
   outline: 1px solid rgb(79 72 57 / 0.14);
-  outline-offset: -10px;
+  outline-offset: -8px;
+}
+
+.cardHead {
+  align-self: end;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
   text-align: center;
+}
+
+.todayLabel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(2px, 0.8vh, 8px);
+}
+
+.cardFoot {
+  align-self: center;
+  justify-self: center;
+  /* never closer to the pictures than this */
+  padding-top: 18px;
 }
 
 .kicker {
   composes: h3 from './type.module.css';
-  opacity: 0.75;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 14px;
 }
 
 .name {
   composes: h2 from './type.module.css';
-  font-size: clamp(24px, min(2.3vw, 4.6vh), 42px);
+  font-size: clamp(20px, min(1.8vw, 3.6vh), 32px);
   text-wrap: balance;
-}
-
-/* The landmark's mark (the user's calm marks), in maroon. */
-.mark {
-  align-self: center;
-  width: clamp(72px, min(6.4vw, 13vh), 120px);
-  aspect-ratio: 1;
-  background: var(--maroon);
-  -webkit-mask: var(--mark) center / contain no-repeat;
-  mask: var(--mark) center / contain no-repeat;
-}
-
-.about {
-  max-width: 24em;
-  font-family: var(--font-big);
-  font-style: italic;
-  font-size: clamp(15px, 1.05vw, 18px);
-  line-height: 1.5;
-  text-wrap: pretty;
 }
 
 /* The oval link (as in the King's Vision). */
@@ -373,8 +388,7 @@
 }
 
 /* The faint topo map on the dark grounds (drawn in CalmAct2.tsx), in light lines. */
-.vision::before,
-.today::before {
+.vision::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -383,8 +397,7 @@
   pointer-events: none;
 }
 
-.vision > *,
-.today > * {
+.vision > * {
   position: relative;
 }
 
@@ -416,43 +429,17 @@
   opacity: 0.8;
 }
 
-/* ── Today: two to four pictures on the deep brown panel, the name large under them ──
-   The vision and today share one screen (user, 17 Dec 2026): today takes exactly the width the vision leaves (the
-   vision is its render, 16:9 at --rh tall, and its padding either side), and its pictures shrink to that width, as
-   tall as the render, so the two sit side by side at the same height. */
-.today {
-  position: relative;
-  display: grid;
-  /* the pictures exactly in the middle, level with the render beside them; the heading above, the name below */
-  grid-template-rows: 1fr var(--rh) 1fr;
-  gap: 14px;
-  width: calc(100vw - (var(--rh) * 16 / 9 + 2 * var(--vpad)));
-  padding: clamp(84px, 11vh, 112px) var(--vpad) var(--clear);
-  background: var(--brown);
-  color: var(--cream);
-  overflow: hidden;
-}
-
-.todayHead {
-  grid-row: 1;
-  grid-column: 1;
-  align-self: end;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
-}
-
+/* ── Today's pictures (inside the landmark's card) ── */
 .stage {
   composes: label from './type.module.css';
-  padding: 7px 12px;
+  padding: 6px 11px;
   border-radius: 999px;
   background: #e7b84a;
   color: var(--brown);
   font-size: 11px;
 }
 
-/* The pictures share the space between the heading and the name: two side by side, three as one tall on the
+/* The pictures share the space between the name and the link: two side by side, three as one tall on the
    left with two stacked on the right, four in a two-by-two grid. */
 .frames {
   grid-row: 2;
@@ -480,12 +467,20 @@
   grid-template-rows: 1fr 1fr;
 }
 
-/* One picture, cropped to fill its frame, its date (and phase) over a soft shade at the foot. */
+/* One picture, cropped to fill its frame, and under it one quiet line: the date and phase on the left, the
+   percentage on the right. */
 .frame {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 7px;
+  min-height: 0;
+}
+
+.pic {
   position: relative;
   min-height: 0;
   overflow: hidden;
-  background: rgb(244 239 225 / 0.06);
+  background: rgb(79 72 57 / 0.08);
 }
 
 .shot {
@@ -497,67 +492,25 @@
 }
 
 .cap {
-  position: absolute;
-  inset: auto 0 0;
-  display: grid;
-  gap: 4px;
-  padding: 36px 14px 12px;
-  background: linear-gradient(transparent, rgb(30 24 16 / 0.72));
+  composes: h3 from './type.module.css';
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--ink);
 }
 
-.capDate {
-  composes: h3 from './type.module.css';
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+/* "date · phase" on one line; where the frames are narrow (phones), the phase goes under the date */
+.capPhase::before {
+  content: ' · ';
 }
 
 .pct {
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgb(244 239 225 / 0.2);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-}
-
-.capPhase {
-  composes: meta from './type.module.css';
-  font-size: 13px;
-}
-/* four pictures make small frames: a tighter caption, so it does not cover the picture */
-.frames[data-count='4'] .cap {
-  gap: 2px;
-  padding: 26px 10px 8px;
-}
-.frames[data-count='4'] .capPhase {
-  font-size: 12px;
-  line-height: 1.3;
-}
-
-/* The name, large, under the pictures; the latest news in the heading row, on the right. */
-.big {
-  grid-row: 3;
-  align-self: start;
-  margin: 0;
-  font-family: var(--font-big);
-  /* smaller since 17 Dec 2026, near the cards' names */
-  font-size: clamp(24px, min(2.4vw, 4.4vh), 44px);
-  line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.latest {
-  /* under the heading (Today and the stage), now the panel is narrower (17 Dec 2026) */
-  composes: body from './type.module.css';
-  flex-basis: 100%;
-  max-width: 30em;
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
-  opacity: 0.9;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
 }
 
 /* ── The close: a wide landscape, the draft's words, the mark, the link ── */
@@ -732,19 +685,23 @@
     min-height: 100svh;
   }
   .landmark,
-  .vision,
-  .today {
+  .vision {
     padding: 72px 20px;
   }
+  .landmark {
+    padding: 56px 16px;
+  }
   .sheet {
-    min-height: 70svh;
+    grid-row: auto;
+    grid-template-rows: none;
+    gap: 14px;
   }
   .render {
     width: 100%;
     height: auto;
   }
-  .vision,
-  .today {
+  .landmark,
+  .vision {
     grid-template-rows: none;
   }
   .frames {
@@ -755,11 +712,11 @@
   .frames[data-count] {
     grid-template-rows: none;
   }
-  .big {
-    grid-row: auto;
-    justify-self: start;
-    max-width: none;
-    text-align: left;
+  .capPhase {
+    display: block;
+  }
+  .capPhase::before {
+    content: none;
   }
   .end {
     min-height: 100svh;

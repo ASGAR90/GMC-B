@@ -480,3 +480,125 @@
     margin-left: -12px;
   }
 }
+
+/* ——— Woven by many hands: the heading left with the co-chief executives beside it, the board below ——— */
+
+.people {
+  --cols: 5;
+  --gap: clamp(16px, 1.8vw, 32px);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: clamp(40px, 7vh, 80px);
+  align-items: start;
+  padding: clamp(110px, 16vh, 170px) 8vw clamp(64px, 10vh, 110px);
+}
+
+.pHead {
+  grid-column: 1 / span 3;
+  display: grid;
+  justify-items: start;
+  gap: clamp(12px, 1.4vw, 20px);
+}
+
+.pBody {
+  composes: body from './type.module.css';
+  max-width: 26em;
+}
+
+.pGroup {
+  display: grid;
+  gap: clamp(16px, 2.4vh, 24px);
+  min-width: 0;
+}
+
+.pGroup[data-group='executive'] {
+  grid-column: 4 / span 2;
+}
+
+.pGroup[data-group='board'] {
+  grid-column: 1 / -1;
+  padding-top: clamp(24px, 3.5vh, 40px);
+  border-top: 1px solid var(--hair);
+}
+
+.pGroup > .kicker {
+  opacity: 0.6;
+}
+
+.pGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: clamp(28px, 4vh, 44px) var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pGroup[data-group='executive'] .pGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.person {
+  min-width: 0;
+}
+
+/* Square portraits (no radius on calm cards), on a warm stone ground the white photo backdrops multiply into */
+.portrait {
+  aspect-ratio: 5 / 6;
+  overflow: hidden;
+  background: #ebe4d6;
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  mix-blend-mode: multiply;
+  transition: scale 1.2s var(--ease-settle);
+}
+
+.person:hover .portrait img {
+  scale: 1.03;
+}
+
+.pName {
+  margin: 0.8em 0 0;
+  font-family: var(--font-big);
+  font-weight: 400;
+  font-size: clamp(17px, 1.3vw, 24px);
+  line-height: 1.15;
+}
+
+.pRole {
+  composes: meta from './type.module.css';
+  margin-top: 0.5em;
+  opacity: 0.7;
+}
+
+@media (max-width: 1000px) {
+  .people {
+    --cols: 4;
+  }
+  .pHead,
+  .pGroup[data-group='executive'],
+  .pGroup[data-group='board'] {
+    grid-column: 1 / -1;
+  }
+  .pGroup[data-group='executive'] .pGrid {
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .people {
+    --cols: 2;
+  }
+}
+
+/* the link under the leadership heading: a little more air above it than between the lines of text */
+.pHead > .oval {
+  margin-top: clamp(6px, 1.2vh, 14px);
+}

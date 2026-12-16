@@ -130,6 +130,83 @@
   animation: fade 0.6s ease both;
 }
 
+/* Now / Concept: the two pictures on each other, the one not chosen faded out (the calm cross-fade) */
+.pic {
+  position: relative;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.7s var(--ease-settle);
+}
+
+.frame[data-view='concept'] .layer[data-layer='now'],
+.frame[data-view='now'] .layer[data-layer='concept'] {
+  opacity: 0;
+}
+
+/* The switcher over the picture, outside it (the user, 16 Dec 2026), in the landmark tabs' manner: small capitals,
+   no ground; the chosen one full with a small square before it, the other faded. The first square lines up with
+   the picture's left edge. */
+.view {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 12px -10px;
+  color: var(--ink, rgb(79 72 57));
+}
+
+.viewBtn {
+  position: relative;
+  min-height: 32px;
+  padding: 0 10px 0 22px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+
+.viewBtn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.viewBtn[aria-pressed='true'] {
+  opacity: 1;
+}
+
+.viewBtn[aria-pressed='true']::before {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .viewBtn:hover {
+    opacity: 1;
+  }
+}
+
+.viewBtn:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: -2px;
+}
+
 .title {
   composes: h2 from './type.module.css';
   margin-bottom: 18px;
@@ -283,6 +360,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .layer,
   .backdrop,
   .panel {
     transition: none;
@@ -290,4 +368,9 @@
   .slide {
     animation: none;
   }
+}
+
+/* site photos are often taken tall or from the ground up: keep their lower part (the stupa, the street) in frame */
+.layer[data-layer='now'] img {
+  object-position: 50% 75%;
 }

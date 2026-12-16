@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 
 import { Footer } from '@/components/footer/Footer'
-import { faq, footer, header, zhabtog } from '@/content/home'
+import { calm, faq, footer, header, people, zhabtog } from '@/content/home'
 import { gsap, useGSAP } from '@/lib/gsap'
 
 import { drawTopo } from '../intro/topo'
@@ -18,10 +18,19 @@ const MAIN_FOOTER = false
  *  it back. */
 const SHOW_ZHABTOG = false
 
+/** "Woven by many hands" (the GMCA leadership) from the main site, right after "Your thread starts here" (the
+ *  user's ask, 16 Dec 2026); true shows it. */
+const SHOW_PEOPLE = true
+
+/** The Board of Directors row under the co-chief executives: hidden 16 Dec 2026 at the user's request (the full list
+ *  goes behind "See all members"); true brings it back. */
+const SHOW_BOARD = false
+
 /**
  * The close of the calm page (16 Dec 2026): the main site's last sections brought over in the calm guidelines, for
- * the user to change later. Zhabtog & Pelsung volunteers, the FAQ and the footer. Content is the home page's
- * (`zhabtog`, `faq`, `footer` in content/home.ts), shared and unchanged.
+ * the user to change later. The leadership ("Woven by many hands"), Zhabtog & Pelsung volunteers (hidden), the FAQ
+ * and the footer. Content is the home page's (`people`, `zhabtog`, `faq`, `footer` in content/home.ts), shared
+ * and unchanged.
  *
  * Placed inside the investor section, so it sits on the same held ground (white with the faint contour map) and
  * there is no seam: as it arrives, "Your thread starts here" fades out and its blurred fields fade evenly back to
@@ -76,12 +85,17 @@ export function CalmClosing() {
         )
 
       // The calm entrance on each part: the words rise 28px and fade in one after another; pictures only fade.
-      const enter = (trigger: Element | undefined, rise: Element[], still: Element[] = []) => {
+      const enter = (
+        trigger: Element | undefined,
+        rise: Element[],
+        still: Element[] = [],
+        start = 'top 60%',
+      ) => {
         if (!trigger) return
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger,
-            start: 'top 60%',
+            start,
             toggleActions: 'play none none reverse',
             refreshPriority: -1,
           },
@@ -95,6 +109,16 @@ export function CalmClosing() {
           0.1,
         )
       }
+      enter(q(`.${s.pHead}`)[0], q(`.${s.pHead} > *`), [], 'top 85%')
+      // each group: its name, then the portraits one after another
+      q(`.${s.pGroup}`).forEach((g) =>
+        enter(
+          g,
+          [...Array.from(g.children).slice(0, 1), ...g.querySelectorAll(`.${s.person}`)],
+          [],
+          'top 85%',
+        ),
+      )
       enter(q(`.${s.zhabtog}`)[0], q(`.${s.zText} > *`), q(`.${s.zFigure}`))
       enter(q(`.${s.faq}`)[0], [...q(`.${s.faqHead} > *`), ...q(`.${s.item}`)])
     },
@@ -103,6 +127,7 @@ export function CalmClosing() {
 
   return (
     <div ref={root} className={s.closing}>
+      {SHOW_PEOPLE && <CalmPeople />}
       {SHOW_ZHABTOG && <CalmZhabtog />}
       <CalmFaq />
       {MAIN_FOOTER ? (
@@ -114,6 +139,52 @@ export function CalmClosing() {
         <CalmFooter />
       )}
     </div>
+  )
+}
+
+/**
+ * "Woven by many hands": the GMCA leadership, from the main site, in the calm guidelines. The heading on the left
+ * with the two co-chief executives beside it; the board below a hairline, five across. Square portraits on a warm
+ * stone ground (the photos' white backdrops multiply into it), the name in Lora and the role under it.
+ */
+function CalmPeople() {
+  return (
+    <section id="people" className={s.people} aria-labelledby="calm-people-title">
+      <header className={s.pHead}>
+        <p className={s.script}>{people.script}</p>
+        <h2 id="calm-people-title" className={s.title}>
+          {people.title.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
+        </h2>
+        <p className={s.kicker}>{people.chair}</p>
+        <p className={s.pBody}>{people.body}</p>
+        <CalmOval href={calm.peopleCta.href} label={calm.peopleCta.label} className={s.oval} />
+      </header>
+      {people.groups
+        .filter((g) => SHOW_BOARD || g.id !== 'board')
+        .map((g) => (
+          <div key={g.id} className={s.pGroup} data-group={g.id}>
+            <h3 className={s.kicker}>{g.title.join(' ')}</h3>
+            <ul className={s.pGrid}>
+              {people.members
+                .filter((m) => m.group === g.id)
+                .map((m) => (
+                  <li key={m.name} className={s.person}>
+                    <div className={s.portrait}>
+                      {m.portrait && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={m.portrait} alt={`Portrait of ${m.name}`} loading="lazy" />
+                      )}
+                    </div>
+                    <p className={s.pName}>{m.name}</p>
+                    <p className={s.pRole}>{m.role}</p>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))}
+    </section>
   )
 }
 
@@ -227,11 +298,12 @@ function Social({ name }: { name: 'Facebook' | 'X' | 'Instagram' }) {
   )
 }
 
-/** The footer picture (the main site's footer picture; to be changed later, the user says) and the line of its
- *  ridge, traced from the picture (in its own 2000 × 1125 pixels): below it, mountains and fields stand in front. */
-const SCENE = { src: footer.image, w: 2000, h: 1125 }
+/** The footer picture: the misty forested hills over Gelephu's valley (the user's picture, 16 Dec 2026), and the line
+ *  of the middle ridge, traced from it (in its own 2000 × 1125 pixels). Below the ridge the hills and the clouds
+ *  lying on them stand in front of the card; the valley, the river and the sky go behind it. */
+const SCENE = { src: calm.footerScene, w: 2000, h: 1125 }
 const RIDGE =
-  'M0,1125 L0,450 L40,465 L80,475 L120,495 L160,505 L200,510 L240,510 L280,505 L320,500 L360,485 L400,465 L440,460 L480,460 L520,475 L560,468 L600,460 L640,450 L680,440 L720,440 L760,450 L800,475 L840,480 L880,485 L920,485 L960,505 L1000,525 L1040,550 L1080,550 L1120,550 L1160,525 L1200,540 L1240,550 L1280,565 L1320,565 L1360,560 L1400,550 L1440,540 L1480,530 L1520,525 L1560,510 L1600,505 L1640,500 L1680,500 L1720,490 L1760,475 L1800,460 L1840,445 L1880,440 L1920,425 L1960,415 L2000,405 L2000,1125 Z'
+  'M0,1125 L0,470 L60,462 L120,455 L180,460 L240,470 L300,462 L360,455 L430,450 L500,462 L560,470 L620,458 L680,445 L740,432 L800,425 L860,432 L920,445 L980,430 L1030,412 L1080,402 L1130,412 L1180,432 L1240,448 L1300,455 L1360,450 L1420,445 L1480,440 L1540,450 L1600,462 L1660,455 L1720,445 L1780,452 L1840,465 L1900,462 L1960,468 L2000,470 L2000,1125 Z'
 
 /**
  * The footer, after the user's reference (16 Dec 2026): a white card with the faint contour map, set into a
@@ -289,8 +361,8 @@ function CalmFooter() {
     >
       {front && (
         <defs>
-          <filter id="calm-ridge-soft" x="-5%" y="-5%" width="110%" height="110%">
-            <feGaussianBlur stdDeviation="3" />
+          <filter id="calm-ridge-soft" x="-5%" y="-10%" width="110%" height="120%">
+            <feGaussianBlur stdDeviation="7" />
           </filter>
           <mask id="calm-ridge" maskUnits="userSpaceOnUse" x="0" y="0" width={SCENE.w} height={SCENE.h}>
             <path d={RIDGE} fill="#fff" filter="url(#calm-ridge-soft)" />

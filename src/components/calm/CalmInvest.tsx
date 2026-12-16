@@ -305,7 +305,7 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
             {sectors.script} {sectors.kicker.toLowerCase()}
           </p>
           <h2 className={s.title}>
-            {sectors.title.map((line) => (
+            {calm.sectorsTitle.map((line) => (
               <span key={line}>{line}</span>
             ))}
           </h2>

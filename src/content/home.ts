@@ -171,7 +171,12 @@ export const calm = {
           alt: 'A render of a white stupa above the forest',
           credit: '',
         },
-        today: [{ src: '/images/gmc/dam-valley.jpg' }, { src: '/images/gmc/meditation-courtyard.jpg' }],
+        // the user's photos (GMC image library, 16 Dec 2026): raising the 108 Jangchub Chortens; dates to come
+        today: [
+          { src: '/images/site/p108-raising.webp' },
+          { src: '/images/site/p108-crew.webp' },
+          { src: '/images/site/p108-night.webp' },
+        ],
       },
       {
         id: 'civic-spine',
@@ -181,33 +186,35 @@ export const calm = {
         about:
           "The north–south public corridor that carries the city's timber civic buildings, Sowa Rigpa healthcare bridge, parks, and river walks across the central Gelephu fan.",
         mark: '/images/calm/nature.svg',
+        // the user's render (16 Dec 2026), replacing BIG's park render; its credit is to come
         render: {
-          src: '/images/gmc/campus-park.jpg',
-          alt: 'A render of people walking through a park in front of the timber civic buildings',
-          credit: 'Render: BIG — Bjarke Ingels Group / Brick Visual / GMCA',
+          src: '/images/gmc/civic-street-render.jpg',
+          alt: 'A render of a tree-lined civic street with cafés, timber and stone buildings, a tram and a cable car',
+          credit: '',
         },
         stage: '82% stage complete',
+        // Gelephu town photos from the user (16 Dec 2026): the main road, a town street, the ChoeGo GMC building
         today: [
           {
-            src: '/images/gmc/campus-stream.jpg',
+            src: '/images/site/main-road.webp',
             date: '14 Jun 2026',
             pct: '15%',
             phase: 'Phase 01 · Baseline hydrological & drone survey',
           },
           {
-            src: '/images/gmc/school-atrium.jpg',
+            src: '/images/site/town-street.jpg',
             date: '21 Aug 2026',
             pct: '38%',
             phase: 'Phase 02 · Primary corridor & utility alignment',
           },
           {
-            src: '/images/gmc/bridge-hall-interior.jpg',
+            src: '/images/site/oldtown-street.webp',
             date: '09 Oct 2026',
             pct: '64%',
             phase: 'Phase 03 · Groundbreaking earthworks & volunteer mobilisation',
           },
           {
-            src: '/images/gmc/hotel-street.jpg',
+            src: '/images/site/choego-gmc.webp',
             date: '12 Dec 2026',
             pct: '82%',
             phase: 'Phase 04 · First gateway pavilion & civic threshold operational',
@@ -226,10 +233,12 @@ export const calm = {
           alt: 'A render of the airport at dusk below the mountains',
           credit: '',
         },
+        // site photos from the user (16 Dec 2026): the cleared and levelled ground and the works; dates to come
         today: [
-          { src: '/images/gmc/airport-interior.jpg' },
-          { src: '/images/gmc/timber-landmark.jpg' },
-          { src: '/images/gmc/district-aerial.jpg' },
+          { src: '/images/site/site-airfield.webp' },
+          { src: '/images/site/site-plain.webp' },
+          { src: '/images/site/site-works.webp' },
+          { src: '/images/site/site-airfield-4.webp' },
         ],
       },
       {
@@ -314,26 +323,33 @@ export const calm = {
       {
         image: '/images/gmc/campus-stream.jpg',
         text: 'Universities and research campuses in the northern foothills, where the plain meets the mountains.',
+        now: '/images/site/foothills-now.webp',
       },
       {
         image: '/images/gmc/stupa.jpg',
         text: 'Monasteries, retreats and quiet places for practice along the sacred Mau Chhu.',
+        now: '/images/site/spiritual-now.webp',
       },
       {
         image: '/images/gmc/campus-park.jpg',
         text: 'The north–south public corridor of timber civic buildings, parks and river walks at the heart of the city.',
+        now: '/images/site/oldtown-aerial.webp',
       },
       {
         image: '/images/gmc/bridge-hall-interior.jpg',
         text: 'A centre for green and digital finance, under the region’s own laws.',
+        now: '/images/site/choego-day.webp',
       },
       {
         image: '/images/gmc/rice-fields.jpg',
         text: 'Rice paddies and farming technology on the eastern plains, keeping food, forest and water in balance.',
+        now: '/images/site/farmland-now.webp',
       },
       {
         image: '/images/gmc/airport-night.jpg',
         text: 'The southern gateway: the international airport and the links to the region and the world.',
+        // the drawer's "Now": the user's site photo (16 Dec 2026); the other districts use the drawer's placeholder
+        now: '/images/site/site-airfield.webp',
       },
     ],
     stops: [
@@ -368,6 +384,11 @@ export const calm = {
       link: { label: 'Explore 3D experience', href: '#' },
       /** A quieter second link under it (17 Dec 2026). PLACEHOLDER target. */
       more: { label: 'See full project', href: '#' },
+      /** Now / Concept over the picture (the user's ask, 16 Dec 2026): the district as it is today, or as planned.
+       *  Each district's `now` is a photo from the user's GMC image library (16 Dec 2026); this one, the misty
+       *  Gelephu hills, stands in for any district without one. */
+      view: { label: 'Show the district now or as planned', now: 'Now', concept: 'Concept' },
+      now: '/images/gmc/misty-valley.jpg',
       prev: 'Previous district',
       next: 'Next district',
       close: 'Close',
@@ -482,6 +503,14 @@ export const calm = {
    * After the priority sectors (16 Dec 2026): the user's "Your thread starts here" section (thread-section.zip,
    * from Figma 2756-11889), its words and links unchanged. The links are the main site's routes, not built here yet.
    */
+  /** The leadership section's link on /calm (the user's ask, 16 Dec 2026). The full list will live on its own page,
+   *  not built yet: the link is a placeholder until then. */
+  peopleCta: { label: 'See all members', href: '/leadership' },
+  /** The calm footer's landscape (the user's picture, 16 Dec 2026): misty forested hills over the valley. The main
+   *  site's footer keeps its rice fields. */
+  footerScene: '/images/gmc/misty-valley.jpg',
+  /** The sectors heading on /calm (the user's wording, 16 Dec 2026); the main site keeps "The eight priority sectors". */
+  sectorsTitle: ['Mindful Prosperity', 'sectors'],
   thread: {
     /** The lead-in, in Lora Italic (from the user's reference, 16 Dec 2026, as on the main site's Take part) */
     script: 'Take part',

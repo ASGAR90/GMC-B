@@ -15,7 +15,8 @@ const pad = (n: number) => String(n).padStart(2, '0')
 /**
  * A district's drawer (17 Dec 2026), as clean as the user's reference: it slides in from the right when a district
  * is chosen on the map or in the list. All on white: the district's category and close over a fine line, its
- * picture, its name and its line, and the site's oval link to the 3D experience at the foot. Esc, the close button or a click outside closes it; the page holds still while it is
+ * picture (with Now / Concept over it: the site today or as planned), its name and its line, and the site's oval link
+ * to the 3D experience at the foot. Esc, the close button or a click outside closes it; the page holds still while it is
  * open. Rendered on the body, so the pinned section around it cannot trap it.
  *
  * The button's target is a PLACEHOLDER (calm.districts.drawer).
@@ -52,6 +53,9 @@ export function CalmDistrictDrawer({
   })
 
   if (open !== null && open !== shown) setShown(open)
+  // Now / Concept on the picture: the concept (the render) first; the choice holds while stepping between districts,
+  // so the same view can be compared from one to the next
+  const [view, setView] = useState<'now' | 'concept'>('concept')
   // which way the arrows last moved (+1 next, -1 back): the picture and words slide in from that side
   const [dir, setDir] = useState(1)
   const n = d.stops.length
@@ -106,6 +110,7 @@ export function CalmDistrictDrawer({
   const i = shown
   const name = d.stops[i] ?? ''
   const image = d.sectors[i]?.image
+  const nowImage = (d.sectors[i] as { now?: string } | undefined)?.now ?? t.now
 
   return createPortal(
     <div className={s.root} data-open={isOpen} inert={!isOpen}>
@@ -127,9 +132,32 @@ export function CalmDistrictDrawer({
 
         <div className={s.scroll} data-lenis-prevent>
           {image && (
-            <div key={`frame-${i}`} className={`${s.frame} ${s.slide}`} data-dir={dir}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image} alt="" />
+            <div className={s.pic}>
+              {/* Now / Concept, just above the picture it changes, so the picture stays clear */}
+              <div className={s.view} role="group" aria-label={t.view.label}>
+                {(['now', 'concept'] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    className={s.viewBtn}
+                    aria-pressed={view === v}
+                    onClick={() => setView(v)}
+                  >
+                    {t.view[v]}
+                  </button>
+                ))}
+              </div>
+              <div key={`frame-${i}`} className={`${s.frame} ${s.slide}`} data-dir={dir} data-view={view}>
+                {/* the two pictures lie on each other and cross-fade */}
+                <span className={s.layer} data-layer="concept">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={image} alt="" />
+                </span>
+                <span className={s.layer} data-layer="now">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={nowImage} alt="" loading="lazy" />
+                </span>
+              </div>
             </div>
           )}
 

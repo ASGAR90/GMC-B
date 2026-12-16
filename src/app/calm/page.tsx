@@ -38,13 +38,11 @@ const SHOW_TRACKER = false
  * Two motion systems, switchable (components/calm/motion.ts: MOTION, or ?motion=v1 / ?motion=v2):
  *   v1: the page scrolls; everything above. v2: the stepped deck from the user's motion spec (17 Dec 2026).
  */
-export default async function Calm({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
-}) {
+export default function Calm() {
   const outline = readOutline()
-  const motion = motionFrom((await searchParams).motion)
+  // GMC-B patch: Blocks builds a static export, which can't read ?motion= on the server, so the deployed page
+  // always uses the default motion (MOTION in components/calm/motion.ts). Redo after each copy from GMC-V2.
+  const motion = motionFrom(undefined)
   return (
     <>
       <Intro outline={outline} exit="rise" motion={motion} />

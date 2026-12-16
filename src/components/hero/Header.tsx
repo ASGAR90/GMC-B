@@ -1,6 +1,7 @@
 import { footer, header } from '@/content/home'
 import { readOutline } from '@/lib/outline'
 
+import { HeaderAutoHide } from './HeaderAutoHide'
 import { HeaderSurface } from './HeaderSurface'
 import s from './Header.module.css'
 
@@ -65,10 +66,33 @@ function Logo() {
   )
 }
 
-export function Header() {
+/**
+ * Options used by the calm version (/calm); the defaults keep the home page's header as it is.
+ *   `hide`: hrefs of nav links to leave out (the calm version hides Search and Industries).
+ *   `menu`: colour of the Menu block, the house yellow or terracotta red.
+ *   `autoHide`: slide up out of view while scrolling down, back on any scroll up.
+ *   `subtle`: a much lighter glass over pictures and video, and no line under the bar.
+ */
+export function Header({
+  hide = [],
+  menu = 'yellow',
+  autoHide = false,
+  subtle = false,
+}: {
+  hide?: string[]
+  menu?: 'yellow' | 'terracotta'
+  autoHide?: boolean
+  subtle?: boolean
+}) {
+  const navLeft = header.navLeft.filter((item) => !hide.includes(item.href))
+  const nav = header.nav.filter((item) => !hide.includes(item.href))
   return (
-    <header className={s.header} data-top={header.topRow}>
+    <header
+      className={[s.header, autoHide && s.autoHide, subtle && s.subtle].filter(Boolean).join(' ')}
+      data-top={header.topRow}
+    >
       <HeaderSurface />
+      {autoHide && <HeaderAutoHide />}
       {/* Top row (wide screens): the Authority, its links and the language switch. It shows over the hero
           and slides up out of view once the hero has gone, leaving the main row. */}
       {header.topRow && (
@@ -105,7 +129,7 @@ export function Header() {
           <a className={`${s.cell} ${s.brand}`} href={header.brand.href} aria-label={header.brand.title}>
             {header.brand.label}
           </a>
-          {header.navLeft.map((item) => (
+          {navLeft.map((item) => (
             <a key={item.label} className={s.cell} href={item.href}>
               <span>{item.label}</span>
               <Icon name={item.icon} />
@@ -118,14 +142,18 @@ export function Header() {
         </a>
 
         <nav className={s.nav} aria-label="Primary">
-          {header.nav.map((item) => (
+          {nav.map((item) => (
             <a key={item.label} className={s.cell} href={item.href}>
               <span>{item.label}</span>
               <Icon name={item.icon} />
             </a>
           ))}
           {/* Opens the site menu (menu panel not built yet). */}
-          <button type="button" className={s.menu} aria-label={header.menuLabel}>
+          <button
+            type="button"
+            className={menu === 'terracotta' ? `${s.menu} ${s.menuTerracotta}` : s.menu}
+            aria-label={header.menuLabel}
+          >
             <span className={s.menuWord} aria-hidden>
               {header.menuLabel}
             </span>

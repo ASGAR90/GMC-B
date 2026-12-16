@@ -474,3 +474,67 @@
     transform 0.6s var(--ease-settle),
     color 0.45s ease;
 }
+
+/* ── Calm version options (see Header.tsx) ── */
+
+/* Menu block in terracotta red with cream word and bars. */
+.menu.menuTerracotta {
+  background: var(--c-terra);
+  color: var(--c-hero-text);
+}
+
+/* Hide on scroll (html[data-nav-hidden] from HeaderAutoHide): slides up while scrolling down, back on any
+   scroll up. `translate` (not `transform`) so it doesn't fight the top-row slide. Keyboard focus inside
+   the header always brings it back. */
+.header.autoHide {
+  transition:
+    transform 0.6s var(--ease-settle),
+    translate 0.7s var(--ease-settle),
+    opacity 0.5s ease,
+    color 0.45s ease;
+}
+
+:global(html[data-nav-hidden='1']) .header.autoHide:not(:focus-within) {
+  translate: 0 -110%;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.6s var(--ease-settle),
+    translate 0.55s cubic-bezier(0.55, 0, 0.75, 0.2),
+    opacity 0.45s ease 0.1s,
+    color 0.45s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header.autoHide,
+  :global(html[data-nav-hidden='1']) .header.autoHide:not(:focus-within) {
+    transition: opacity 0.2s linear;
+    translate: none;
+  }
+}
+
+/* Subtle glass: a faint tint and a light blur over pictures and video, and no line under the bar (over
+   media or over flat colour). */
+.header.subtle {
+  background: rgb(20 14 8 / 0.06);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header.subtle {
+    -webkit-backdrop-filter: blur(6px) saturate(1.05);
+    backdrop-filter: blur(6px) saturate(1.05);
+  }
+}
+
+.header.subtle .bar,
+.header.subtle .top,
+:global(html[data-nav]) .header.subtle .bar,
+:global(html[data-nav]) .header.subtle .top,
+:global(html[data-header]) .header.subtle .bar,
+:global(html[data-header]) .header.subtle .top {
+  border-bottom-color: transparent;
+}
+
+.header.subtle::before {
+  box-shadow: none;
+}

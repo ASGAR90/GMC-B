@@ -11,6 +11,8 @@ import { useExperience } from '@/lib/store'
 
 import { Dissolve, openAt } from './dissolve'
 import s from './Intro.module.css'
+import { drawPattern } from '../calm/pattern'
+import { EI } from '../calm/steps/ease'
 import { drawTopo } from './topo'
 
 /**
@@ -21,6 +23,8 @@ import { drawTopo } from './topo'
  *   → counter creeps to 6, waits for the page to be ready, rushes to 100 (dark stroke follows)
  *   → the number slides into the title, other words fade in → hold → loader fades
  *   → ragged islands dissolve it away to reveal the hero.
+ * `exit="rise"` (the calm version): no dissolve; the hero rises from the foot of the screen over the loader
+ * with a clean edge while the loader drifts up a little (the hero lifts its own picture into place).
  */
 
 /** Wait for fonts and any hero media marked data-intro-wait, capped so a slow file never blocks. */
@@ -56,7 +60,19 @@ const CREEP: [number, number][] = [
 /** Ring radius in the outline's viewBox units. */
 const RING = 15
 
-export function Intro({ outline }: { outline: Outline }) {
+export function Intro({
+  outline,
+  exit = 'dissolve',
+  pattern = 'topo',
+  motion = 'v1',
+}: {
+  outline: Outline
+  exit?: 'dissolve' | 'rise'
+  /** The faint paper pattern: the topo map (home) or the calm version's dragon. */
+  pattern?: 'topo' | 'dragon'
+  /** The calm version's motion system (calm/motion.ts): v2 times the rise to its spec. */
+  motion?: 'v1' | 'v2'
+}) {
   const root = useRef<HTMLDivElement>(null)
   const topo = useRef<HTMLCanvasElement>(null)
   const paper = useRef<HTMLCanvasElement>(null)
@@ -72,7 +88,11 @@ export function Intro({ outline }: { outline: Outline }) {
   }, [lenis, phase])
 
   useEffect(() => {
-    const draw = () => topo.current && drawTopo(topo.current, window.innerWidth, window.innerHeight)
+    const paint =
+      pattern === 'dragon'
+        ? (c: HTMLCanvasElement, w: number, h: number) => drawPattern(c, w, h, undefined, 'repeat')
+        : drawTopo
+    const draw = () => topo.current && paint(topo.current, window.innerWidth, window.innerHeight)
     draw()
     let t: ReturnType<typeof setTimeout>
     const onResize = () => {
@@ -84,7 +104,7 @@ export function Intro({ outline }: { outline: Outline }) {
       clearTimeout(t)
       window.removeEventListener('resize', onResize)
     }
-  }, [])
+  }, [pattern])
 
   useGSAP(
     () => {
@@ -125,12 +145,15 @@ export function Intro({ outline }: { outline: Outline }) {
       }
 
       // Build the dissolve field while the counter runs, plus one mask frame for the text layer.
-      const dissolvePromise = Dissolve.prepare(window.innerWidth, window.innerHeight, () => cancelled)
-        .then(async (d) => {
-          if (d) textMask = await d.cssMask(openAt(0.3))
-          return d
-        })
-        .catch(() => null)
+      const dissolvePromise =
+        exit === 'rise'
+          ? Promise.resolve(null)
+          : Dissolve.prepare(window.innerWidth, window.innerHeight, () => cancelled)
+              .then(async (d) => {
+                if (d) textMask = await d.cssMask(openAt(0.3))
+                return d
+              })
+              .catch(() => null)
 
       // ── Part 1: fixed opening, up to the creep at 6 ──────────────────────────
       const a = gsap.timeline()
@@ -161,9 +184,32 @@ export function Intro({ outline }: { outline: Outline }) {
           { opacity: 0, duration: 0.9, ease: 'power1.in' },
           t0 + 0.35,
         )
-        await b.tweenTo(t0 + 0.8)
+        await b.tweenTo(exit === 'rise' ? t0 + 0.35 : t0 + 0.8)
         const d = await dissolvePromise
         if (cancelled) return
+
+        // ── Part 3 (calm version): the hero rises over the loader with a clean edge ──
+        if (exit === 'rise') {
+          setIntro('reveal')
+          b.kill()
+          // motion v2 (the calm version's stepped system, 17 Dec 2026): 1600 ms on EI; v1: 1.3 s power3.inOut
+          const ease = motion === 'v2' ? EI : 'power3.inOut'
+          const duration = motion === 'v2' ? 1.6 : 1.3
+          gsap.to([topo.current, content.current], {
+            y: () => -window.innerHeight * 0.18,
+            duration,
+            ease,
+          })
+          await gsap.fromTo(
+            el,
+            { clipPath: 'inset(0% 0% 0% 0%)' },
+            { clipPath: 'inset(0% 0% 100% 0%)', duration, ease },
+          )
+          if (cancelled) return
+          gsap.set(el, { display: 'none' })
+          setIntro('done')
+          return
+        }
 
         // ── Part 3: dissolve into the hero ──────────────────────────────────
         setIntro('reveal')
@@ -186,7 +232,8 @@ export function Intro({ outline }: { outline: Outline }) {
             pctx.fillRect(0, 0, pc.width, pc.height)
             if (topoAlpha.v > 0.002) {
               pctx.globalAlpha = topoAlpha.v
-              if (topoCanvas.width > 0 && topoCanvas.height > 0) pctx.drawImage(topoCanvas, 0, 0, pc.width, pc.height)
+              if (topoCanvas.width > 0 && topoCanvas.height > 0)
+                pctx.drawImage(topoCanvas, 0, 0, pc.width, pc.height)
               pctx.globalAlpha = 1
             }
             pctx.globalCompositeOperation = 'destination-out'

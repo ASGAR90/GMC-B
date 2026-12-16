@@ -1,0 +1,63 @@
+/* The line mark fixed at the bottom middle (see CalmMark.tsx). Thin cream lines, like the reference's mark. */
+
+.mark {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(16px, 3.2vh, 36px);
+  z-index: 35;
+  width: clamp(96px, 8.4vw, 150px);
+  translate: -50% 0;
+  color: var(--c-hero-text);
+  filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.4));
+  pointer-events: none;
+}
+
+/* Until the loader has gone (only when JS runs). */
+:global(html.js) .mark {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.mark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ghost,
+.line,
+.ring {
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ghost {
+  stroke-width: 1;
+  opacity: 0.16;
+}
+
+.line {
+  stroke-width: 1.6;
+}
+
+.ring {
+  stroke-width: 1.2;
+}
+
+@media (max-width: 700px) {
+  .mark {
+    bottom: 20px;
+    width: 92px;
+  }
+}
+
+/* Over a light section (it sets html[data-calm-mark='dark']): dark olive lines, no shadow. */
+.mark {
+  transition: color 0.4s;
+}
+
+:global(html[data-calm-mark='dark']) .mark {
+  color: #4f4839;
+  filter: none;
+}

@@ -1,0 +1,303 @@
+/* His Majesty's vision, in the layout of the user's reference image: white background and the faint topo map, title high left,
+   portrait in the middle with a small picture over its lower-left corner, the address on the right. */
+
+.vision {
+  /* white ground, always (the user's call, 16 Dec 2026) */
+  --stone: #ffffff;
+  --olive: #6b624f;
+  position: relative;
+  /* Comes up over the second section's last screen while its words leave (17 Dec 2026), so no empty white sits
+     between the two. Its top fades in softly from clear to white, so there is still no edge, only one page
+     moving on. */
+  z-index: 3;
+  background: linear-gradient(rgb(255 255 255 / 0), var(--stone) 26svh);
+  color: var(--olive);
+  container-type: inline-size;
+}
+
+.stage {
+  /* Laid out from the portrait: its width (--pw) is the smaller of what the height and the width allow, and
+     the small picture and the words are placed from its edges, so nothing overlaps at any screen size. */
+  /* a step bigger (17 Dec 2026) */
+  --pw: min(calc(80svh * 1234 / 1742), 31cqw);
+  --ph: calc(var(--pw) * 1742 / 1234);
+  --px: 36cqw;
+  --py: calc((100svh - var(--ph)) / 2);
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 620px;
+}
+
+/* The faint topo map behind everything (drawn by intro/topo.ts), as faint as in the second section and behind
+   Nature, Culture and Compassion, so the white sections read as one ground. */
+.topo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+  pointer-events: none;
+  /* fades in with the ground, so the two maps meet without a line */
+  -webkit-mask-image: linear-gradient(transparent, #000 26svh);
+  mask-image: linear-gradient(transparent, #000 26svh);
+}
+
+/* Rises over the second section's last screen (sideways-scroll free sizes only; it stacks plainly when the second
+   section does not hold). */
+@media (prefers-reduced-motion: no-preference) {
+  .vision {
+    /* -85vh → -30vh (17 Dec 2026): it rises in just as the second section's last words have gone, never under
+       them */
+    margin-top: -30vh;
+    margin-top: -30svh;
+  }
+}
+
+/* ── Title, high on the left ── */
+.heading {
+  position: absolute;
+  left: 8cqw;
+  top: calc(var(--py) + var(--ph) * 0.14);
+  width: calc(var(--px) - 8cqw - 9cqw);
+}
+
+.script {
+  composes: script from './type.module.css';
+  margin-bottom: 0.4em;
+}
+
+.title {
+  composes: h2 from './type.module.css';
+}
+
+.title span {
+  display: block;
+}
+
+/* ── The portrait, standing in the middle ── */
+.portrait {
+  position: absolute;
+  left: var(--px);
+  top: var(--py);
+  width: var(--pw);
+  height: var(--ph);
+  margin: 0;
+  overflow: hidden;
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+/* Small credit, on the picture's foot, as the house rule asks for photographs. */
+.credit {
+  composes: meta from './type.module.css';
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  color: rgb(255 255 255 / 0.85);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+}
+
+/* ── The small picture over the portrait's lower-left corner ── */
+/* The flower mark (maroon, as in the second section before), where the small picture sat: at the portrait's lower
+   left, overlapping its edge. */
+.inset {
+  position: absolute;
+  left: calc(var(--px) - var(--pw) * 0.22);
+  top: calc(var(--py) + var(--ph) * 0.7);
+  width: calc(var(--pw) * 0.36);
+  aspect-ratio: 1;
+  background: #82303c;
+  mask: url('/images/calm/culture.svg') center / contain no-repeat;
+  will-change: transform;
+}
+
+/* ── The address and its link, on the right ── */
+.copy {
+  position: absolute;
+  left: calc(var(--px) + var(--pw) + 5cqw);
+  top: calc(var(--py) + var(--ph) * 0.42);
+  width: min(26em, calc(100cqw - var(--px) - var(--pw) - 5cqw - 6cqw));
+  /* the same body layout and spacing as the second section's words: left-aligned lines, one gap between parts */
+  display: grid;
+  justify-items: start;
+  gap: clamp(14px, 1.6vw, 24px);
+}
+
+.kicker {
+  composes: h3 from './type.module.css';
+  margin: 0;
+}
+
+.quote {
+  margin: 0;
+}
+
+.quoteText {
+  composes: body from './type.module.css';
+  max-width: 26em;
+}
+
+.attribution {
+  composes: script from './type.module.css';
+  margin-top: 1em;
+  font-size: clamp(17px, 1.2vw, 22px);
+}
+
+.cta {
+  display: inline-block;
+  margin-top: 0.5em;
+  margin-left: -10px;
+  color: #4f4839;
+  text-decoration: none;
+}
+
+/* Scaled on hover (the link itself carries the entrance animation's inline transform). */
+.ctaInner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 24px 40px;
+  transition: scale 0.5s var(--ease-settle);
+}
+
+/* The open loop around the words: thin, slightly tilted, its two ends crossing past each other at the top. */
+.loop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  rotate: -3deg;
+}
+
+.loop path {
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.ctaText {
+  composes: label from './type.module.css';
+  position: relative;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.cta:hover .ctaInner,
+.cta:focus-visible .ctaInner {
+  scale: 0.9;
+}
+
+.cta:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctaInner {
+    transition: none;
+  }
+}
+
+/* Motion v1: hidden until the words come up (only when JS runs and motion is allowed). */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.js) :global([data-motion='v1']) .heading > *,
+  :global(html.js) :global([data-motion='v1']) .copy > * {
+    visibility: hidden;
+  }
+}
+
+/* ── Motion v2 (the stepped deck, 17 Dec 2026): its own screen on plain white, no overlap. Once the deck marks it
+   `on`: the title rises in (24px; opacity 0.9 s, movement 1 s ER), the address and link follow 0.15 s later
+   (18px), and the flower pops in (scale 0.7; opacity 0.5 s EF, scale 0.7 s EP). ── */
+:global([data-motion='v2']) .vision {
+  background: var(--stone);
+}
+
+:global([data-motion='v2']) .topo {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-motion='v2']) .heading > *,
+  :global([data-motion='v2']) .copy > * {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.9s ease,
+      transform 1s var(--ER);
+  }
+  :global([data-motion='v2']) .copy > * {
+    transform: translateY(18px);
+    transition-delay: 0.15s;
+  }
+  :global([data-motion='v2']) .inset {
+    opacity: 0;
+    transform: scale(0.7);
+    transition:
+      opacity 0.5s var(--EF),
+      transform 0.7s var(--EP);
+  }
+  :global([data-motion='v2']) :global(.on) .heading > *,
+  :global([data-motion='v2']) :global(.on) .copy > *,
+  :global([data-motion='v2']) :global(.on) .inset {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Phones and narrow screens: one column ── */
+@media (max-width: 900px) {
+  .stage {
+    height: auto;
+    min-height: 100svh;
+    padding: 96px 24px 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .heading,
+  .portrait,
+  .inset,
+  .copy {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+  }
+  .portrait {
+    width: 78%;
+    height: auto;
+    aspect-ratio: 1234 / 1742;
+    margin-left: auto;
+  }
+  .inset {
+    display: block;
+    width: 30%;
+    margin-top: -18%;
+  }
+}
+
+/* Motion v2 on phones: the section is one screen with no scrolling, so the column tightens to fit it (a shorter
+   portrait, less room above and below). */
+@media (max-width: 900px) {
+  :global([data-motion='v2']) .stage {
+    height: 100%;
+    min-height: 0;
+    padding: 76px 24px 28px;
+    gap: 16px;
+    justify-content: center;
+  }
+  :global([data-motion='v2']) .portrait {
+    width: auto;
+    height: 26svh;
+  }
+}

@@ -1,0 +1,28 @@
+/* The calm version's page as a deck of full-screen layers (CalmDeck.tsx, steps/deck.ts). */
+
+.deck {
+  /* The only easing curves (the user's motion system, 17 Dec 2026), for the sections' CSS reveals. */
+  --EJ: cubic-bezier(0.3, 0, 0.05, 1);
+  --EP: cubic-bezier(0.3, 0, 0.15, 1);
+  --EF: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --EY: cubic-bezier(0.5, 0, 0.1, 1);
+  --EI: cubic-bezier(0.5, 0, 0, 1);
+  --ER: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Every section is one screen, stacked; the deck moves them (transform, opacity, visibility, z-index). */
+.deck > [data-layer] {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+/* Until the page is ready (the loader covers it meanwhile). */
+:global(html.intro) .deck {
+  visibility: hidden;
+}

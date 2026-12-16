@@ -33,8 +33,9 @@ const GAP_BELOW = 64
  *   → pinned; scrolling breaks the cream into islands rising from the bottom, revealing the
  *     section colour; the title turns cream and the photo cards rise through at different speeds
  *   → fully coloured, it unpins and the About section follows.
+ * `poppy={false}` leaves out the floating blue poppy (the calm version).
  */
-export function Welcome() {
+export function Welcome({ poppy = true }: { poppy?: boolean } = {}) {
   const root = useRef<HTMLElement>(null)
   const paper = useRef<HTMLCanvasElement>(null)
 
@@ -232,7 +233,7 @@ export function Welcome() {
             </div>
           </div>
         ))}
-        <WelcomePoppy />
+        {poppy && <WelcomePoppy />}
       </div>
 
       <div className={s.copy}>

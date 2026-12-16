@@ -1,0 +1,192 @@
+/* The calm version's header: a floating rounded bar (see CalmHeader.tsx). */
+
+.header {
+  position: fixed;
+  top: clamp(10px, 1.6vh, 22px);
+  left: clamp(12px, 5.2vw, 110px);
+  right: clamp(12px, 5.2vw, 110px);
+  z-index: 20;
+  color: var(--c-hero-text);
+  font-family: var(--font-sans);
+  transition:
+    translate 0.7s var(--ease-settle),
+    opacity 0.5s ease,
+    color 0.45s ease;
+}
+
+.bar {
+  position: relative;
+  height: clamp(52px, 4.6vw, 88px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 clamp(18px, 2.6vw, 52px);
+  border-radius: clamp(16px, 1.7vw, 32px);
+  /* over the film: a soft dark tint, no blur */
+  background: rgb(16 13 10 / 0.42);
+  box-shadow: 0 0 0 1px rgb(246 237 211 / 0.06);
+  transition:
+    background-color 0.5s var(--ease-settle),
+    box-shadow 0.5s var(--ease-settle);
+}
+
+.left,
+.right {
+  display: flex;
+  align-items: center;
+  gap: clamp(22px, 3.4vw, 64px);
+}
+
+.right {
+  justify-content: flex-end;
+  gap: clamp(18px, 2.4vw, 44px);
+}
+
+.header a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link {
+  font-weight: 500;
+  font-size: clamp(12px, 0.8vw, 15px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: opacity 0.25s;
+}
+
+.link:hover,
+.link:focus-visible {
+  opacity: 0.75;
+}
+
+/* Take a tour: underlined, like the reference's call to action. */
+.tour {
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 0.35em;
+}
+
+/* GMCA as a wordmark (Lora caps). */
+.brand {
+  font-family: var(--font-big);
+  font-weight: 400;
+  font-size: clamp(16px, 1.15vw, 21px);
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.lockup {
+  display: grid;
+  place-items: center;
+}
+
+.logo {
+  grid-area: 1 / 1;
+  height: clamp(34px, 2.9vw, 58px);
+  width: auto;
+  transition: opacity 0.35s;
+}
+
+.logoDark {
+  opacity: 0;
+}
+
+/* Menu: the word and two bars in a terracotta pill. */
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: clamp(36px, 2.6vw, 48px);
+  padding: 0 clamp(16px, 1.2vw, 22px);
+  border: 0;
+  border-radius: 999px;
+  background: var(--c-terra);
+  color: var(--c-hero-text);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(12px, 0.8vw, 15px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  width: 22px;
+}
+
+.bars span {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: width 0.3s var(--ease-settle);
+}
+
+.bars span:last-child {
+  width: 64%;
+}
+
+.menu:hover .bars span:last-child,
+.menu:focus-visible .bars span:last-child {
+  width: 100%;
+}
+
+/* ── Over flat colour: the cream bar, brown words, the colour mark ── */
+:global(html[data-nav='solid']) .header {
+  color: var(--c-brown);
+}
+
+:global(html[data-nav='solid']) .bar {
+  background: var(--c-paper);
+  box-shadow:
+    0 0 0 1px rgb(75 64 52 / 0.12),
+    0 10px 30px -12px rgb(40 30 20 / 0.18);
+}
+
+:global(html[data-nav='solid']) .logoLight {
+  opacity: 0;
+}
+
+:global(html[data-nav='solid']) .logoDark {
+  opacity: 1;
+}
+
+/* ── Hide on scroll (html[data-nav-hidden] from HeaderAutoHide); focus inside always brings it back ── */
+:global(html[data-nav-hidden='1']) .header:not(:focus-within) {
+  translate: 0 calc(-100% - 40px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    translate 0.55s cubic-bezier(0.55, 0, 0.75, 0.2),
+    opacity 0.45s ease 0.1s,
+    color 0.45s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  :global(html[data-nav-hidden='1']) .header:not(:focus-within) {
+    translate: none;
+    transition: opacity 0.2s linear;
+  }
+}
+
+/* ── Phones: GMCA, the mark in the middle, Menu ── */
+@media (max-width: 700px) {
+  .left .link,
+  .tour {
+    display: none;
+  }
+}
+
+.header :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}

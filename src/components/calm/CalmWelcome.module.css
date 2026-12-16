@@ -1,0 +1,186 @@
+/* The calm version's second section, after the user's recording (16 Dec 2026): on white with the faint topo map,
+   one centred statement in capitals with small rounded pictures between its words. Each line gathers as it comes
+   on screen; after the colour wave the lines leave the way they came (CalmWelcome.tsx). */
+
+.welcome {
+  position: relative;
+  z-index: 2;
+  /* one screen to arrive, a long hold while the colour wave runs through the letters, then the words go */
+  /* 300vh → 320vh (17 Dec 2026): room for the words to finish leaving before the King's Vision rises in */
+  height: 320vh;
+  background: #fff;
+  color: #4f4839;
+}
+
+/* The letters' resting colour once the wave has passed: the King's Vision olive (CalmVision.module.css). Before it, with motion on,
+   they start pale grey (below); GSAP carries them grey -> red-orange -> olive (CalmWelcome.tsx). */
+.ch {
+  color: #6b624f;
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 0 8vw;
+  overflow: hidden;
+}
+
+/* The faint topo map (drawn by intro/topo.ts): a little more visible than at first (0.3, 17 Dec 2026). */
+.topo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(16px, 3vh, 36px);
+}
+
+/* The statement: the section's H2 in capitals, centred, at the same size as the King's Vision title in the
+   next section (17 Dec 2026, at the user's request: the plain H2 size, no larger override). */
+.statement {
+  composes: h2 from './type.module.css';
+  max-width: 21em;
+  line-height: 1.32;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Each word, picture and mark moves on its own (CalmWelcome.tsx): coming in moves the outer box (.piece, its
+   trail --t falling to the right, --d), leaving moves the inner one (.inner, its trail --u falling to the left,
+   --e), so the two never fight. While one moves it leaves a fading trail of itself behind, as in the user's
+   recording. */
+.piece {
+  --t: 0;
+  --d: 1;
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.inner {
+  --u: 0;
+  --e: -1;
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.word .ch {
+  --k: calc(var(--d) * var(--t) + var(--e) * var(--u));
+  --a: calc(var(--t) + var(--u));
+  text-shadow:
+    calc(var(--k) * 0.3em) 0 0 rgb(107 98 79 / calc(var(--a) * 0.32)),
+    calc(var(--k) * 0.75em) 0 0 rgb(107 98 79 / calc(var(--a) * 0.18)),
+    calc(var(--k) * 1.3em) 0 0 rgb(107 98 79 / calc(var(--a) * 0.08));
+}
+
+.pill img {
+  filter: blur(calc((var(--t) + var(--u)) * 2.5px));
+}
+
+.pill .inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+/* A rounded picture between the words, taller than a capital (17 Dec 2026, at the user's request: 0.86em →
+   1.1em) and about two and a half times as wide, centred on the capitals. */
+.pill {
+  width: 2.7em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+}
+
+.pill img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Motion v1: hidden until the scroll brings them in (only when JS will animate them). */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.js) :global([data-motion='v1']) .piece {
+    visibility: hidden;
+  }
+  :global(html.js) :global([data-motion='v1']) .ch {
+    color: #cfcdc9;
+  }
+}
+
+/* ── Motion v2 (the stepped deck, 17 Dec 2026) ──
+   Once the deck marks the section `on`: each line comes in from the right (60px), the lines 0.12 s apart (--i,
+   set in CalmWelcome.tsx); opacity 0.6 s EF, movement 1 s EJ. The trail settles with the movement (--trail, a
+   registered number so it can ease; the shared name --t is the hero's type size and must stay free). Then the
+   colour wave runs through the letters in reading order (--c): pale grey, red-orange, then the olive. */
+@property --trail {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-motion='v2']) .piece {
+    --trail: 1;
+    --t: var(--trail);
+    --delay: calc(var(--i, 0) * 0.12s);
+    opacity: 0;
+    transform: translateX(60px);
+    transition:
+      opacity 0.6s var(--EF) var(--delay),
+      transform 1s var(--EJ) var(--delay),
+      --trail 1s var(--EJ) var(--delay);
+  }
+  :global([data-motion='v2']) :global(.on) .piece {
+    --trail: 0;
+    opacity: 1;
+    transform: none;
+  }
+  :global([data-motion='v2']) .ch {
+    color: #cfcdc9;
+  }
+  :global([data-motion='v2']) :global(.on) .ch {
+    animation: wave 1.6s var(--EF) both;
+    animation-delay: calc(1s + var(--c, 0) * 0.02s);
+  }
+}
+
+@keyframes wave {
+  0% {
+    color: #cfcdc9;
+  }
+  45% {
+    color: #ba2e06;
+  }
+  100% {
+    color: #6b624f;
+  }
+}
+
+@media (max-width: 700px) {
+  .sticky {
+    padding: 0 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome {
+    height: auto;
+  }
+  .sticky {
+    position: relative;
+    min-height: 100svh;
+  }
+}

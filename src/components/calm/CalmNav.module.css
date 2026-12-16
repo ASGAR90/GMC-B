@@ -1,0 +1,248 @@
+/* The calm version's navigation (after the user's reference recording): small type straight on the
+   picture, no bar, no glass, no coloured button. */
+
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  /* three columns: GMCA | Invest, the logo in the very middle, Menu */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(16px, 2vw, 40px);
+  padding: clamp(16px, 2vw, 28px) clamp(18px, 2.2vw, 40px);
+  color: var(--c-hero-text);
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+  transition:
+    translate 0.6s var(--ease-settle),
+    opacity 0.6s var(--ease-settle);
+}
+
+/* The calm version's accent lines ("Welcome to", "The", "Mindful", …) are Lora Italic, not the Parisienne script
+   of the home page (user, 17 Dec 2026). Set on the page root while the calm nav is mounted, so the home page
+   keeps its own. Lora needs no hairline stroke to hold its weight. */
+:global(html):has(.nav) {
+  --font-script: var(--font-lora-italic), Georgia, serif;
+  --script-weight: 0 transparent;
+}
+
+.nav > * {
+  pointer-events: auto;
+}
+
+.nav[data-hidden='true']:not(:focus-within) {
+  translate: 0 -100%;
+  opacity: 0;
+}
+
+.nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Hidden until the loader has gone (only when JS runs). */
+:global(html.js) .nav:not([data-ready='true']) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ── Left: GMCA | Invest, small capitals with a thin divider ── */
+.left {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1vw, 18px);
+  font-family: var(--font-sans);
+  font-size: clamp(11px, 0.8vw, 14px);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.left a {
+  opacity: 0.9;
+  transition: opacity 0.3s;
+}
+
+.left a:hover,
+.left a:focus-visible {
+  opacity: 1;
+}
+
+.divider {
+  width: 1px;
+  height: 1.3em;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+/* ── The GMC logo and the city's name beside it (no divider, two small close lines centred on the logo), in the
+   middle of the screen ── */
+.brand {
+  grid-column: 2;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 0.75vw, 13px);
+}
+
+.tagline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  font-family: var(--font-sans);
+  font-size: clamp(10px, 0.78vw, 13px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  /* folded away on the hero: no width, so the logo alone sits in the middle */
+  max-width: 0;
+  margin-left: calc(-1 * clamp(9px, 0.75vw, 13px));
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 0.7s var(--ease-settle),
+    margin-left 0.7s var(--ease-settle),
+    opacity 0.5s ease 0.1s;
+}
+
+/* From the second section on: it opens out and the pair re-centres as it does. */
+.nav[data-named='true'] .tagline {
+  max-width: 14em;
+  margin-left: 0;
+  opacity: 1;
+}
+
+.tagline > span {
+  text-box: trim-both cap alphabetic;
+}
+
+.logo {
+  display: block;
+  width: clamp(56px, 5vw, 88px);
+  height: auto;
+  filter: drop-shadow(0 1px 8px rgb(0 0 0 / 0.35));
+}
+
+/* ── Right: Menu, the previous version's icon (two bars, the lower one shorter, growing to full width on hover),
+   plain on the picture like the rest of this nav ── */
+.menu {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 0.9vw, 16px);
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: clamp(11px, 0.8vw, 14px);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: clamp(6px, 0.42vw, 9px);
+  width: clamp(24px, 1.75vw, 34px);
+  filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.35));
+}
+
+.bars span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: width 0.3s var(--ease-settle);
+}
+
+.bars span:last-child {
+  width: 62%;
+}
+
+.menu:hover .bars span:last-child,
+.menu:focus-visible .bars span:last-child {
+  width: 100%;
+}
+
+/* ── The stupa line drawing that sat in the far corner: not shown for now (kept for later) ── */
+.mark {
+  display: block;
+  width: clamp(26px, 2.2vw, 40px);
+  height: clamp(40px, 3.6vw, 66px);
+  background: currentColor;
+  -webkit-mask: url('/images/stupa-mark.png') center top / contain no-repeat;
+  mask: url('/images/stupa-mark.png') center top / contain no-repeat;
+  filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.35));
+}
+
+/* Phones: the city's name and the word Menu fold away; GMCA | Invest, the logo and the bars stay. */
+@media (max-width: 700px) {
+  .tagline,
+  .menuWord {
+    display: none;
+  }
+  .left {
+    gap: 10px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav {
+    transition: none;
+  }
+}
+
+/* Over a light section (it sets html[data-calm-nav='dark']): dark olive type, the colour logo, no shadow. */
+.nav {
+  transition:
+    translate 0.6s var(--ease-settle),
+    opacity 0.6s var(--ease-settle),
+    color 0.4s;
+}
+
+:global(html[data-calm-nav='dark']) .nav {
+  color: #4f4839;
+  text-shadow: none;
+}
+
+:global(html[data-calm-nav='dark']) .bars {
+  filter: none;
+}
+
+:global(html[data-calm-nav='dark']) .logo {
+  filter: none;
+  content: url('/images/gmc-logo-color.png');
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav {
+    transition: color 0.4s;
+  }
+}
+
+/* Motion v2 (the stepped deck, 17 Dec 2026): the nav only fades (350 ms ease-out), and changes colour over 0.5 s. */
+.nav[data-motion='v2'] {
+  transition:
+    opacity 0.35s ease-out,
+    color 0.5s;
+}
+
+.nav[data-motion='v2'][data-hidden='true']:not(:focus-within) {
+  translate: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav[data-motion='v2'] {
+    transition: none;
+  }
+}

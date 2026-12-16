@@ -1,0 +1,127 @@
+/* Nature, Culture, Compassion (see CalmPillars.tsx). White ground, olive marks and names. */
+
+.pillars {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  /* overlaps the King's Vision by a pixel, so the dark section held behind can't show through the seam */
+  margin-top: -1px;
+  /* straight on from the King's Vision: a short step down, room for the line mark below */
+  padding: clamp(8px, 2vh, 24px) clamp(24px, 4vw, 72px) clamp(140px, 20vh, 220px);
+  background: #ffffff;
+  color: #4f4839;
+}
+
+.list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  /* more room between the three (17 Dec 2026) */
+  gap: clamp(56px, 6vw, 120px);
+  width: min(100%, 1260px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One lockup: the mark centred above its name. */
+.item {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: clamp(12px, 1.2vw, 18px);
+  text-align: center;
+}
+
+.glyph {
+  display: block;
+  width: clamp(56px, 4.6vw, 80px);
+  aspect-ratio: 1;
+  margin-bottom: clamp(6px, 0.8vw, 12px);
+  background: currentColor;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  mask: var(--mark) center / contain no-repeat;
+}
+
+/* The faint topo map behind the three (drawn by intro/topo.ts), very subtle. */
+.topo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.name {
+  composes: h2 from './type.module.css';
+  /* a step below the section titles: three of them sit side by side */
+  font-size: clamp(22px, 2vw, 34px);
+}
+
+/* One line under each name: body text (type.module.css). */
+.line {
+  composes: body from './type.module.css';
+  /* a pixel under the body size, and closer to its name (17 Dec 2026) */
+  font-size: clamp(14px, calc(1vw - 1px), 16px);
+  margin-top: calc(-1 * clamp(5px, 0.6vw, 9px));
+  white-space: nowrap;
+}
+
+/* Motion v1: hidden until the entrance plays (only when JS runs and motion is allowed). */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.js) :global([data-motion='v1']) .glyph,
+  :global(html.js) :global([data-motion='v1']) .name,
+  :global(html.js) :global([data-motion='v1']) .line {
+    visibility: hidden;
+  }
+}
+
+/* ── Motion v2 (the stepped deck, 17 Dec 2026): its own full screen, the three in the middle. Once the deck marks
+   it `on`: the marks pop in together (scale 0.7; opacity 0.5 s EF, scale 0.7 s EP), the names rise in (24px;
+   opacity 0.9 s, movement 1 s ER) and the lines follow 0.15 s later (18px). ── */
+:global([data-motion='v2']) .pillars {
+  align-content: center;
+  padding: 96px clamp(24px, 4vw, 72px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-motion='v2']) .glyph {
+    opacity: 0;
+    transform: scale(0.7);
+    transition:
+      opacity 0.5s var(--EF),
+      transform 0.7s var(--EP);
+  }
+  :global([data-motion='v2']) .name,
+  :global([data-motion='v2']) .line {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.9s ease,
+      transform 1s var(--ER);
+  }
+  :global([data-motion='v2']) .line {
+    transform: translateY(18px);
+    transition-delay: 0.15s;
+  }
+  :global([data-motion='v2']) :global(.on) .glyph,
+  :global([data-motion='v2']) :global(.on) .name,
+  :global([data-motion='v2']) :global(.on) .line {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .list {
+    grid-template-columns: 1fr;
+    justify-content: center;
+    gap: 64px;
+  }
+  .line {
+    white-space: normal;
+  }
+}

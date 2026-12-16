@@ -68,11 +68,417 @@ export const hero = {
    * Hero media. Put the file in /public and set it here, e.g. { type: 'video', src: '/video/hero.mp4', poster: '/images/hero.jpg' }.
    * null shows a neutral placeholder gradient.
    */
-  media: { type: 'video', src: '/video/hero.mp4', poster: '/images/hero-video-poster.jpg' } as null | { type: 'video' | 'image'; src: string; poster?: string },
+  media: { type: 'video', src: '/video/hero.mp4', poster: '/images/hero-video-poster.jpg' } as null | {
+    type: 'video' | 'image'
+    src: string
+    poster?: string
+  },
 }
 
 /* ── Below the hero (layout rebuilt from the second reference recording) ───────────────── */
 /* PLACEHOLDER copy and images throughout; swap freely. */
+
+/**
+ * Calm version only (/calm): the nav, and the second section, after the user's reference recording
+ * (15 Dec 2026). Facts from gmc.bt, checked 23 Nov 2026.
+ */
+export const calm = {
+  /** The script lead-in over the hero's name (calm version only). */
+  heroLead: 'Welcome to',
+  nav: {
+    brand: 'GMCA',
+    /** Two small lines beside the wordmark. */
+    tagline: ['Gelephu Mindfulness', 'City Authority'],
+    /** Two lines beside the GMC logo, set like the GMCA tagline. */
+    cityName: ['Gelephu', 'Mindfulness City'],
+    /** Left of the nav (17 Dec 2026): GMCA and Invest, a thin divider between them. Invest is a PLACEHOLDER. */
+    left: [
+      { label: 'GMCA', href: '#gmca' },
+      { label: 'Invest', href: '#invest' },
+    ],
+    /**
+     * Not shown since 17 Dec 2026 (the right side is now one Menu button); kept for the menu panel.
+     * Small list on the right; the first is marked as where you are. About GMC goes to Nature, Culture,
+     * Compassion; Invest and Contact are PLACEHOLDERS until their sections exist. A fuller menu may come later.
+     */
+    links: [
+      { label: 'Overview', href: '#top' },
+      { label: '3D Map', href: '#map' },
+      { label: 'About GMC', href: '#principles' },
+      { label: 'Invest', href: '#invest' },
+      { label: 'Contact', href: '#contact' },
+      { label: 'GMCA', href: '#gmca' },
+    ],
+    menu: 'Menu',
+  },
+  /**
+   * What GMC is meant for: the three principles of His Majesty's vision (gmc.bt; the brief's Vision chapter),
+   * shown right under the King's Vision: a mark, the name and one line each (lines from the existing site).
+   */
+  pillars: {
+    label: 'What GMC is meant for',
+    items: [
+      { key: 'nature', name: 'Nature', line: 'The rivers, forests and paddies come first.' },
+      { key: 'culture', name: 'Culture', line: 'Bhutanese craft sets the grammar of the city.' },
+      { key: 'compassion', name: 'Compassion', line: 'Mindfulness is infrastructure for how we live.' },
+    ],
+  },
+  /**
+   * Act II opens: what GMC is right now (the user's storyline, 16 Dec 2026). Laid out after the user's
+   * reference (a statement panel beside a picture with a card on it). It will scroll sideways later, with
+   * content the user will send; the corner patterns are theirs to come. Facts: gmc.bt, checked 23 Nov 2026.
+   */
+  act2: {
+    /** The section's name (17 Dec 2026): "GMC City now", with a script lead-in. */
+    lead: 'The',
+    heading: 'GMC City now',
+    /** Very faint words behind the statement, set alternately in script and sans. */
+    backdrop: ['The', 'vision', 'and', 'reality'],
+    /** The way past the long strip, at the end of the landmark tabs (user, 17 Dec 2026). */
+    skip: { text: 'Skip', label: 'Skip to the next section' },
+    statement: 'A Special Administrative Region in the south of Bhutan',
+    body: ['Where the vision stands today, and the road ahead.'],
+    card: {
+      left: ['17/12/2023', 'Announced on National Day'],
+      right: ['4,046 km\u00b2', 'About 10% of Bhutan'],
+      script: 'Welcome to',
+      title: 'Gelephu',
+      foot: 'gmc.bt \u00b7 as of November 2026',
+    },
+    /** The same picture twice: blurred behind the card, sharp in its window. */
+    background: '/images/gmc/district-aerial.jpg',
+    window: {
+      src: '/images/gmc/district-aerial.jpg',
+      alt: 'A district of Gelephu Mindfulness City among forest and fields',
+    },
+    /**
+     * The landmarks the strip scrolls through, from the user's "Render ↔ Reality" draft (17 Dec 2026). Only The
+     * civic spine has its details in the draft (its dates and percentages are the draft's, source to confirm);
+     * the other four show their name and a render until the user sends theirs: nothing is made up. Every render
+     * is a PLACEHOLDER picked from our images. There are no site photos yet: each landmark's "today" pictures
+     * (two, three or four; the panel lays them out to fill) are PLACEHOLDERS from our library too, picked at
+     * random at the user's request (17 Dec 2026), to be replaced with dated site photos.
+     */
+    landmarks: [
+      {
+        id: 'project-108',
+        num: '01',
+        name: 'Project 108',
+        full: 'Project 108 — 108 Jangchub Chortens',
+        mark: '/images/calm/compassion.svg',
+        render: {
+          src: '/images/gmc/stupa.jpg',
+          alt: 'A render of a white stupa above the forest',
+          credit: '',
+        },
+        today: [{ src: '/images/gmc/dam-valley.jpg' }, { src: '/images/gmc/meditation-courtyard.jpg' }],
+      },
+      {
+        id: 'civic-spine',
+        num: '02',
+        name: 'The civic spine',
+        status: 'Active construction',
+        about:
+          "The north–south public corridor that carries the city's timber civic buildings, Sowa Rigpa healthcare bridge, parks, and river walks across the central Gelephu fan.",
+        mark: '/images/calm/nature.svg',
+        render: {
+          src: '/images/gmc/campus-park.jpg',
+          alt: 'A render of people walking through a park in front of the timber civic buildings',
+          credit: 'Render: BIG — Bjarke Ingels Group / Brick Visual / GMCA',
+        },
+        stage: '82% stage complete',
+        today: [
+          {
+            src: '/images/gmc/campus-stream.jpg',
+            date: '14 Jun 2026',
+            pct: '15%',
+            phase: 'Phase 01 · Baseline hydrological & drone survey',
+          },
+          {
+            src: '/images/gmc/school-atrium.jpg',
+            date: '21 Aug 2026',
+            pct: '38%',
+            phase: 'Phase 02 · Primary corridor & utility alignment',
+          },
+          {
+            src: '/images/gmc/bridge-hall-interior.jpg',
+            date: '09 Oct 2026',
+            pct: '64%',
+            phase: 'Phase 03 · Groundbreaking earthworks & volunteer mobilisation',
+          },
+          {
+            src: '/images/gmc/hotel-street.jpg',
+            date: '12 Dec 2026',
+            pct: '82%',
+            phase: 'Phase 04 · First gateway pavilion & civic threshold operational',
+          },
+        ],
+        latest: 'New gateway pavilion and automated immigration terminal completed and operational.',
+      },
+      {
+        id: 'airport',
+        num: '03',
+        name: 'International airport',
+        full: 'International airport',
+        mark: '/images/calm/dragon.svg',
+        render: {
+          src: '/images/gmc/airport-night.jpg',
+          alt: 'A render of the airport at dusk below the mountains',
+          credit: '',
+        },
+        today: [
+          { src: '/images/gmc/airport-interior.jpg' },
+          { src: '/images/gmc/timber-landmark.jpg' },
+          { src: '/images/gmc/district-aerial.jpg' },
+        ],
+      },
+      {
+        id: 'maokhola',
+        num: '04',
+        name: 'Maokhola crossing',
+        full: 'Maokhola crossing',
+        mark: '/images/calm/culture.svg',
+        render: {
+          src: '/images/gmc/river-bridge.jpg',
+          alt: 'A render of a timber bridge over the river',
+          credit: '',
+        },
+        today: [{ src: '/images/gmc/dam-pattern.jpg' }, { src: '/images/gmc/market.jpg' }],
+      },
+      {
+        id: 'gateway-terminal',
+        num: '05',
+        name: 'Gelephu Gateway Terminal',
+        full: 'Gelephu Gateway Terminal',
+        mark: '/images/calm/compassion.svg',
+        render: {
+          src: '/images/gmc/airport-interior.jpg',
+          alt: 'A render of the terminal hall under a woven timber roof',
+          credit: '',
+        },
+        today: [
+          { src: '/images/gmc/airport-night.jpg' },
+          { src: '/images/gmc/campus-park.jpg' },
+          { src: '/images/gmc/school-atrium.jpg' },
+        ],
+      },
+    ] as {
+      id: string
+      num: string
+      name: string
+      full?: string
+      status?: string
+      about?: string
+      mark: string
+      render: { src: string; alt: string; credit: string }
+      stage?: string
+      /** Today's pictures, two to four (PLACEHOLDERS), each with its date and phase when known. */
+      today: { src: string; date?: string; pct?: string; phase?: string }[]
+      latest?: string
+    }[],
+    /** The strip's last panel: the draft's own words and its link, with the dragon on a calm ground (17 Dec 2026). */
+    end: {
+      /** Behind the close, 10px in from the screen's edges: the airport at dusk, the user's pick (17 Dec 2026).
+       * Its credit is still to come. */
+      image: { src: '/images/calm/airport-dusk.webp', alt: '', credit: 'Render · credit to come' },
+      text: 'Architectural vision and dated site photography stand side by side — never blended, never cropped.',
+      link: { label: 'Full project dossier', href: '#dossier' },
+    },
+  },
+  /**
+   * The masterplan, after GMC City now (17 Dec 2026), laid out like the user's reference (two short titles over a
+   * wide picture, a tall card in the middle). Scrolling on, the card grows to fill the screen in the sector map's
+   * terracotta, and the sector map follows. Copy chosen from the user's masterplan drafts ("The masterplan
+   * blueprint", "Follow the rivers"): only the opening of the story here. The picture is a PLACEHOLDER.
+   */
+  masterplan: {
+    left: 'Follow the rivers.',
+    right: 'The masterplan blueprint.',
+    image: { src: '/images/gmc/dam-valley.jpg', alt: '', credit: 'Photo · credit to come' },
+    card: {
+      text: 'The plan runs north to south, from the Chudzom and Jigmecholing foothills to the southern airport gateway, shaped by its rivers and streams.',
+      link: { label: 'Open the masterplan', href: '#masterplan' },
+    },
+  },
+  /**
+   * The map after the masterplan (17 Dec 2026): the home page's sector map, but stopping at the masterplan's six
+   * districts (the user's draft), north to south. Pictures and lines are PLACEHOLDERS from the library; the area
+   * is the same sourced figure as on the home page.
+   */
+  districts: {
+    /** 17 Dec 2026: the script says Masterplan; the title joins the masterplan's two lines ("Follow the rivers." and
+     *  "The masterplan blueprint.") into one, set in steps that wind like a river. */
+    script: 'Masterplan',
+    heading: ['A blueprint', 'that follows', 'the rivers'],
+    sectors: [
+      {
+        image: '/images/gmc/campus-stream.jpg',
+        text: 'Universities and research campuses in the northern foothills, where the plain meets the mountains.',
+      },
+      {
+        image: '/images/gmc/stupa.jpg',
+        text: 'Monasteries, retreats and quiet places for practice along the sacred Mau Chhu.',
+      },
+      {
+        image: '/images/gmc/campus-park.jpg',
+        text: 'The north–south public corridor of timber civic buildings, parks and river walks at the heart of the city.',
+      },
+      {
+        image: '/images/gmc/bridge-hall-interior.jpg',
+        text: 'A centre for green and digital finance, under the region’s own laws.',
+      },
+      {
+        image: '/images/gmc/rice-fields.jpg',
+        text: 'Rice paddies and farming technology on the eastern plains, keeping food, forest and water in balance.',
+      },
+      {
+        image: '/images/gmc/airport-night.jpg',
+        text: 'The southern gateway: the international airport and the links to the region and the world.',
+      },
+    ],
+    stops: [
+      'North Foothills & Campuses',
+      'Mindfulness & Spiritual Quarter',
+      'Civic Spine & Centre',
+      'Financial & Digital Quarter',
+      'East Agritech Paddies',
+      'South Gate & Airport',
+    ],
+    stopLabel: 'District',
+    area: { label: 'Spanning over', value: 4046, unit: 'km²', source: 'gmc.bt', asOf: '23 Nov 2026' },
+    /**
+     * Each district's area on the map (17 Dec 2026), traced from the user's reference plan ("6 districts on the
+     * Gelephu SAR plan") onto gmc-outline.svg's viewBox (0 0 1389.3 678.6): corner points, and where its name sits.
+     * Indicative shapes, not survey lines.
+     */
+    areas: [
+      { points: '672,48 949,223 917,340 560,304 578,176', at: [728, 195] },
+      { points: '74,527 528,386 589,425 518,536 294,624 83,644', at: [293, 543] },
+      { points: '588,317 807,327 821,450 687,421 583,446', at: [698, 383] },
+      { points: '814,332 966,344 975,492 823,457', at: [905, 396] },
+      { points: '971,348 1164,321 1338,448 1328,543 979,536', at: [1066, 431] },
+      { points: '642,432 978,486 1000,571 798,531 633,491', at: [698, 526] },
+    ] as { points: string; at: [number, number] }[],
+    /**
+     * The drawer that opens from a district (17 Dec 2026), as clean as the user's reference: the category over a
+     * fine line, the picture, the name, its line and the oval link to the 3D experience. Categories are GMC's core industries (gmc.bt) as
+     * they fit each district; the civic one has none of its own. The button's target is a PLACEHOLDER.
+     */
+    drawer: {
+      link: { label: 'Explore 3D experience', href: '#' },
+      /** A quieter second link under it (17 Dec 2026). PLACEHOLDER target. */
+      more: { label: 'See full project', href: '#' },
+      prev: 'Previous district',
+      next: 'Next district',
+      close: 'Close',
+      categories: [
+        'Education and Knowledge',
+        'Spiritual',
+        'Civic life',
+        'Finance and Digital Assets',
+        'Agri-Tech and Forestry',
+        'Aviation and Logistics',
+      ],
+    },
+  },
+  /**
+   * The investor figures as a grid of six square tiles (17 Dec 2026, after the user's reference: a 3 × 2 grid
+   * on a dark ground, photo · light · tan / tan · photo · light). Four tiles carry the figures from `invest.stats`
+   * (shared with the home page; `stat` is the index), two are photos. All four figures in the left-aligned style
+   * with the faint contour pattern (the user's pick, 17 Dec 2026); the ground around them is white. No masterplan render here: it is only
+   * ever shown whole. The caption is from gmc.bt (checked 23 Nov 2026).
+   */
+  investTiles: [
+    {
+      kind: 'photo',
+      src: '/images/gmc/district-aerial.jpg',
+      caption: 'Between Royal Manas National Park and Phibsoo Wildlife Sanctuary',
+    },
+    { kind: 'figure', stat: 0, tone: 'light', align: 'start' },
+    { kind: 'figure', stat: 1, tone: 'tan', align: 'start' },
+    { kind: 'figure', stat: 2, tone: 'tan', align: 'start' },
+    { kind: 'photo', src: '/images/gmc/timber-landmark.jpg' },
+    { kind: 'figure', stat: 3, tone: 'light', align: 'start' },
+  ] as (
+    | { kind: 'photo'; src: string; caption?: string }
+    | { kind: 'figure'; stat: number; tone: 'light' | 'tan'; align: 'centre' | 'start' }
+  )[],
+  welcome: {
+    /**
+     * The section's one statement, centred in capitals, with small rounded pictures between the words.
+     * PLACEHOLDER copy (facts from gmc.bt) and pictures. (The previous version's Welcome text stays on the
+     * home page only; tried here and taken back, 17 Dec 2026.)
+     */
+    statement: [
+      'Gelephu Mindfulness City',
+      { pill: '/images/gmc/stupa.jpg' },
+      'is',
+      { pill: '/images/gmc/meditation-courtyard.jpg' },
+      'a Special Administrative Region of Bhutan,',
+      { pill: '/images/gmc/rice-fields.jpg' },
+      // 17 Dec 2026: was "shaped by nature, culture and compassion", which the principles section says next. Now it
+      // ends on place and change: the southern plains (gmc.bt) and a city still being built. "Rising" also lets
+      // the last phrase take a line of its own.
+      'rising on its southern plains',
+    ] as (string | { pill: string })[],
+    /** Not shown since 17 Dec 2026; kept for later. */
+    link: { label: 'About GMC', href: '#principles' },
+    /** Not shown now; kept for later. */
+    image: '/images/gmc/stupa.jpg',
+    imageAlt: 'A stupa above the forest at Gelephu Mindfulness City',
+    /** Small label above the title. */
+    kicker: 'What GMC is',
+    /** A short paragraph under the title (facts from gmc.bt, checked 23 Nov 2026). PLACEHOLDER copy until the user sends theirs. */
+    body: 'A Special Administrative Region of Bhutan, shaped by nature, culture and compassion.',
+    /** Three lines, centred in the card; the letters fill in with the scroll. */
+    title: ['Where nature', 'and culture shape', 'a mindful city'],
+    inset: '/images/gmc/rice-fields.jpg',
+    /** One line under the title, set as wide as the title (gmc.bt, checked 23 Nov 2026). */
+    line: 'A Special Administrative Region of the Kingdom of Bhutan',
+    /**
+     * The four acts this page tells (the user's storyline, 16 Dec 2026), shown as numerals under the line.
+     * Hover shows a glimpse of the act; a click goes to its first section. Pictures are PLACEHOLDERS from
+     * our own set until the user sends the real ones. Acts II-IV link to anchors their sections will carry.
+     */
+    acts: [
+      {
+        numeral: 'I.',
+        title: "His Majesty's vision and the arrival",
+        href: '#vision',
+        image: '/images/vision-his-majesty.webp',
+      },
+      {
+        numeral: 'II.',
+        title: 'Vision and reality, and the timeline',
+        href: '#act-2',
+        image: '/images/gmc/district-aerial.jpg',
+      },
+      {
+        numeral: 'III.',
+        title: 'The masterplan of GMC',
+        href: '#act-3',
+        image: '/images/gmc/dam-valley.jpg',
+      },
+      {
+        numeral: 'IV.',
+        title: 'Opportunities, people, and how investors take part',
+        href: '#act-4',
+        image: '/images/gmc/market.jpg',
+      },
+    ],
+  },
+  /**
+   * The third section, His Majesty's vision, in the layout of the user's reference image (16 Dec 2026).
+   * Words, portrait and link come from `vision` below; this adds the small second picture.
+   */
+  vision: {
+    /** Not shown since 17 Dec 2026 (the flower mark sits there instead); kept for later. */
+    inset: {
+      src: '/images/zhabtog-volunteers.webp',
+      alt: 'His Majesty walking with Zhabtog volunteers in Gelephu',
+    },
+  },
+}
 
 export const welcome = {
   /** "WELCOME <script>to</script> GELEPHU" */
@@ -112,14 +518,38 @@ export const about = {
    * reaches each sector. Pictures: the client renders also used in Stories. Lines are PLACEHOLDER copy.
    */
   sectors: [
-    { image: '/images/gmc/stupa.jpg', text: 'Monasteries, retreats and quiet places for practice, at the heart of a city built around mindfulness.' },
-    { image: '/images/gmc/meditation-courtyard.jpg', text: 'Care for body and mind together, from traditional medicine to modern clinics and wellness retreats.' },
-    { image: '/images/gmc/campus-stream.jpg', text: 'Campuses and research that bring universities from around the world together with Bhutan\u2019s own ways of learning.' },
-    { image: '/images/gmc/rice-fields.jpg', text: 'Farming and forestry that grow food and timber while keeping the plains and the forest in balance.' },
-    { image: '/images/gmc/bridge-hall-interior.jpg', text: 'Hydropower, solar and geothermal energy, and the technologies built on clean power.' },
-    { image: '/images/gmc/campus-park.jpg', text: 'A financial centre for green and digital finance, under the region\u2019s own laws.' },
-    { image: '/images/gmc/airport-night.jpg', text: 'The air and land links that connect the city to the region and to the world.' },
-    { image: '/images/gmc/hotel-street.jpg', text: 'Journeys through forest, rivers and the city itself, for visitors who come to slow down.' },
+    {
+      image: '/images/gmc/stupa.jpg',
+      text: 'Monasteries, retreats and quiet places for practice, at the heart of a city built around mindfulness.',
+    },
+    {
+      image: '/images/gmc/meditation-courtyard.jpg',
+      text: 'Care for body and mind together, from traditional medicine to modern clinics and wellness retreats.',
+    },
+    {
+      image: '/images/gmc/campus-stream.jpg',
+      text: 'Campuses and research that bring universities from around the world together with Bhutan\u2019s own ways of learning.',
+    },
+    {
+      image: '/images/gmc/rice-fields.jpg',
+      text: 'Farming and forestry that grow food and timber while keeping the plains and the forest in balance.',
+    },
+    {
+      image: '/images/gmc/bridge-hall-interior.jpg',
+      text: 'Hydropower, solar and geothermal energy, and the technologies built on clean power.',
+    },
+    {
+      image: '/images/gmc/campus-park.jpg',
+      text: 'A financial centre for green and digital finance, under the region\u2019s own laws.',
+    },
+    {
+      image: '/images/gmc/airport-night.jpg',
+      text: 'The air and land links that connect the city to the region and to the world.',
+    },
+    {
+      image: '/images/gmc/hotel-street.jpg',
+      text: 'Journeys through forest, rivers and the city itself, for visitors who come to slow down.',
+    },
   ],
   /**
    * The eight priority sectors (gmc.bt, checked 23 Nov 2026), in order around the GMC outline.
@@ -253,16 +683,61 @@ export const stories = {
    * The `today` photos are PLACEHOLDERS (one stand-in photo for all eight) until real site photos arrive;
    * the note says so on screen.
    */
-  compare: { vision: 'Vision', today: 'Today', label: 'Show the vision or the site today', note: 'Placeholder photo · site photos to come' },
+  compare: {
+    vision: 'Vision',
+    today: 'Today',
+    label: 'Show the vision or the site today',
+    note: 'Placeholder photo · site photos to come',
+  },
   items: [
-    { name: 'Spiritual', image: '/images/gmc/stupa.jpg', href: '#story-spiritual', today: '/images/hero-video-poster.jpg' },
-    { name: 'Health and Wellness', image: '/images/gmc/meditation-courtyard.jpg', href: '#story-wellness', today: '/images/hero-video-poster.jpg' },
-    { name: 'Education and Knowledge', image: '/images/gmc/campus-stream.jpg', href: '#story-education', today: '/images/hero-video-poster.jpg' },
-    { name: 'Agri-Tech and Forestry', image: '/images/gmc/rice-fields.jpg', href: '#story-agritech', today: '/images/hero-video-poster.jpg' },
-    { name: 'Green Energy and Technologies', image: '/images/gmc/bridge-hall-interior.jpg', href: '#story-energy', today: '/images/hero-video-poster.jpg' },
-    { name: 'Finance and Digital Assets', image: '/images/gmc/campus-park.jpg', href: '#story-finance', today: '/images/hero-video-poster.jpg' },
-    { name: 'Aviation and Logistics', image: '/images/gmc/airport-night.jpg', href: '#story-aviation', today: '/images/hero-video-poster.jpg' },
-    { name: 'Tourism', image: '/images/gmc/hotel-street.jpg', href: '#story-tourism', today: '/images/hero-video-poster.jpg' },
+    {
+      name: 'Spiritual',
+      image: '/images/gmc/stupa.jpg',
+      href: '#story-spiritual',
+      today: '/images/hero-video-poster.jpg',
+    },
+    {
+      name: 'Health and Wellness',
+      image: '/images/gmc/meditation-courtyard.jpg',
+      href: '#story-wellness',
+      today: '/images/hero-video-poster.jpg',
+    },
+    {
+      name: 'Education and Knowledge',
+      image: '/images/gmc/campus-stream.jpg',
+      href: '#story-education',
+      today: '/images/hero-video-poster.jpg',
+    },
+    {
+      name: 'Agri-Tech and Forestry',
+      image: '/images/gmc/rice-fields.jpg',
+      href: '#story-agritech',
+      today: '/images/hero-video-poster.jpg',
+    },
+    {
+      name: 'Green Energy and Technologies',
+      image: '/images/gmc/bridge-hall-interior.jpg',
+      href: '#story-energy',
+      today: '/images/hero-video-poster.jpg',
+    },
+    {
+      name: 'Finance and Digital Assets',
+      image: '/images/gmc/campus-park.jpg',
+      href: '#story-finance',
+      today: '/images/hero-video-poster.jpg',
+    },
+    {
+      name: 'Aviation and Logistics',
+      image: '/images/gmc/airport-night.jpg',
+      href: '#story-aviation',
+      today: '/images/hero-video-poster.jpg',
+    },
+    {
+      name: 'Tourism',
+      image: '/images/gmc/hotel-street.jpg',
+      href: '#story-tourism',
+      today: '/images/hero-video-poster.jpg',
+    },
   ],
 }
 
@@ -406,11 +881,27 @@ export const thread = {
   title: ['Your thread', 'starts here'],
   image: '/images/gmc/campus-stream.jpg',
   doors: [
-    { title: 'Invest', text: 'Find your sector, read the rules, and talk to the Economic Development Group.', href: '#invest' },
+    {
+      title: 'Invest',
+      text: 'Find your sector, read the rules, and talk to the Economic Development Group.',
+      href: '#invest',
+    },
     { title: 'Live', text: 'Housing, schools and health care as the first quarters open.', href: '#live' },
-    { title: 'Work', text: 'Roles at the Authority and across the companies building the city via GMC dot.OFFER.', href: '#work' },
-    { title: 'Visit', text: 'Plan a trip: the Experience Centre, the 14 Royal Kasho sacred sites, the river trails.', href: '#visit' },
-    { title: 'Participate', text: 'Open consultations, Zhabtog volunteering, and Project 108.', href: '#zhabtog' },
+    {
+      title: 'Work',
+      text: 'Roles at the Authority and across the companies building the city via GMC dot.OFFER.',
+      href: '#work',
+    },
+    {
+      title: 'Visit',
+      text: 'Plan a trip: the Experience Centre, the 14 Royal Kasho sacred sites, the river trails.',
+      href: '#visit',
+    },
+    {
+      title: 'Participate',
+      text: 'Open consultations, Zhabtog volunteering, and Project 108.',
+      href: '#zhabtog',
+    },
     {
       title: 'Immigration',
       text: '100% online E-Visas, Employment & Special Passes, Indian e-Permits, and vehicle border registration.',

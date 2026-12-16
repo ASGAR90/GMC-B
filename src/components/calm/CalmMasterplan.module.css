@@ -1,0 +1,147 @@
+/* The masterplan (17 Dec 2026): white ground, two titles over a wide picture, a tall card in the middle that grows
+   into the sector map's terracotta. See CalmMasterplan.tsx. */
+
+.plan {
+  --terra: var(--c-terra, #b04e2a);
+  --cream: #f6edd3;
+  /* the card: about the reference's proportions, centred */
+  --ch: 58svh;
+  --cw: min(calc(var(--ch) * 0.73), 80vw);
+  position: relative;
+  height: 240svh;
+  /* white, but terracotta where the hold ends */
+  background: linear-gradient(#fff calc(100% - 100svh), var(--terra) 0);
+  color: #4f4839;
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* The two titles sit just above the picture, one at each end. */
+.title {
+  composes: h2 from './type.module.css';
+  position: absolute;
+  inset: auto calc(10px + 1vw) calc(59svh + 1.2vh);
+  display: flex;
+  justify-content: space-between;
+  gap: 2em;
+  font-size: clamp(20px, min(2vw, 3.6vh), 34px);
+}
+
+.left,
+.right {
+  display: block;
+}
+
+/* The wide picture, 10px in from the sides and the bottom, as at the close of GMC City now. */
+.band {
+  position: absolute;
+  inset: 41svh 10px 10px;
+  margin: 0;
+  overflow: hidden;
+}
+
+.band img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.credit {
+  composes: label from './type.module.css';
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  font-size: 11px;
+  color: rgb(255 255 255 / 0.85);
+}
+
+/* The card: a full-screen layer cut to the card's size, in the sector map's flat terracotta (17 Dec 2026). --open
+   grows it to the whole screen. */
+.card {
+  --open: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: inset(
+    calc((1 - var(--open)) * (50% - var(--ch) / 2)) calc((1 - var(--open)) * (50% - var(--cw) / 2))
+  );
+  background: var(--terra);
+}
+
+/* The card's words: at the top, the way to the masterplan in the middle. */
+.cardInner {
+  position: absolute;
+  z-index: 1;
+  left: calc(50% - var(--cw) / 2);
+  top: calc(50% - var(--ch) / 2);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  width: var(--cw);
+  height: var(--ch);
+  padding: clamp(14px, 1.4vw, 20px);
+  color: var(--cream);
+}
+
+.cardText {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(14px, 1vw, 16px);
+  line-height: 1.4;
+}
+
+.cardInner > a {
+  align-self: center;
+  justify-self: center;
+}
+
+.card .cardInner > a {
+  color: var(--cream);
+}
+
+/* Phones: the titles stack at the top, one each side; the card a little wider. */
+@media (max-width: 700px) {
+  .plan {
+    --ch: 54svh;
+    --cw: 76vw;
+  }
+  .title {
+    inset: 12svh 16px auto;
+    flex-direction: column;
+    gap: 0.3em;
+    font-size: 22px;
+  }
+  .right {
+    align-self: flex-end;
+    text-align: right;
+  }
+  .band {
+    inset: 34svh 10px 10px;
+  }
+}
+
+/* What follows (the sector map) sits over the hold's last screen, unseen until the screen is all terracotta, then
+   dissolves in (CalmMasterplan.tsx). Above the section, as the sector map was before. */
+.next {
+  position: relative;
+  z-index: 3;
+  margin-top: -100svh;
+}
+
+/* Less motion: no hold; the layout stands as it is, and what follows comes after it. */
+@media (prefers-reduced-motion: reduce) {
+  .plan {
+    height: auto;
+  }
+  .next {
+    margin-top: 0;
+  }
+  .sticky {
+    position: relative;
+  }
+}

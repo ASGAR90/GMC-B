@@ -1,0 +1,965 @@
+/* "GMC City now" (see CalmAct2.tsx): the section holds still while one long strip of panels slides sideways. */
+
+.act {
+  position: relative;
+  z-index: 3;
+  /* the cream of the panels, the maroon of the card and the vision (Kemar Maroon, from the brief), the deep
+     brown under today's frames (from the user's recording) */
+  --cream: #f4efe1;
+  --sand: #e7dfca;
+  --ink: #4f4839;
+  --maroon: #82303c;
+  --brown: #3b3124;
+  /* the vision's render height (a little smaller since 17 Dec 2026) and its side padding */
+  --rh: min(46svh, 29vw);
+  --vpad: clamp(28px, 3vw, 52px);
+  /* The switcher's place at the bottom (its offset and height), and the panels' bottom padding: the switcher
+     plus one standard gap, so nothing in a panel comes near it. */
+  --switch-bottom: clamp(14px, 2.4vh, 26px);
+  --switch-height: 52px;
+  --clear: calc(var(--switch-bottom) + var(--switch-height) + clamp(28px, 4vh, 44px));
+  background: var(--cream);
+  color: var(--ink);
+}
+
+/* Holds the strip on screen while the section scrolls by (sideways only). */
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+}
+
+.track {
+  position: relative;
+  display: flex;
+  width: max-content;
+  height: 100%;
+  will-change: transform;
+}
+
+.track > *,
+.group > * {
+  flex: none;
+  height: 100%;
+}
+
+/* A landmark's three panels (card, vision, today). The group itself leaves the layout as it is; in tab mode only
+   the chosen one shows, and while the tabs swap it, its words and pictures fade on the panels' own grounds. */
+.group {
+  display: contents;
+}
+.group[data-off] {
+  display: none;
+}
+.group[data-swapping] > * > * {
+  filter: opacity(var(--fade, 1));
+}
+
+/* The opening, left: the statement, on cream. */
+.panel {
+  position: relative;
+  width: 50vw;
+  background: var(--cream);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(72px, 10vh, 120px) clamp(32px, 5vw, 88px);
+}
+
+/* Large words, barely there, behind the statement. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 6%;
+  line-height: 0.95;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.backScript {
+  font-family: var(--font-script);
+  font-size: clamp(90px, 11vw, 200px);
+}
+
+.backSans {
+  align-self: flex-end;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(70px, 8.5vw, 160px);
+}
+
+/* The user's four corner patterns (16 Dec 2026), each drawn for its own corner, in the text colour. */
+.corner {
+  position: absolute;
+  width: clamp(56px, 6vw, 96px);
+  aspect-ratio: 1;
+  background: currentColor;
+  opacity: 0.7;
+  -webkit-mask: var(--corner) center / contain no-repeat;
+  mask: var(--corner) center / contain no-repeat;
+}
+.tl {
+  --corner: url(/images/calm/corners/top-left.svg);
+  top: clamp(20px, 2.6vw, 36px);
+  left: clamp(20px, 2.6vw, 36px);
+}
+.tr {
+  --corner: url(/images/calm/corners/top-right.svg);
+  top: clamp(20px, 2.6vw, 36px);
+  right: clamp(20px, 2.6vw, 36px);
+}
+.bl {
+  --corner: url(/images/calm/corners/bottom-left.svg);
+  bottom: clamp(20px, 2.6vw, 36px);
+  left: clamp(20px, 2.6vw, 36px);
+}
+.br {
+  --corner: url(/images/calm/corners/bottom-right.svg);
+  bottom: clamp(20px, 2.6vw, 36px);
+  right: clamp(20px, 2.6vw, 36px);
+}
+
+.copy {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1.1em;
+  max-width: 24em;
+  text-align: center;
+}
+
+/* The section's title, its script lead-in over it. */
+.heading {
+  composes: h2 from './type.module.css';
+  display: grid;
+  justify-items: center;
+  margin-bottom: 0.4em;
+}
+
+.headingLead {
+  composes: script from './type.module.css';
+  text-transform: none;
+  letter-spacing: 0;
+  margin-bottom: 0.15em;
+}
+
+.statement {
+  composes: lead from './type.module.css';
+  margin-bottom: 0.3em;
+  text-wrap: balance;
+}
+
+.body {
+  composes: body from './type.module.css';
+  text-wrap: pretty;
+}
+
+/* The opening, right: the picture, softly blurred, with a square card on it (the user's second reference). */
+.photo {
+  position: relative;
+  width: 50vw;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(24px, 4vw, 64px);
+  background: #2c2a24;
+}
+
+.photo > img {
+  position: absolute;
+  inset: -6% 0 0;
+  width: 100%;
+  height: 106%;
+  object-fit: cover;
+  filter: blur(7px);
+  scale: 1.06;
+}
+
+/* A square card in maroon, cream type, a soft shadow lifting it off the picture. */
+.card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  justify-items: center;
+  width: min(100%, 460px);
+  aspect-ratio: 1;
+  padding: clamp(18px, 2vw, 32px);
+  background: var(--maroon);
+  color: var(--cream);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.28);
+}
+
+.cardTop {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+}
+
+.note {
+  composes: meta from './type.module.css';
+  font-family: var(--font-big);
+  font-size: clamp(12px, 0.95vw, 15px);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.noteRight {
+  text-align: right;
+}
+
+/* The small round mark in the middle of the top line. */
+.dot {
+  width: clamp(14px, 1.3vw, 20px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cream);
+  margin-top: 2px;
+}
+
+/* The picture in a four-lobed window, sharp against the blurred one behind. */
+.window {
+  align-self: center;
+  width: 46%;
+  aspect-ratio: 1;
+  clip-path: url(#calm-act2-window);
+}
+
+.window img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.title {
+  composes: h2 from './type.module.css';
+  font-size: clamp(22px, 1.9vw, 32px);
+  text-align: center;
+}
+
+.titleScript {
+  font-family: var(--font-script);
+  -webkit-text-stroke: var(--script-weight);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 1.1em;
+}
+
+.foot {
+  composes: meta from './type.module.css';
+  margin-top: 0.5em;
+  font-family: var(--font-big);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── A landmark's card: a cream sheet framed on sand ── */
+.landmark {
+  display: grid;
+  width: clamp(380px, 34vw, 580px);
+  padding: clamp(84px, 11vh, 112px) clamp(18px, 2vw, 32px) var(--clear);
+  background: var(--sand);
+}
+
+.sheet {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  justify-items: center;
+  gap: clamp(10px, 1.6vh, 18px);
+  padding: clamp(22px, 3.2vh, 40px) clamp(20px, 2.4vw, 40px) clamp(10px, 2vh, 24px);
+  background: var(--cream);
+  outline: 1px solid rgb(79 72 57 / 0.14);
+  outline-offset: -10px;
+  text-align: center;
+}
+
+.kicker {
+  composes: h3 from './type.module.css';
+  opacity: 0.75;
+}
+
+.name {
+  composes: h2 from './type.module.css';
+  font-size: clamp(24px, min(2.3vw, 4.6vh), 42px);
+  text-wrap: balance;
+}
+
+/* The landmark's mark (the user's calm marks), in maroon. */
+.mark {
+  align-self: center;
+  width: clamp(72px, min(6.4vw, 13vh), 120px);
+  aspect-ratio: 1;
+  background: var(--maroon);
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  mask: var(--mark) center / contain no-repeat;
+}
+
+.about {
+  max-width: 24em;
+  font-family: var(--font-big);
+  font-style: italic;
+  font-size: clamp(15px, 1.05vw, 18px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* The oval link (as in the King's Vision). */
+.cta {
+  display: inline-block;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.ctaInner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 20px 34px;
+  transition: scale 0.5s var(--ease-settle);
+}
+
+.loop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  rotate: -3deg;
+}
+
+.loop path {
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.ctaText {
+  composes: label from './type.module.css';
+  position: relative;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.cta:hover .ctaInner,
+.cta:focus-visible .ctaInner {
+  scale: 0.9;
+}
+
+.cta:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* ── The vision: the render whole and still on maroon, its credit under it ── */
+.vision {
+  display: grid;
+  /* the render exactly in the middle, the label above it and the credit below (today's pictures sit the same way) */
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: start;
+  gap: 14px;
+  margin: 0;
+  position: relative;
+  padding: clamp(84px, 11vh, 112px) var(--vpad) var(--clear);
+  background: var(--maroon);
+  color: var(--cream);
+}
+
+/* The faint topo map on the dark grounds (drawn in CalmAct2.tsx), in light lines. */
+.vision::before,
+.today::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--topo-light) center / cover no-repeat;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.vision > *,
+.today > * {
+  position: relative;
+}
+
+.side {
+  composes: h3 from './type.module.css';
+}
+
+/* Never cropped, filtered or moved: the frame takes the picture's own shape. */
+.render {
+  display: block;
+  height: var(--rh);
+  width: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  outline: 1px solid rgb(244 239 225 / 0.35);
+  outline-offset: 10px;
+}
+
+.vision > .side {
+  align-self: end;
+}
+
+.credit {
+  composes: meta from './type.module.css';
+  align-self: start;
+  margin-top: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* ── Today: two to four pictures on the deep brown panel, the name large under them ──
+   The vision and today share one screen (user, 17 Dec 2026): today takes exactly the width the vision leaves (the
+   vision is its render, 16:9 at --rh tall, and its padding either side), and its pictures shrink to that width, as
+   tall as the render, so the two sit side by side at the same height. */
+.today {
+  position: relative;
+  display: grid;
+  /* the pictures exactly in the middle, level with the render beside them; the heading above, the name below */
+  grid-template-rows: 1fr var(--rh) 1fr;
+  gap: 14px;
+  width: calc(100vw - (var(--rh) * 16 / 9 + 2 * var(--vpad)));
+  padding: clamp(84px, 11vh, 112px) var(--vpad) var(--clear);
+  background: var(--brown);
+  color: var(--cream);
+  overflow: hidden;
+}
+
+.todayHead {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.stage {
+  composes: label from './type.module.css';
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #e7b84a;
+  color: var(--brown);
+  font-size: 11px;
+}
+
+/* The pictures share the space between the heading and the name: two side by side, three as one tall on the
+   left with two stacked on the right, four in a two-by-two grid. */
+.frames {
+  grid-row: 2;
+  display: grid;
+  gap: clamp(8px, 1vw, 14px);
+  height: var(--rh);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.frames[data-count='2'] {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr;
+}
+.frames[data-count='3'] {
+  grid-template-columns: 1.4fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.frames[data-count='3'] > :first-child {
+  grid-row: span 2;
+}
+.frames[data-count='4'] {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+/* One picture, cropped to fill its frame, its date (and phase) over a soft shade at the foot. */
+.frame {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: rgb(244 239 225 / 0.06);
+}
+
+.shot {
+  position: absolute;
+  inset: 0 -8%;
+  width: 116%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cap {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 4px;
+  padding: 36px 14px 12px;
+  background: linear-gradient(transparent, rgb(30 24 16 / 0.72));
+}
+
+.capDate {
+  composes: h3 from './type.module.css';
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pct {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(244 239 225 / 0.2);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.capPhase {
+  composes: meta from './type.module.css';
+  font-size: 13px;
+}
+/* four pictures make small frames: a tighter caption, so it does not cover the picture */
+.frames[data-count='4'] .cap {
+  gap: 2px;
+  padding: 26px 10px 8px;
+}
+.frames[data-count='4'] .capPhase {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+/* The name, large, under the pictures; the latest news in the heading row, on the right. */
+.big {
+  grid-row: 3;
+  align-self: start;
+  margin: 0;
+  font-family: var(--font-big);
+  /* smaller since 17 Dec 2026, near the cards' names */
+  font-size: clamp(24px, min(2.4vw, 4.4vh), 44px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.latest {
+  /* under the heading (Today and the stage), now the panel is narrower (17 Dec 2026) */
+  composes: body from './type.module.css';
+  flex-basis: 100%;
+  max-width: 30em;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  opacity: 0.9;
+}
+
+/* ── The close: a wide landscape, the draft's words, the mark, the link ── */
+.end {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  padding: 10px;
+  overflow: hidden;
+  background: var(--cream);
+  color: #fff;
+}
+
+/* The picture sits 10px in from each edge of the screen, with a soft shade over it so the white reads. */
+.endImage {
+  position: absolute;
+  inset: 10px;
+  width: calc(100% - 20px);
+  height: calc(100% - 20px);
+  object-fit: cover;
+}
+
+.endCredit {
+  composes: label from './type.module.css';
+  position: absolute;
+  left: 26px;
+  bottom: 22px;
+  z-index: 1;
+  margin: 0;
+  font-size: 11px;
+  color: rgb(255 255 255 / 0.8);
+}
+
+.end::after {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  background: radial-gradient(ellipse 55% 65% at 50% 50%, rgb(18 22 16 / 0.55), rgb(18 22 16 / 0.2));
+  pointer-events: none;
+}
+
+/* Centred, top to bottom: the dragon, the words, the way to the dossier. */
+.endSide {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: clamp(20px, 3vh, 32px);
+  text-align: center;
+}
+
+/* The dragon (the user's mark), in white. */
+.endMark {
+  width: clamp(180px, 20vw, 320px);
+  aspect-ratio: 416 / 290;
+  background: #fff;
+  -webkit-mask: url(/images/calm/dragon.svg) center / contain no-repeat;
+  mask: url(/images/calm/dragon.svg) center / contain no-repeat;
+}
+
+.endText {
+  composes: body from './type.module.css';
+  max-width: 22em;
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-big);
+  font-style: italic;
+  font-size: clamp(17px, 1.3vw, 22px);
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.25);
+  text-wrap: balance;
+}
+
+.end .cta {
+  color: #fff;
+}
+
+/* ── The switcher: one button per landmark, at the bottom while the strip runs ── */
+.switcher {
+  position: fixed;
+  left: 50%;
+  bottom: var(--switch-bottom);
+  z-index: 40;
+  translate: -50% 12px;
+  padding: 5px;
+  border-radius: 999px;
+  /* Clear glass (17 Dec 2026): barely tinted and only lightly blurred, so the panels show through it; a thin
+     rim marks its edge. Its words are dark over the light panels and light over the dark ones, changing right
+     at each panel's edge. */
+  background: rgb(255 255 255 / 0.06);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgb(255 255 255 / 0.35);
+  outline: 1px solid rgb(79 72 57 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 8px 24px rgb(0 0 0 / 0.08);
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s ease,
+    translate 0.45s var(--ease-settle),
+    visibility 0s linear 0.45s;
+}
+
+.switcher[data-show='true'] {
+  translate: -50% 0;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.45s ease,
+    translate 0.45s var(--ease-settle),
+    visibility 0s;
+}
+
+.stops {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+/* Hidden until the entrance plays (only when JS runs and motion is allowed). */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.js) .copy > *,
+  :global(html.js) .card {
+    visibility: hidden;
+  }
+}
+
+/* Phones, narrow windows and reduced motion: no sideways strip; the panels stack down the page. */
+@media (max-width: 900px), (prefers-reduced-motion: reduce) {
+  .sticky {
+    position: static;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .track {
+    flex-direction: column;
+    width: 100%;
+  }
+  .track > *,
+  .group > * {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+  }
+  .panel {
+    min-height: 90svh;
+  }
+  .photo {
+    min-height: 100svh;
+  }
+  .landmark,
+  .vision,
+  .today {
+    padding: 72px 20px;
+  }
+  .sheet {
+    min-height: 70svh;
+  }
+  .render {
+    width: 100%;
+    height: auto;
+  }
+  .vision,
+  .today {
+    grid-template-rows: none;
+  }
+  .frames {
+    grid-row: auto;
+    height: auto;
+    grid-auto-rows: 200px;
+  }
+  .frames[data-count] {
+    grid-template-rows: none;
+  }
+  .big {
+    grid-row: auto;
+    justify-self: start;
+    max-width: none;
+    text-align: left;
+  }
+  .end {
+    min-height: 100svh;
+    padding: 96px 40px 110px;
+  }
+}
+
+/* Minimal tabs (user, 17 Dec 2026, after trying a solid bar): small capitals in a row on a barely tinted, lightly
+   blurred ground, the others faded, the current one full with a small square dot before it. The words are drawn
+   twice (dark over the light panels, light over the dark ones, CalmAct2.tsx cuts each to its panels), so they read
+   on every ground without a bar to carry them. Phones show the numbers in the same style. */
+.switcher {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 4px 20px;
+  background: rgb(120 108 88 / 0.07);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 0;
+  outline: 0;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  color: var(--ink);
+}
+.tabs {
+  position: relative;
+}
+.stops {
+  gap: clamp(20px, 2.2vw, 40px);
+}
+.stop {
+  position: relative;
+  min-height: 34px;
+  padding: 0 0 0 14px;
+  border-radius: 0;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.stopNum {
+  display: none;
+}
+.stopName {
+  font-size: inherit;
+}
+/* the buttons take the clicks, the focus ring and screen readers; their words are drawn by the two layers over
+   them */
+.hit .stopNum,
+.hit .stopName {
+  visibility: hidden;
+}
+/* each button's click area reaches halfway into the gaps beside it and a little above and below */
+.hit .stop::after {
+  content: '';
+  position: absolute;
+  inset: -6px calc(-1 * clamp(10px, 1.1vw, 20px));
+}
+.stop:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+.ink,
+.paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ink {
+  color: var(--ink);
+  text-shadow:
+    0 0 10px rgb(255 255 255 / 0.85),
+    0 0 2px rgb(255 255 255 / 0.6);
+}
+.paper {
+  color: var(--cream);
+  text-shadow:
+    0 1px 10px rgb(0 0 0 / 0.55),
+    0 0 2px rgb(0 0 0 / 0.35);
+  clip-path: inset(0 100% 0 0);
+}
+.ink .stop,
+.paper .stop {
+  opacity: 0.72;
+  transition: opacity 0.3s ease;
+}
+.ink .stop[data-current],
+.paper .stop[data-current] {
+  opacity: 1;
+}
+/* hover and focus on a button bring its words up too */
+.switcher:has(.hit li:nth-child(1) .stop:is(:hover, :focus-visible)) :is(.ink, .paper) li:nth-child(1) .stop,
+.switcher:has(.hit li:nth-child(2) .stop:is(:hover, :focus-visible)) :is(.ink, .paper) li:nth-child(2) .stop,
+.switcher:has(.hit li:nth-child(3) .stop:is(:hover, :focus-visible)) :is(.ink, .paper) li:nth-child(3) .stop,
+.switcher:has(.hit li:nth-child(4) .stop:is(:hover, :focus-visible)) :is(.ink, .paper) li:nth-child(4) .stop,
+.switcher:has(.hit li:nth-child(5) .stop:is(:hover, :focus-visible)) :is(.ink, .paper) li:nth-child(5) .stop {
+  opacity: 1;
+}
+/* the small square dot before the current one */
+.ink .stop[data-current]::before,
+.paper .stop[data-current]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  translate: 0 -50%;
+  background: currentColor;
+}
+
+/* Skip (hidden for now, SHOW_SKIP in CalmAct2.tsx), in the same small capitals */
+.skipRule {
+  flex: none;
+  width: 1px;
+  height: 14px;
+  margin: 0 6px 0 14px;
+  background: currentColor;
+  opacity: 0.3;
+}
+.skip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.skip svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.skip:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* the white the page fades to while Skip moves it on (added to the page body by CalmAct2.tsx) */
+.skipVeil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #fff;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* narrower screens and phones: the numbers in place of the names, each 44px to tap (each button keeps its name for
+   screen readers) */
+@media (max-width: 1000px) {
+  .switcher {
+    padding: 0 14px;
+  }
+  .stops {
+    gap: 8px;
+  }
+  .stop {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 4px 0 14px;
+  }
+  .stopName {
+    display: none;
+  }
+  .stopNum {
+    display: inline;
+    font-size: 12px;
+    opacity: 1;
+  }
+  .hit .stop::after {
+    inset: -4px -4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctaInner,
+  .switcher,
+  .stop {
+    transition: none;
+  }
+}

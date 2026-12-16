@@ -1,0 +1,165 @@
+/* The calm version's hero. Film, card and sound toggle as in the current hero
+   (src/components/hero/Hero.module.css); layout after the user's reference recording: the name alone, centred. */
+
+.hero {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  height: 100svh;
+  min-height: 480px;
+  overflow: hidden;
+  color: var(--c-hero-text);
+  font-family: var(--font-sans);
+}
+
+/* Everything visible in the hero. */
+.card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.media,
+.media > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Neutral stand-in until real hero media is set in src/content/home.ts. */
+.placeholder {
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.18), transparent 60%),
+    linear-gradient(180deg, #8d9cae 0%, #b3aea3 38%, #a49377 58%, #6b5d48 76%, #3f372c 100%);
+}
+
+/* ── Sound toggle ─────────────────────────────────────── */
+
+/* Sound toggle: fixed bottom-left while the hero is on screen. Only a speaker icon (the user, 16 Dec 2026):
+   waves with the sound on, a cross with it off. The tap area is 44px square. */
+.sound {
+  position: fixed;
+  left: clamp(12px, 2vw, 40px);
+  bottom: clamp(10px, 2.6vh, 28px);
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-hero-text);
+  opacity: 0.9;
+  cursor: pointer;
+  transition: opacity 0.25s;
+}
+
+.sound:hover {
+  opacity: 1;
+}
+
+.speaker {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 1px 4px rgb(0 0 0 / 0.5));
+}
+
+.sound:focus-visible {
+  outline: 2px solid var(--c-yellow);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ── Shade: the whole film a little darker, deeper behind the name (upper middle) and at the foot, so the
+   cream type reads on any frame. ── */
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(16 13 10 / 0.45) 0%, rgb(16 13 10 / 0) 22%),
+    radial-gradient(60% 30% at 50% 50%, rgb(16 13 10 / 0.42) 0%, rgb(16 13 10 / 0) 100%),
+    linear-gradient(0deg, rgb(16 13 10 / 0.55) 0%, rgb(16 13 10 / 0) 40%), rgb(16 13 10 / 0.22);
+}
+
+/* ── The name, set as on the home page's hero (hero/Hero.module.css), without its buttons: GELEPHU at full
+   display size, MINDFULNESS CITY beneath at three-eighths of it. Both scale from one size (--t), which follows
+   the width and is capped by the height for wide, short screens. ── */
+.heading {
+  --t: clamp(52px, min(9.5vw, 12.5vh), 220px);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 0 16px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.title,
+.subtitle {
+  display: block;
+  font-family: var(--font-big);
+  font-weight: 400;
+  /* a thin stroke in the text colour makes the letters a touch bolder */
+  -webkit-text-stroke: 0.022em currentColor;
+  paint-order: stroke fill;
+  text-transform: uppercase;
+}
+
+/* "Welcome to": the script lead-in, sized with the name and sitting just above it. */
+.lead {
+  composes: script from './type.module.css';
+  display: block;
+  font-size: calc(var(--t) * 0.3);
+  line-height: 1;
+  margin-bottom: calc(var(--t) * 0.06);
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.5);
+}
+
+.title {
+  font-size: var(--t);
+  line-height: 0.86;
+  letter-spacing: -0.012em;
+  text-shadow: 0 4px 40px rgb(0 0 0 / 0.35);
+}
+
+.subtitle {
+  font-size: calc(var(--t) * 0.375);
+  line-height: 1;
+  margin-top: calc(var(--t) * 0.14);
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.5);
+}
+
+/* Hidden until the loader goes (only when JS will animate it in). */
+:global(html.js) .sound {
+  visibility: hidden;
+}
+
+/* Motion v2: the name does not move on the first load; it only fades in once the deck marks the hero `on`
+   (450 ms ease-out, 60 ms in), as do words that stay in place. */
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-motion='v2']) .heading {
+    opacity: 0;
+    transition: opacity 0.45s ease-out 0.06s;
+  }
+  :global([data-motion='v2']) :global(.on) .heading {
+    opacity: 1;
+  }
+}
+
+/* Phones: the home page's phone size for the name. */
+@media (max-width: 700px) {
+  .heading {
+    --t: clamp(48px, 15vw, 80px);
+  }
+}

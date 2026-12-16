@@ -1,0 +1,502 @@
+/* The previous design's Invest section in the calm version (17 Dec 2026): a copy of components/invest's styles
+   with the calm changes (see CalmInvest.tsx). */
+.invest {
+  position: relative;
+  /* above the masterplan's districts (z-index 3), which it rises over */
+  z-index: 4;
+  font-family: var(--font-sans);
+}
+
+/* Rises over the districts' last screen (the screen their contents fade out in), as the King's Vision rises
+   over the second section. */
+@media (prefers-reduced-motion: no-preference) {
+  .invest {
+    margin-top: -100vh;
+    margin-top: -100svh;
+  }
+}
+
+/* ── 1 · Numbers: six square tiles on a dark ground (17 Dec 2026, after the user's reference: 3 × 2, square
+   corners, tight even gaps; photo · light · tan / tan · photo · light). ── */
+
+.stats {
+  /* white ground (the user's call, 17 Dec 2026); the cards keep their light and tan */
+  --ground: #ffffff;
+  --tan: #8a7152;
+  --light: #efe8e2;
+  --ink: #3a2c22;
+  --cream: #fbf6ee;
+  --gap: clamp(8px, 0.9vw, 14px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  color: var(--cream);
+}
+
+/* The shared ground of both parts: white with the faint contour map (as behind the King's Vision and the
+   second section, same strength), held still (sticky, taking no room) from the moment the numbers land to the
+   end of the section. Before that it is clear, as the numbers rise over the districts' last screen (their
+   ground fades to the same white underneath), and the map comes in once landed, so no edge is ever seen. */
+.ground {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
+  overflow: hidden;
+  background: #fff;
+  pointer-events: none;
+}
+
+.invest:not([data-landed]) .ground {
+  background: transparent;
+}
+
+.groundTopo {
+  /* drawn into a central oval, which the tiles would cover: the canvas is larger than the screen and centred,
+     so the oval spreads out into the white margins around them */
+  position: absolute;
+  top: -45%;
+  left: -45%;
+  width: 190%;
+  height: 190%;
+  /* as strong as the second section's */
+  opacity: 0.45;
+  transition: opacity 0.9s ease;
+}
+
+.invest:not([data-landed]) .groundTopo {
+  opacity: 0;
+}
+
+/* As large as fits: three across within 76% of the width, two rows within 72% of the height. */
+.grid {
+  --tile: min((76vw - 2 * var(--gap)) / 3, (72svh - var(--gap)) / 2);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, var(--tile));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  aspect-ratio: 1;
+  padding: 9%;
+  overflow: hidden;
+  text-align: center;
+  container-type: inline-size;
+}
+
+.tile[data-tone='light'] {
+  background: var(--light);
+  color: var(--ink);
+}
+
+.tile[data-tone='tan'] {
+  background: var(--tan);
+  color: var(--cream);
+}
+
+/* Left-aligned, like the reference's fourth tile: the figure top left, the source bottom left. */
+.tile[data-align='start'] {
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+}
+
+/* the faint contour lines, every figure card's motif, off the right edge (light lines on tan, dark on light) */
+.motif {
+  position: absolute;
+  top: 0;
+  right: -30%;
+  width: 80%;
+  height: 100%;
+  opacity: 0.55;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 40%);
+  mask-image: linear-gradient(to right, transparent, #000 40%);
+}
+
+.tile[data-tone='light'] .motif {
+  opacity: 0.4;
+}
+
+.figure {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: 0.9em;
+}
+
+.tile[data-align='centre'] .figure {
+  margin-top: auto;
+}
+
+.value {
+  margin: 0;
+  font-family: var(--font-big);
+  font-weight: 400;
+  font-size: 19cqi;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.unit {
+  margin-left: 0.12em;
+  font-size: 0.32em;
+  letter-spacing: 0.04em;
+}
+
+.label {
+  composes: h3 from './type.module.css';
+  max-width: 16em;
+  font-size: max(11px, 3.6cqi);
+  text-wrap: balance;
+}
+
+.source {
+  composes: meta from './type.module.css';
+  position: relative;
+  margin-top: auto;
+  font-size: max(11px, 3.3cqi);
+  opacity: 0.85;
+}
+
+/* A photo tile: the picture filling the square; one may carry a small dark caption box (as in the reference's
+   first tile). */
+.photoTile {
+  padding: 0;
+  background: var(--ground);
+}
+
+.photoTile img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.caption {
+  composes: meta from './type.module.css';
+  position: absolute;
+  left: 9%;
+  bottom: 9%;
+  width: 58%;
+  padding: 7% 8%;
+  background: rgb(58 44 34 / 0.92);
+  color: var(--cream);
+  font-family: var(--font-big);
+  font-size: max(12px, 4.4cqi);
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.rule {
+  display: block;
+  width: 32%;
+  height: 1px;
+  margin-bottom: 0.9em;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* ── 2 · Sectors (fifth reference recording) ───────────── */
+
+.sectors {
+  position: relative;
+  overflow: hidden;
+  /* One screen: heading on top, card row under it; the two pin and scroll as one block. */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(72px, 10vh, 120px) 0 clamp(26px, 4.4vh, 90px);
+  /* on the shared white ground (no terracotta, 17 Dec 2026), in the white sections' ink */
+  color: var(--c-brown);
+}
+
+/* Centred block in the calm type levels: script lead-in, H3 kicker, H2 title, body. */
+.head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 16px;
+  text-align: center;
+}
+
+.script {
+  composes: script from './type.module.css';
+}
+
+.kicker {
+  composes: h3 from './type.module.css';
+  margin-top: 0.9em;
+}
+
+.title {
+  composes: h2 from './type.module.css';
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(10px, 1.6vh, 20px);
+}
+
+.body {
+  composes: body from './type.module.css';
+  max-width: 26em;
+  margin-top: clamp(12px, 2vh, 24px);
+}
+
+/* The card row; pinned in the middle of the screen while it pages. */
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 79vw) 1fr;
+  align-items: center;
+  margin-top: clamp(24px, 4.5vh, 64px);
+}
+
+.window {
+  overflow: hidden;
+  /* room for the card shadow */
+  padding: 12px 0 36px;
+  margin: -12px 0 -36px;
+}
+
+.track {
+  --per: 4;
+  --gap: clamp(14px, 1.8vw, 30px);
+  display: flex;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  will-change: transform;
+}
+
+.card {
+  /* After the user's reference (17 Dec 2026): a tall rounded card, the name on a soft white top, the photo
+     below with a ridge-like top edge, as if the land rises into the card. */
+  --radius: clamp(16px, 1.5vw, 24px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));
+  height: clamp(300px, 46svh, 440px);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #f7f5f0;
+  color: var(--c-brown);
+  box-shadow:
+    0 0 0 1px rgb(75 64 52 / 0.06),
+    0 22px 40px -30px rgb(60 45 30 / 0.45);
+}
+
+.cardWords {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(16px, 1.4vw, 22px) clamp(16px, 1.4vw, 22px) clamp(14px, 1.6vh, 20px);
+}
+
+/* top right: two short marks and the number, as the reference's small corner block */
+.cardMeta {
+  composes: meta from './type.module.css';
+  position: absolute;
+  top: clamp(16px, 1.4vw, 22px);
+  right: clamp(16px, 1.4vw, 22px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6em;
+  margin: 0;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.cardMarks {
+  display: flex;
+  gap: 3px;
+}
+
+.cardMarks i {
+  display: block;
+  width: 12px;
+  height: 3px;
+  background: currentColor;
+}
+
+.cardMarks i + i {
+  width: 18px;
+  opacity: 0.45;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--font-big);
+  font-weight: 500;
+  font-size: clamp(20px, 1.55vw, 26px);
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.cardRule {
+  display: block;
+  width: 14px;
+  height: 2px;
+  margin-top: 0.9em;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+/* the photo, its top edge a soft irregular ridge */
+.cardImage {
+  position: relative;
+  height: 48%;
+  flex: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M0.0 6.5 L3.6 6.99 L7.3 7.6 L10.9 6.74 L14.5 6.31 L18.2 5.82 L21.8 4.73 L25.5 4.93 L29.1 5.14 L32.7 5.66 L36.4 5.06 L40.0 5.65 L43.6 5.45 L47.3 6.35 L50.9 5.98 L54.5 4.92 L58.2 6.3 L61.8 6.58 L65.5 6.62 L69.1 7.04 L72.7 6.68 L76.4 6.42 L80.0 6.74 L83.6 5.43 L87.3 4.91 L90.9 4.41 L94.5 3.76 L98.2 4.21 L101.8 4.12 L105.5 4.54 L109.1 3.75 L112.7 3.38 L116.4 2.54 L120.0 2.2 L123.6 1.6 L127.3 1.39 L130.9 2.77 L134.5 3.32 L138.2 3.64 L141.8 3.8 L145.5 3.35 L149.1 3.11 L152.7 3.02 L156.4 2.63 L160.0 3.73 L163.6 3.53 L167.3 4.55 L170.9 4.2 L174.5 5.05 L178.2 4.64 L181.8 2.95 L185.5 2.68 L189.1 3.23 L192.7 2.47 L196.4 3.36 L200.0 2.96 L203.6 2.98 L207.3 4.14 L210.9 4.55 L214.5 3.86 L218.2 3.6 L221.8 4.06 L225.5 5.32 L229.1 5.67 L232.7 5.57 L236.4 6.51 L240.0 6.86 L243.6 7.0 L247.3 7.9 L250.9 6.68 L254.5 6.83 L258.2 6.42 L261.8 6.01 L265.5 6.86 L269.1 6.13 L272.7 6.81 L276.4 5.79 L280.0 5.7 L283.6 4.79 L287.3 4.34 L290.9 5.04 L294.5 4.87 L298.2 4.51 L301.8 5.8 L305.5 5.26 L309.1 5.71 L312.7 6.28 L316.4 5.72 L320.0 4.66 L323.6 5.73 L327.3 4.66 L330.9 4.91 L334.5 5.85 L338.2 5.29 L341.8 5.02 L345.5 4.16 L349.1 3.4 L352.7 3.27 L356.4 2.13 L360.0 2.25 L363.6 1.85 L367.3 2.09 L370.9 2.96 L374.5 2.34 L378.2 2.34 L381.8 2.5 L385.5 1.32 L389.1 1.26 L392.7 2.59 L396.4 3.04 L400.0 2.99 V100 H0 Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M0.0 6.5 L3.6 6.99 L7.3 7.6 L10.9 6.74 L14.5 6.31 L18.2 5.82 L21.8 4.73 L25.5 4.93 L29.1 5.14 L32.7 5.66 L36.4 5.06 L40.0 5.65 L43.6 5.45 L47.3 6.35 L50.9 5.98 L54.5 4.92 L58.2 6.3 L61.8 6.58 L65.5 6.62 L69.1 7.04 L72.7 6.68 L76.4 6.42 L80.0 6.74 L83.6 5.43 L87.3 4.91 L90.9 4.41 L94.5 3.76 L98.2 4.21 L101.8 4.12 L105.5 4.54 L109.1 3.75 L112.7 3.38 L116.4 2.54 L120.0 2.2 L123.6 1.6 L127.3 1.39 L130.9 2.77 L134.5 3.32 L138.2 3.64 L141.8 3.8 L145.5 3.35 L149.1 3.11 L152.7 3.02 L156.4 2.63 L160.0 3.73 L163.6 3.53 L167.3 4.55 L170.9 4.2 L174.5 5.05 L178.2 4.64 L181.8 2.95 L185.5 2.68 L189.1 3.23 L192.7 2.47 L196.4 3.36 L200.0 2.96 L203.6 2.98 L207.3 4.14 L210.9 4.55 L214.5 3.86 L218.2 3.6 L221.8 4.06 L225.5 5.32 L229.1 5.67 L232.7 5.57 L236.4 6.51 L240.0 6.86 L243.6 7.0 L247.3 7.9 L250.9 6.68 L254.5 6.83 L258.2 6.42 L261.8 6.01 L265.5 6.86 L269.1 6.13 L272.7 6.81 L276.4 5.79 L280.0 5.7 L283.6 4.79 L287.3 4.34 L290.9 5.04 L294.5 4.87 L298.2 4.51 L301.8 5.8 L305.5 5.26 L309.1 5.71 L312.7 6.28 L316.4 5.72 L320.0 4.66 L323.6 5.73 L327.3 4.66 L330.9 4.91 L334.5 5.85 L338.2 5.29 L341.8 5.02 L345.5 4.16 L349.1 3.4 L352.7 3.27 L356.4 2.13 L360.0 2.25 L363.6 1.85 L367.3 2.09 L370.9 2.96 L374.5 2.34 L378.2 2.34 L381.8 2.5 L385.5 1.32 L389.1 1.26 L392.7 2.59 L396.4 3.04 L400.0 2.99 V100 H0 Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+
+.cardImage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Under the row: the investor call to action, the calm oval link (CalmAct2's .cta) in ink. */
+.cta {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(22px, 4vh, 52px);
+}
+
+.oval {
+  color: var(--c-brown);
+}
+
+/* Prev / Next: a small diamond with an arrow, the word under it. */
+.nav {
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7em;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: var(--c-brown);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+
+.nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.diamond {
+  display: grid;
+  place-items: center;
+  width: clamp(26px, 2vw, 36px);
+  aspect-ratio: 1;
+  rotate: 45deg;
+  border-radius: 4px;
+  background: rgb(75 64 52 / 0.08);
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.diamond svg {
+  width: 60%;
+  rotate: -45deg;
+}
+
+.nav:not(:disabled):hover .diamond {
+  background: var(--c-yellow);
+  color: var(--c-brown);
+}
+
+.prev,
+.next {
+  /* explicit classes so JS can find them */
+  position: relative;
+}
+
+@media (max-width: 1000px) {
+  .track {
+    --per: 2;
+  }
+}
+
+@media (max-width: 1000px) {
+  /* Tablets and phones: two across, three rows */
+  .grid {
+    --tile: min((88vw - var(--gap)) / 2, (76svh - 2 * var(--gap)) / 3);
+    grid-template-columns: repeat(2, var(--tile));
+  }
+}
+
+@media (max-width: 700px) {
+  .stage {
+    grid-template-columns: 1fr minmax(0, 76vw) 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .track {
+    --per: 1;
+  }
+  /* Phones: the row is a sideways slider, swiped with a finger, one card snapping into place at a time
+     (the page itself keeps scrolling down as normal). */
+  .window {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .window::-webkit-scrollbar {
+    display: none;
+  }
+  .card {
+    scroll-snap-align: start;
+  }
+}
+
+/* On small tiles (phones) the caption box would cover the whole photo: the photo shows alone. */
+@container (max-width: 240px) {
+  .caption {
+    display: none;
+  }
+}

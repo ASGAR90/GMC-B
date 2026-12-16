@@ -28,6 +28,21 @@ export const lora = localFont({
   fallback: ['Georgia', 'serif'],
 })
 
+/**
+ * Lora Italic on its own, as an upright family: the calm version (/calm) sets its accent lines in it in place of
+ * Parisienne (user, 17 Dec 2026), so every rule that reads var(--font-script) turns italic without each one
+ * needing font-style. Not preloaded, so it downloads only on pages that use it.
+ */
+export const loraItalic = localFont({
+  src: './fonts/Lora-Italic-VariableFont_wght.ttf',
+  weight: '400 700',
+  style: 'normal',
+  variable: '--font-lora-italic',
+  display: 'swap',
+  preload: false,
+  fallback: ['Georgia', 'serif'],
+})
+
 export const baltime = localFont({
   src: './fonts/Baltime.ttf',
   weight: '400',
@@ -50,4 +65,10 @@ export const inter = Inter({
   display: 'swap',
 })
 
-export const fontVariables = [lora.variable, inter.variable, parisienne.variable, baltime.variable].join(' ')
+export const fontVariables = [
+  lora.variable,
+  loraItalic.variable,
+  inter.variable,
+  parisienne.variable,
+  baltime.variable,
+].join(' ')

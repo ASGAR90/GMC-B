@@ -1,0 +1,482 @@
+/* The close of the calm page (CalmClosing.tsx): Zhabtog volunteers, the FAQ and the footer, on the investor
+   section's held white ground with its faint contour map. Calm type levels, the 8vw left edge, 26em body. */
+
+.closing {
+  --hair: rgb(75 64 52 / 0.16);
+  --maroon: #82303c;
+  --cream: #f4ece0;
+  position: relative;
+  color: var(--c-brown);
+}
+
+.script {
+  composes: script from './type.module.css';
+}
+
+.title {
+  composes: h2 from './type.module.css';
+}
+
+.title > span {
+  display: block;
+}
+
+.kicker {
+  composes: h3 from './type.module.css';
+}
+
+/* ——— Zhabtog & Pelsung volunteers: the picture left, still; the words right ——— */
+
+.zhabtog {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 110px);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(96px, 14vh, 150px) 8vw clamp(72px, 11vh, 120px);
+}
+
+.zFigure {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.zPhoto {
+  display: block;
+  width: 100%;
+  height: min(68svh, 640px);
+  object-fit: cover;
+}
+
+.credit {
+  composes: meta from './type.module.css';
+  opacity: 0.7;
+}
+
+.zText {
+  display: grid;
+  justify-items: start;
+  gap: clamp(14px, 1.6vw, 24px);
+}
+
+.quote {
+  margin: 0;
+}
+
+.quoteText {
+  composes: body from './type.module.css';
+  max-width: 26em;
+}
+
+/* The oval link: its loop sits around the words, so the words line up with the text's left edge */
+.oval {
+  margin-left: -34px;
+  color: var(--c-brown);
+}
+
+/* ——— FAQ: the heading held on the left, the numbered questions on the right ——— */
+
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  align-items: start;
+  gap: clamp(32px, 6vw, 110px);
+  padding: clamp(72px, 12vh, 140px) 8vw;
+}
+
+.faqHead {
+  position: sticky;
+  top: clamp(96px, 16vh, 150px);
+  display: grid;
+  gap: clamp(12px, 1.4vw, 20px);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--hair);
+}
+
+.item {
+  border-top: 1px solid var(--hair);
+}
+
+.qWrap {
+  margin: 0;
+}
+
+.q {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 18px;
+  align-items: baseline;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: clamp(20px, 2.6vh, 28px) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.q:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+.num {
+  composes: h3 from './type.module.css';
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.qText {
+  font-family: var(--font-big);
+  font-size: clamp(17px, min(1.35vw, 2.8vh), 24px);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/* A plus that turns into a minus when open */
+.icon {
+  position: relative;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+}
+
+.icon::before,
+.icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transition: rotate 0.5s var(--ease-settle, ease);
+}
+
+.icon::after {
+  rotate: 90deg;
+}
+
+.item[data-open] .icon::after {
+  rotate: 0deg;
+}
+
+/* The answer opens to its own height */
+.a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.6s var(--ease-settle, ease);
+}
+
+.item[data-open] .a {
+  grid-template-rows: 1fr;
+}
+
+.aInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.answer {
+  composes: body from './type.module.css';
+  max-width: 34em;
+  padding: 0 34px clamp(22px, 3vh, 32px) 64px;
+  opacity: 0.85;
+}
+
+/* ——— Footer: a white card standing behind the mountains (the user's reference, 16 Dec 2026) ———
+   The picture spans the width at the footer's foot (--h is its height); the card rises from the page above it and
+   runs down behind the mountains, which the front copy of the picture (cut along the ridge) lays over it. The
+   card's words end clear above the highest point of the ridge. */
+
+.footer {
+  --h: calc(100vw * 1125 / 2000);
+  position: relative;
+  z-index: 1;
+  padding: clamp(64px, 10vh, 120px) 3vw calc(var(--h) * 0.3);
+  color: var(--c-brown);
+}
+
+.back,
+.front {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  height: var(--h);
+  pointer-events: none;
+}
+
+/* the sky rises out of the white page above, with no edge */
+.back {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 34%);
+}
+
+.front {
+  z-index: 2;
+}
+
+.fCard {
+  position: relative;
+  z-index: 1;
+  padding: clamp(28px, 3.4vw, 56px) clamp(22px, 3.4vw, 56px) calc(var(--h) * 0.34 + 48px);
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(75 64 52 / 0.08);
+}
+
+.fTopo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.fCard > :not(.fTopo) {
+  position: relative;
+}
+
+.fCard a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.fMark {
+  justify-self: start;
+  margin-bottom: clamp(6px, 1vh, 12px);
+}
+
+.fMark img {
+  display: block;
+  width: clamp(72px, 6.6vw, 112px);
+  height: auto;
+}
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(20px, 2.6vw, 44px);
+}
+
+.group ul,
+.social,
+.langs,
+.legal {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group ul {
+  display: grid;
+  gap: 10px;
+}
+
+.groupTitle {
+  composes: h3 from './type.module.css';
+  margin-bottom: 16px;
+  opacity: 0.55;
+}
+
+.group a,
+.legal a {
+  font-size: 14px;
+  line-height: 1.4;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.5s var(--ease-settle, ease);
+}
+
+.group a:hover,
+.group a:focus-visible,
+.legal a:hover,
+.legal a:focus-visible {
+  background-size: 100% 1px;
+}
+
+.fRule {
+  display: block;
+  height: 1px;
+  margin: clamp(28px, 5vh, 56px) 0;
+  background: var(--hair);
+}
+
+.fBottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 32px;
+}
+
+.fName {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.wordmark {
+  margin: 0;
+  font-family: var(--font-big);
+  font-size: clamp(26px, min(3.2vw, 6vh), 56px);
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.wordmark > span {
+  display: block;
+}
+
+.connect {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 220px;
+}
+
+.connect .groupTitle {
+  margin-bottom: 0;
+}
+
+.social {
+  display: flex;
+  gap: 4px;
+  margin-left: -11px;
+}
+
+.social a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+}
+
+.social a:hover,
+.social a:focus-visible {
+  opacity: 1;
+}
+
+.social svg {
+  width: 21px;
+  height: 21px;
+}
+
+.langs {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+}
+
+.langs a {
+  opacity: 0.55;
+}
+
+.langs a[aria-current] {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.small {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: clamp(24px, 4vh, 40px);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.small p {
+  margin: 0;
+  opacity: 0.65;
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+
+.legal a {
+  font-size: 12px;
+}
+
+/* ——— The main site's footer (MAIN_FOOTER): it fades in from the main site's cream; here the page above is white,
+   so its ground and that fade are white too, and no band shows where they meet ——— */
+
+.mainFooter > footer {
+  background: #fff;
+  /* its top edge melts into the held ground above, so the contour lines fade out rather than stop on a line */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%);
+}
+
+.mainFooter > footer > [aria-hidden]:nth-child(2) {
+  background: linear-gradient(
+    to bottom,
+    #fff 0%,
+    #fff 8%,
+    rgb(255 255 255 / 0.92) 22%,
+    rgb(255 255 255 / 0.55) 48%,
+    rgb(255 255 255 / 0) 100%
+  );
+}
+
+/* ——— Tablets ——— */
+@media (max-width: 1100px) {
+  .links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ——— Phones: one column ——— */
+@media (max-width: 760px) {
+  .zhabtog,
+  .faq {
+    grid-template-columns: 1fr;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .zhabtog {
+    min-height: 0;
+  }
+  .zPhoto {
+    height: 52svh;
+  }
+  .faqHead {
+    position: static;
+  }
+  .q {
+    grid-template-columns: 30px minmax(0, 1fr) 14px;
+    gap: 10px;
+  }
+  .answer {
+    padding-left: 40px;
+    padding-right: 0;
+  }
+  .fBottom {
+    grid-template-columns: 1fr;
+  }
+  .small {
+    flex-direction: column;
+  }
+  /* the loop stays inside the screen and the card */
+  .oval {
+    margin-left: -12px;
+  }
+}

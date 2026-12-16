@@ -478,6 +478,57 @@ export const calm = {
       alt: 'His Majesty walking with Zhabtog volunteers in Gelephu',
     },
   },
+  /**
+   * After the priority sectors (16 Dec 2026): the user's "Your thread starts here" section (thread-section.zip,
+   * from Figma 2756-11889), its words and links unchanged. The links are the main site's routes, not built here yet.
+   */
+  thread: {
+    /** The lead-in, in Lora Italic (from the user's reference, 16 Dec 2026, as on the main site's Take part) */
+    script: 'Take part',
+    title: 'Your thread starts here.',
+    body: 'Five ways to join the city, whichever side of the river you are standing on.',
+    /** The picture behind the title and cards: Project 108's stupa in the forest (16 Dec 2026, the user asked for
+     *  a more prominent, mindful temple picture in place of the blurred rice fields). */
+    backdrop: '/images/gmc/stupa.jpg',
+    /** Each card: its call to action (written 16 Dec 2026 at the user's request) and the picture in its window. */
+    paths: [
+      {
+        name: 'Invest',
+        text: 'Find your sector, read the rules, and talk to the investment desk.',
+        href: '/invest',
+        cta: 'Talk to the desk',
+        image: '/images/gmc/market.jpg',
+      },
+      {
+        name: 'Live',
+        text: 'Housing, schools and health care as the first quarters open.',
+        href: '/live-work',
+        cta: 'See the quarters',
+        image: '/images/gmc/campus-park.jpg',
+      },
+      {
+        name: 'Work',
+        text: 'Roles at the Authority and across the companies building the city.',
+        href: '/careers',
+        cta: 'See open roles',
+        image: '/images/gmc/school-atrium.jpg',
+      },
+      {
+        name: 'Visit',
+        text: 'Plan a trip: the Experience Centre, the river trails, the murals.',
+        href: '/visit',
+        cta: 'Plan your trip',
+        image: '/images/gmc/river-bridge.jpg',
+      },
+      {
+        name: 'Participate',
+        text: 'Open consultations, volunteering, and Project 108.',
+        href: '/participate',
+        cta: 'Join in',
+        image: '/images/gmc/stupa.jpg',
+      },
+    ],
+  },
 }
 
 export const welcome = {

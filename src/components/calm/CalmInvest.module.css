@@ -247,11 +247,6 @@
   composes: script from './type.module.css';
 }
 
-.kicker {
-  composes: h3 from './type.module.css';
-  margin-top: 0.9em;
-}
-
 .title {
   composes: h2 from './type.module.css';
   display: flex;
@@ -294,9 +289,10 @@
 }
 
 .card {
-  /* After the user's reference (17 Dec 2026): a tall rounded card, the name on a soft white top, the photo
-     below with a ridge-like top edge, as if the land rises into the card. */
-  --radius: clamp(16px, 1.5vw, 24px);
+  /* After the user's reference (17 Dec 2026): a tall card, the name on a soft white top, the photo below with a
+     ridge-like top edge, as if the land rises into the card. Square corners (16 Dec 2026): no card on the calm
+     page is rounded. */
+  --radius: 0px;
   position: relative;
   display: flex;
   flex-direction: column;

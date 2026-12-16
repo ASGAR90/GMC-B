@@ -1,7 +1,7 @@
 'use client'
 
 import { useLenis } from 'lenis/react'
-import { useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 
 import { calm, invest } from '@/content/home'
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
@@ -47,7 +47,7 @@ function Arrow({ dir }: { dir: 'prev' | 'next' }) {
  */
 const pad = (n: number) => String(n).padStart(2, '0')
 
-export function CalmInvest() {
+export function CalmInvest({ children, backdrop }: { children?: ReactNode; backdrop?: ReactNode }) {
   const root = useRef<HTMLElement>(null)
   const groundTopo = useRef<HTMLCanvasElement>(null)
   const lenis = useLenis()
@@ -193,17 +193,31 @@ export function CalmInvest() {
         },
       })
 
-      // Arriving on the same ground: its contents fade in as a whole as it comes up (as every calm section).
-      if (!reduced)
-        gsap.fromTo(
-          q(`.${s.sectors} > *`),
-          { autoAlpha: 0 },
-          {
-            autoAlpha: 1,
-            ease: 'power1.inOut',
-            scrollTrigger: { trigger: block, start: 'top 85%', end: 'top 15%', scrub: 0.6 },
-          },
-        )
+      // Arriving on the same ground (user, 16 Dec 2026: the words and cards come in, not just the layout): as it
+      // comes up, the heading rises and fades in line by line, then the cards one after another, then the arrows
+      // and the link; they go back the same way when you scroll back. The calm entrance used across /calm (rise
+      // 28px, fade, power2.out, 0.1s apart). The arrows fade by filter, so a disabled one keeps its own dimming.
+      if (!reduced) {
+        const rise = { y: 0, autoAlpha: 1, ease: 'power2.out' }
+        gsap
+          .timeline({
+            scrollTrigger: { trigger: block, start: 'top 70%', toggleActions: 'play none none reverse' },
+          })
+          .fromTo(
+            q(`.${s.head} > :not(.${s.title}), .${s.title} > span`),
+            { y: 28, autoAlpha: 0 },
+            { ...rise, duration: 1, stagger: 0.1 },
+            0,
+          )
+          .fromTo(cards, { y: 40, autoAlpha: 0 }, { ...rise, duration: 1.1, stagger: 0.1 }, 0.35)
+          .fromTo(
+            [prev, next],
+            { filter: 'opacity(0)' },
+            { filter: 'opacity(1)', duration: 0.8, ease: 'power2.out' },
+            0.8,
+          )
+          .fromTo(q(`.${s.cta}`), { y: 20, autoAlpha: 0 }, { ...rise, duration: 0.9 }, 0.9)
+      }
 
       // Prev / Next scroll to that page's spot in the pin (on phones, and in reduced motion, they just
       // move the row).
@@ -240,6 +254,8 @@ export function CalmInvest() {
       {/* The shared ground: white with the faint contour map, held still behind both parts */}
       <div className={s.ground} aria-hidden>
         <canvas ref={groundTopo} className={s.groundTopo} />
+        {/* what follows can lay its own ground over the white here, faded in evenly (CalmThread's fields) */}
+        {backdrop}
       </div>
 
       {/* 1 · The numbers: six square tiles, figures and photos mixed */}
@@ -281,10 +297,13 @@ export function CalmInvest() {
       </div>
 
       {/* 2 · The eight sectors */}
-      <div className={s.sectors}>
+      {/* data-thread-leave: the section after fades these out as it arrives (the calm hand-off) */}
+      <div className={s.sectors} data-thread-leave>
         <header className={s.head}>
-          <p className={s.script}>{sectors.script}</p>
-          <p className={s.kicker}>{sectors.kicker}</p>
+          {/* one Lora Italic line (user, 16 Dec 2026): "Opportunities for investors" */}
+          <p className={s.script}>
+            {sectors.script} {sectors.kicker.toLowerCase()}
+          </p>
           <h2 className={s.title}>
             {sectors.title.map((line) => (
               <span key={line}>{line}</span>
@@ -354,6 +373,9 @@ export function CalmInvest() {
           </a>
         </div>
       </div>
+
+      {/* 3 · What follows on the same ground (16 Dec 2026: "Your thread starts here") */}
+      {children}
     </section>
   )
 }

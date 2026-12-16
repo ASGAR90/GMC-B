@@ -1,0 +1,62 @@
+# Keeps the live site (dbbdqr-eumio, deployed by Blocks from this repo's `dev` branch) in step with
+# https://github.com/TasmirShihab/GMC-V2. Every 5 minutes: if GMC-V2's main has a new commit, `dev` becomes
+# that commit plus one patch commit, and the push makes Blocks (Git based deployment) build and deploy it.
+# The workflow lives on `main`; `dev` is overwritten on every sync, so never commit to `dev` by hand.
+name: Sync from GMC-V2
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-v2
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Mirror GMC-V2 into dev
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git init -q work && cd work
+          git config user.name "gmc-sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          here="https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+
+          git fetch -q https://github.com/TasmirShihab/GMC-V2.git main:v2
+          v2=$(git rev-parse v2)
+          git fetch -q "$here" dev:dev
+          if git log -1 --format=%B dev | grep -qx "Synced-From: $v2"; then
+            echo "Already live: GMC-V2 $v2"; exit 0
+          fi
+
+          git checkout -q -B sync v2
+          # Blocks builds a static export, which can't read ?motion= on the server: /calm uses the default motion.
+          # Skipped once GMC-V2 stops awaiting searchParams; fails loudly if the page changed in a way the patch
+          # no longer fits.
+          page=src/app/calm/page.tsx
+          if [ -f "$page" ] && grep -q "await searchParams" "$page"; then
+            python3 - "$page" <<'PY'
+          import re, sys
+          p = sys.argv[1]; s = open(p).read()
+          s, n1 = re.subn(r"export default async function Calm\(\{\s*searchParams,\s*\}: \{\s*searchParams: [^}]*\}\) \{",
+                          "export default function Calm() {", s)
+          s, n2 = re.subn(r"motionFrom\(\(await searchParams\)\.motion\)", "motionFrom(undefined)", s)
+          if n1 != 1 or n2 != 1:
+              sys.exit(f"/calm patch no longer fits ({n1}, {n2}): update .github/workflows/sync-v2.yml")
+          open(p, "w").write(s)
+          PY
+            git add "$page"
+          fi
+          git commit -q --allow-empty -m "Sync from GMC-V2 (static-export patch for /calm)" -m "Synced-From: $v2"
+          git push -q --force "$here" sync:dev
+          echo "Pushed GMC-V2 $v2 to dev"

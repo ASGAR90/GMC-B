@@ -6,7 +6,8 @@ name: Sync from GMC-V2
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    # Every 5 minutes, off the round minutes, when GitHub's scheduler is busiest and most likely to drop runs.
+    - cron: "2-59/5 * * * *"
   workflow_dispatch:
 
 permissions:

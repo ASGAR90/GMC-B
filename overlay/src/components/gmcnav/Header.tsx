@@ -55,12 +55,14 @@ const onFullChange = (notify: () => void) => {
  * labels over data-tone="light", the theme's own ink over everything else. Checked every frame at the given point of the
  * window, since surfaces also move under it without the page scrolling (the City Now transition).
  */
-function useTone(ref: React.RefObject<HTMLElement | null>, at: () => [number, number]) {
+function useTone(ref: React.RefObject<HTMLElement | null>, at: () => [number, number], solid: () => boolean) {
   const point = useEffectEvent(at);
+  const isSolid = useEffectEvent(solid);
   useEffect(() => {
     const el = ref.current!;
     const read = () => {
-      const tone = toneAt(document.elementsFromPoint(...point()).filter((n) => !el.contains(n)));
+      // A solid white bar (a menu is open) always takes the dark labels.
+      const tone = isSolid() ? "light" : toneAt(document.elementsFromPoint(...point()).filter((n) => !el.contains(n)));
       if (el.dataset.tone !== tone) el.dataset.tone = tone;
     };
     gsap.ticker.add(read);
@@ -186,14 +188,20 @@ export function Header() {
     };
   }, [pathname]);
 
-  useTone(sticky, () => [innerWidth / 2, sticky.current!.offsetHeight / 2]); // not its own box: the bar slides
-  useTone(root, () => [innerWidth / 2, root.current!.getBoundingClientRect().top + 40]);
+  // GMC-B (user, 16 Dec 2026): while either menu is open, both bars turn solid white.
+  useTone(sticky, () => [innerWidth / 2, sticky.current!.offsetHeight / 2], () => menu !== null); // not its own box: the bar slides
+  useTone(root, () => [innerWidth / 2, root.current!.getBoundingClientRect().top + 40], () => menu !== null);
 
   return (
     <div className={`gmcnav ${roboto.variable}`}>
       {/* GMC-B (user, 16 Dec 2026): the top header has no surface at all (no glass, blur or line pattern), so the hero shows through; its labels
           follow the surface behind it like the bar's. */}
-      <header ref={root} data-bar className={`absolute overflow-clip ${bar}`}>
+      <header
+        ref={root}
+        data-bar
+        className={`absolute overflow-clip transition-colors duration-300 ${bar}`}
+        style={{ background: menu ? "#ffffff" : "transparent" }}
+      >
         <About className="border-transparent" menu={menu} toggle={toggle} />
 
         <Logo priority />
@@ -210,7 +218,7 @@ export function Header() {
           // A web approximation of liquid glass, not Apple's material: 1% white over a 30px blur of the page, with a
           // light line along the top edge and a fainter one along the bottom. No saturation boost: it made the bar
           // a brighter colour than the page behind it. Solid while a full-page menu hangs from it.
-          background: menu && full ? "var(--bg)" : "rgb(255 255 255 / 0.01)",
+          background: menu ? "#ffffff" : "rgb(255 255 255 / 0.01)",
         }}
       >
         <About className="border-transparent" menu={menu} toggle={toggle} />

@@ -1,0 +1,62 @@
+@layer theme, base, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../../overlay/src/components/gmcnav";
+
+@custom-variant stage (@media (min-width: 64rem) and (prefers-reduced-motion: no-preference));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-fg-strong: var(--fg-strong);
+  --font-sans: var(--font-inter);
+  --font-lora: var(--font-lora);
+  --font-roboto: var(--font-roboto-face);
+}
+
+/* final's globals.css, scoped to the nav so GMC-B's own variables and elements are untouched. */
+@property --p {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --o {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.gmcnav {
+  display: contents;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --t: 0;
+  --mix: calc(var(--t) * 100%);
+  --bg: color-mix(in srgb, #ffffff, #82303c var(--mix));
+  --fg: color-mix(in srgb, #3a2f2f, #ffffff var(--mix));
+  --fg-strong: color-mix(in srgb, #000000, #ffffff var(--mix));
+  --pill-bg: color-mix(in srgb, #ffffff, transparent var(--mix));
+  --pill-border: color-mix(in srgb, #e6e3e3, transparent var(--mix));
+  --nav-h: 80px;
+  --drop: 0 30px 70px -20px rgb(58 47 47 / 0.34), 0 12px 28px -12px rgb(58 47 47 / 0.16);
+}
+.gmcnav [data-bar][data-tone="dark"] {
+  --fg: #ffffff;
+  --fg-strong: #ffffff;
+}
+/* GMC-B: black on white and near-white backgrounds (final uses the page's ink, #3a2f2f). */
+.gmcnav [data-bar][data-tone="light"] {
+  --fg: #000000;
+  --fg-strong: #000000;
+}
+.gmcnav .icon {
+  display: inline-block;
+  flex: none;
+  background: currentColor;
+  mask: var(--src) center / 100% 100% no-repeat;
+}
+
+/* Tailwind's preflight, for the nav's own elements only. */
+@layer base {
+  .gmcnav {

@@ -61,6 +61,11 @@ jobs:
           PY
             git add "$page"
           fi
+          # The overlay replaces GMC-V2's two headers with the top nav from the `final` build. If GMC-V2 moves or
+          # renames them, the nav would silently stop showing: fail instead, so the overlay can be updated.
+          for f in src/components/hero/Header.tsx src/components/calm/CalmNav.tsx; do
+            [ -f "$f" ] || { echo "GMC-V2 no longer has $f: update overlay/ (the top nav replaces it)"; exit 1; }
+          done
           git archive main overlay | tar -x --strip-components=1
           git add -A
           git commit -q --allow-empty -m "Sync from GMC-V2 (static-export patch for /calm, plus overlay/)" -m "Synced-From: $v2" -m "Overlay: $ov"

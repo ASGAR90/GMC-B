@@ -14,26 +14,27 @@
     margin-top: -100vh;
     margin-top: -100svh;
   }
+  /* The sectors start rising into the screen as the grid's tiles fade (its last half screen of hold, OUT in
+     CalmInvest.tsx), so the grid hands straight over to them with no empty screen between. */
+  .sectors {
+    margin-top: -50vh;
+    margin-top: -50svh;
+  }
 }
 
-/* ── 1 · Numbers: six square tiles on a dark ground (17 Dec 2026, after the user's reference: 3 × 2, square
-   corners, tight even gaps; photo · light · tan / tan · photo · light). ── */
+/* ── 1 · Gelephu, at a glance (feedback by section 04, 17 Dec 2026): a full-width 3 × 3 woven grid after the
+   paper card reference, in the live site's colours: bronze tiles and cream paper cards on the photos. ── */
 
 .stats {
-  /* white ground (the user's call, 17 Dec 2026); the cards keep their light and tan */
-  --ground: #ffffff;
+  /* the whole grid in one screen: three rows share it */
+  --row: calc(100svh / 3);
   --tan: #8a7152;
-  --light: #efe8e2;
+  --paper: #f3ece4;
   --ink: #3a2c22;
   --cream: #fbf6ee;
-  --gap: clamp(8px, 0.9vw, 14px);
   position: relative;
-  display: grid;
-  place-items: center;
   height: 100vh;
   height: 100svh;
-  min-height: 560px;
-  overflow: hidden;
   color: var(--cream);
 }
 
@@ -60,11 +61,13 @@
 .groundTopo {
   /* drawn into a central oval, which the tiles would cover: the canvas is larger than the screen and centred,
      so the oval spreads out into the white margins around them */
+  /* (user, 17 Dec 2026) as on the masterplan: the oval fits the screen, strongest in the middle and fading out
+     before the edges */
   position: absolute;
-  top: -45%;
-  left: -45%;
-  width: 190%;
-  height: 190%;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   /* as strong as the second section's */
   opacity: 0.45;
   transition: opacity 0.9s ease;
@@ -74,34 +77,25 @@
   opacity: 0;
 }
 
-/* As large as fits: three across within 76% of the width, two rows within 72% of the height. */
 .grid {
-  --tile: min((76vw - 2 * var(--gap)) / 3, (72svh - var(--gap)) / 2);
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, var(--tile));
-  gap: var(--gap);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* A tile: a third of the width and a third of the screen, so all nine show at once. Sizes inside follow the
+   smaller of its width and height (cqmin). */
 .tile {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  aspect-ratio: 1;
-  padding: 9%;
+  display: grid;
+  place-items: center;
+  height: var(--row);
   overflow: hidden;
   text-align: center;
-  container-type: inline-size;
-}
-
-.tile[data-tone='light'] {
-  background: var(--light);
-  color: var(--ink);
+  container-type: size;
 }
 
 .tile[data-tone='tan'] {
@@ -109,80 +103,86 @@
   color: var(--cream);
 }
 
-/* Left-aligned, like the reference's fourth tile: the figure top left, the source bottom left. */
-.tile[data-align='start'] {
-  justify-content: space-between;
-  align-items: flex-start;
-  text-align: left;
-}
-
-/* the faint contour lines, every figure card's motif, off the right edge (light lines on tan, dark on light) */
+/* The pattern kept from before: faint light contour lines over the whole bronze tile. */
 .motif {
   position: absolute;
-  top: 0;
-  right: -30%;
-  width: 80%;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  opacity: 0.55;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 40%);
-  mask-image: linear-gradient(to right, transparent, #000 40%);
-}
-
-.tile[data-tone='light'] .motif {
   opacity: 0.4;
+  pointer-events: none;
 }
 
-.figure {
+/* The bronze tiles' words, all in Lora and on the calm type scale (user, 17 Dec 2026): the title and every
+   figure or word (Gelephu, 1/10, 17.12.23, woven) at the H2 size, every italic line around them at the
+   script size. Capped by the tile's width so the narrow tiles on phones still hold them. */
+.glanceTitle,
+.plain {
+  --figure: min(clamp(28px, min(3.5vw, 7vh), 70px), 22cqi);
+  --line: min(clamp(20px, 1.5vw, 28px), 12cqi);
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: inherit;
-  gap: 0.9em;
-}
-
-.tile[data-align='centre'] .figure {
-  margin-top: auto;
-}
-
-.value {
+  align-items: center;
   margin: 0;
+  padding: 0 6%;
   font-family: var(--font-big);
   font-weight: 400;
-  font-size: 19cqi;
-  line-height: 0.9;
-  letter-spacing: 0.01em;
+  line-height: 1.15;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.glanceTitle {
+  font-size: var(--figure);
+}
+
+.glanceTitle em,
+.plain em {
+  font-family: var(--font-script);
+  font-style: italic;
+}
+
+.plain em {
+  font-size: var(--line);
   white-space: nowrap;
 }
 
-.unit {
-  margin-left: 0.12em;
-  font-size: 0.32em;
-  letter-spacing: 0.04em;
+.big,
+.date,
+.woven {
+  margin: 0.08em 0 0.14em;
+  font-size: var(--figure);
+  line-height: 1;
 }
 
-.label {
-  composes: h3 from './type.module.css';
-  max-width: 16em;
-  font-size: max(11px, 3.6cqi);
-  text-wrap: balance;
+/* the small arrow under "woven", the way to the city today */
+.more {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: 0.2em;
+  color: inherit;
 }
 
-.source {
-  composes: meta from './type.module.css';
-  position: relative;
-  margin-top: auto;
-  font-size: max(11px, 3.3cqi);
-  opacity: 0.85;
+.more svg {
+  width: 22px;
+  height: 22px;
+  transition: translate 0.3s var(--ease-settle);
 }
 
-/* A photo tile: the picture filling the square; one may carry a small dark caption box (as in the reference's
-   first tile). */
-.photoTile {
-  padding: 0;
-  background: var(--ground);
+.more:hover svg,
+.more:focus-visible svg {
+  translate: 4px 0;
 }
 
+.more:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* A photo tile: the picture filling the tile, a paper card standing on it. */
 .photoTile img {
   position: absolute;
   inset: 0;
@@ -192,29 +192,69 @@
   object-fit: cover;
 }
 
-.caption {
-  composes: meta from './type.module.css';
-  position: absolute;
-  left: 9%;
-  bottom: 9%;
-  width: 58%;
-  padding: 7% 8%;
-  background: rgb(58 44 34 / 0.92);
-  color: var(--cream);
-  font-family: var(--font-big);
-  font-size: max(12px, 4.4cqi);
-  letter-spacing: 0.01em;
-  line-height: 1.35;
-  text-align: left;
+/* The paper card: the italic label at the top, a woven mark, the large figure over its lower half, one line. */
+.paper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 84%;
+  aspect-ratio: 4 / 5;
+  max-width: 80%;
+  padding: 5cqmin 4cqmin 4.5cqmin;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.14);
 }
 
-.rule {
-  display: block;
-  width: 32%;
-  height: 1px;
-  margin-bottom: 0.9em;
-  background: currentColor;
-  opacity: 0.6;
+.paperLabel {
+  margin: 0;
+  font-family: var(--font-script);
+  font-style: italic;
+  font-size: clamp(14px, 7cqmin, 24px);
+  line-height: 1.2;
+}
+
+/* the woven mark: two thin squares, one turned, a faint eight-pointed outline behind the figure */
+.paperMark {
+  position: relative;
+  width: 36%;
+  aspect-ratio: 1;
+  margin-top: auto;
+  margin-bottom: -16%;
+}
+
+.paperMark::before,
+.paperMark::after {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border: 1px solid color-mix(in srgb, var(--tan) 32%, transparent);
+}
+
+.paperMark::after {
+  rotate: 45deg;
+}
+
+.paperValue {
+  position: relative;
+  margin: 0;
+  color: var(--tan);
+  font-family: var(--font-big);
+  font-weight: 400;
+  font-size: clamp(30px, 17cqmin, 68px);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.paperLine {
+  margin: 0.7em 0 0;
+  max-width: 18em;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(10px, 4cqmin, 13px);
+  line-height: 1.45;
+  text-wrap: balance;
 }
 
 /* ── 2 · Sectors (fifth reference recording) ───────────── */
@@ -392,10 +432,6 @@
   margin-top: clamp(22px, 4vh, 52px);
 }
 
-.oval {
-  color: var(--c-brown);
-}
-
 /* Prev / Next: a small diamond with an arrow, the word under it. */
 .nav {
   justify-self: center;
@@ -456,11 +492,14 @@
   }
 }
 
-@media (max-width: 1000px) {
-  /* Tablets and phones: two across, three rows */
-  .grid {
-    --tile: min((88vw - var(--gap)) / 2, (76svh - 2 * var(--gap)) / 3);
-    grid-template-columns: repeat(2, var(--tile));
+@media (max-width: 700px) {
+  /* Phones: still one screen, three narrow columns; the paper cards fill their tiles and the short lines go */
+  .paper {
+    height: 92%;
+    max-width: 92%;
+  }
+  .paperLine {
+    display: none;
   }
 }
 
@@ -490,9 +529,103 @@
   }
 }
 
-/* On small tiles (phones) the caption box would cover the whole photo: the photo shows alone. */
-@container (max-width: 240px) {
-  .caption {
+/* ── Strips (user, 17 Dec 2026, after feedback 10's demo): the eight cards side by side as tall strips; one opens
+   at a time (hover, click, arrow keys, Prev / Next), widening smoothly while the others narrow. The cards keep their
+   look; a narrow one shows its title upright. The closing text fades out fast, the opening text fades in once the
+   strip has opened. ── */
+@media (min-width: 1001px) and (prefers-reduced-motion: no-preference) {
+  .track.track {
+    gap: 10px;
+    transform: none !important;
+  }
+  .card.card {
+    flex: 1 1 0;
+    min-width: 0;
+    cursor: pointer;
+    transition: flex-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .card.card[data-on='true'] {
+    flex-grow: 4;
+  }
+  .card .cardTitle,
+  .card .cardRule {
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease;
+  }
+  .card[data-on='true'] .cardTitle,
+  .card[data-on='true'] .cardRule {
+    transition:
+      opacity 0.5s ease 0.4s,
+      transform 0.6s ease 0.4s;
+  }
+  .card:not([data-on='true']) .cardTitle {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    white-space: nowrap;
+    font-size: 17px;
+    align-self: center;
+  }
+  .card:not([data-on='true']) .cardRule,
+  .card:not([data-on='true']) .cardMarks {
+    opacity: 0;
+  }
+  .card .cardImage img {
+    transition: transform 1.2s ease;
+  }
+  .card[data-on='true'] .cardImage img {
+    transform: scale(1.03);
+  }
+  .card:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+}
+
+/* Strips, refined (user, 17 Dec 2026): no Prev / Next (the strips take the whole width), taller, the number alone
+   at the top and the upright title below it, never over it. */
+@media (min-width: 1001px) and (prefers-reduced-motion: no-preference) {
+  .stage {
+    grid-template-columns: minmax(0, 86vw);
+    justify-content: center;
+  }
+  .stage .nav {
     display: none;
+  }
+  .card.card {
+    height: clamp(380px, 58svh, 560px);
+  }
+  .cardMeta {
+    position: static;
+    align-items: flex-start;
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .card .cardWords {
+    justify-content: flex-start;
+  }
+  .card[data-on='true'] .cardWords {
+    justify-content: space-between;
+  }
+  .card:not([data-on='true']) .cardMeta {
+    align-items: center;
+  }
+}
+
+/* Bigger screens (user, 17 Dec 2026): the strips grow with the screen, up to a wide row and a tall card. */
+@media (min-width: 1001px) and (prefers-reduced-motion: no-preference) {
+  .stage {
+    grid-template-columns: minmax(0, min(86vw, 1680px));
+  }
+  .card.card {
+    height: clamp(380px, 60svh, 760px);
+  }
+}
+@media (min-width: 1600px) and (prefers-reduced-motion: no-preference) {
+  .card .cardTitle {
+    font-size: clamp(22px, 1.5vw, 34px);
+  }
+  .card:not([data-on='true']) .cardTitle {
+    font-size: clamp(17px, 1.05vw, 22px);
   }
 }

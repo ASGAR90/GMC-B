@@ -48,9 +48,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .vision {
     /* -85vh → -30vh (17 Dec 2026): it rises in just as the second section's last words have gone, never under
-       them */
-    margin-top: -30vh;
-    margin-top: -30svh;
+       them. -30 → -60 (user, 17 Dec 2026): at -30 about half a screen of blank white sat between the last words
+       and the portrait; now the portrait comes up from below while the top lines are still leaving, and its
+       white only reaches them once they have gone. */
+    margin-top: -60vh;
+    margin-top: -60svh;
   }
 }
 
@@ -151,59 +153,8 @@
 }
 
 .cta {
-  display: inline-block;
-  margin-top: 0.5em;
-  margin-left: -10px;
-  color: #4f4839;
-  text-decoration: none;
-}
-
-/* Scaled on hover (the link itself carries the entrance animation's inline transform). */
-.ctaInner {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 24px 40px;
-  transition: scale 0.5s var(--ease-settle);
-}
-
-/* The open loop around the words: thin, slightly tilted, its two ends crossing past each other at the top. */
-.loop {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  rotate: -3deg;
-}
-
-.loop path {
-  stroke: currentColor;
-  stroke-width: 1.2;
-  stroke-linecap: round;
-}
-
-.ctaText {
-  composes: label from './type.module.css';
-  position: relative;
-  font-size: 14px;
-  letter-spacing: 0.06em;
-}
-
-.cta:hover .ctaInner,
-.cta:focus-visible .ctaInner {
-  scale: 0.9;
-}
-
-.cta:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 6px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ctaInner {
-    transition: none;
-  }
+  /* the calm button (CalmButton), under the attribution */
+  margin-top: clamp(18px, 2.6vh, 30px);
 }
 
 /* Motion v1: hidden until the words come up (only when JS runs and motion is allowed). */

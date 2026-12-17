@@ -8,6 +8,9 @@
   height: 100svh;
   min-height: 560px;
   overflow: hidden;
+  /* the map's ground (and its markers' fill) in the masterplan card's burgundy, so the card opens straight into
+     it (feedback by section, 08 and 09: "the same switch drives both sections"; user, 17 Dec 2026) */
+  --c-terra: #82303c;
   background: var(--c-terra);
   color: var(--c-hero-text);
   font-family: var(--font-sans);
@@ -57,7 +60,8 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-height: clamp(30px, 6.2vh, 60px);
+  /* more room between the districts on taller screens (user, 17 Dec 2026) */
+  min-height: clamp(34px, 7.6vh, 78px);
   line-height: 1.15;
   font-weight: 700;
   font-size: var(--fs-label);

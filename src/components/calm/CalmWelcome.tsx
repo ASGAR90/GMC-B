@@ -18,7 +18,8 @@ import { darkWhile } from './tone'
  * it since 17 Dec 2026).
  *
  * Motion v1 (scrolling):
- * Coming in (as in the recording): each line gathers on its own as it comes on screen. Its words arrive from the
+ * All three are one timeline tied to the scroll (17 Dec 2026), so the section never sticks half-built.
+ * Coming in (as in the recording): each line gathers as the section rises over the hero. Its words arrive from the
  * right, spread apart, and slide together into place, each leaving a fading trail of itself behind as it moves.
  * Landed: as you keep scrolling, a colour wave runs through the letters in reading order, as in the user's earlier
  * recording (7.16.04 PM): each letter starts pale grey, turns red-orange as the front reaches it, then settles to
@@ -33,7 +34,8 @@ import { darkWhile } from './tone'
  */
 // The three colours of the wave: grey and red-orange from the recording's frames; it settles on the olive of
 // the King's Vision that follows, so the two sections read as one.
-const GREY = '#cfcdc9'
+// (#cfcdc9 → #a69f92, 17 Dec 2026: the words read clearly before the wave reaches them)
+const GREY = '#a69f92'
 const RED = '#ba2e06'
 const INK = '#6b624f'
 
@@ -131,11 +133,22 @@ export function CalmWelcome({ motion = 'v1' }: { motion?: Motion }) {
       // Built once the web fonts are in: the lines are found from where the words sit, and the fonts change
       // where the lines break. (contextSafe keeps
       // everything made later in this component's cleanup.)
+      // One timeline for the whole section, scrubbed by the scroll from the moment the section's top enters
+      // the screen to the moment its bottom leaves (user, 17 Dec 2026: "sometimes it feels broken"). Before,
+      // the words came in on timers (toggleActions) while the leaving was scrubbed, so a quick scroll, a reload
+      // part-way down or the two overlapping could leave words hidden or half-placed. Now every word's place,
+      // trail and colour is worked out from the scroll position alone, so it reads the same however you get
+      // there. Timeline units are screens of scroll (the section is 3.2 screens tall).
+      let tl: gsap.core.Timeline | undefined
       const build = contextSafe!(() => {
+        tl?.scrollTrigger?.kill()
+        tl?.kill()
         const pieces = q(`${cls(s.piece)}`) as HTMLElement[]
+        const inners = pieces.map((el) => el.firstElementChild as HTMLElement)
+        const chars = q(`${cls(s.ch)}`) as HTMLElement[]
+        gsap.set([...pieces, ...inners, ...chars], { clearProps: 'all' })
 
-        // The statement's lines as laid out now (pieces grouped by where their middles sit), each coming from the
-        // right: the words further along start further out.
+        // The statement's lines as laid out now (pieces grouped by where their middles sit).
         const rows: { items: HTMLElement[]; y: number }[] = []
         for (const el of pieces) {
           const r = el.getBoundingClientRect()
@@ -144,66 +157,46 @@ export function CalmWelcome({ motion = 'v1' }: { motion?: Motion }) {
           if (row) row.items.push(el)
           else rows.push({ y, items: [el] })
         }
+        // each line's words come from (and go back to) the right, the ones further along from further out
         const off = (i: number) => window.innerWidth * (0.05 + i * 0.035)
+        const screens = root.current!.offsetHeight / window.innerHeight
 
-        // In: each line gathers as it comes on screen, its words sliding in from its side, with their trails
-        // (--t, falling behind them: --d) fading as they settle.
-        rows.forEach(({ items }) => {
-          gsap.fromTo(
-            items,
-            { x: off, autoAlpha: 0, '--t': 1, '--d': 1 },
-            {
-              x: 0,
-              autoAlpha: 1,
-              '--t': 0,
-              duration: 1.3,
-              ease: 'expo.out',
-              stagger: 0.06,
-              scrollTrigger: { trigger: items[0], start: 'top 92%', toggleActions: 'play none none reverse' },
-            },
-          )
-        })
-        // Landed: the colour wave. Pale grey -> red-orange -> olive, letter by letter in reading order, the
-        // dark front following about half the text behind the red one, tied to the scroll as in the recording.
-        const chars = q(`${cls(s.ch)}`) as HTMLElement[]
-        const step = 1 / Math.max(1, chars.length)
-        gsap
-          .timeline({
-            defaults: { ease: 'none', duration: step * 6 },
-            scrollTrigger: {
-              trigger: root.current,
-              start: 'top 20%',
-              end: () => `top top-=${window.innerHeight * 1.05}`,
-              scrub: 0.5,
-              invalidateOnRefresh: true,
-            },
-          })
-          .fromTo(chars, { color: GREY }, { color: RED, stagger: step }, 0)
-          .to(chars, { color: INK, stagger: step }, 0.5)
-
-        // Out: the coming in, backwards. From the bottom line up, each line's words slide back out to the right
-        // (the furthest out first), spreading apart, their trails now falling to the left (--u, --e), and fade.
-        const out = gsap.timeline({
-          defaults: { ease: 'power2.in' },
+        tl = gsap.timeline({
+          defaults: { ease: 'none' },
           scrollTrigger: {
             trigger: root.current,
-            // all within the hold, and over before the King's Vision starts to rise in (it overlaps this section's
-            // last 30vh, CalmVision.module.css), so the two sections' words never sit on top of each other
-            start: () => `bottom-=${window.innerHeight * 1.05} bottom`,
-            end: () => `bottom-=${window.innerHeight * 0.3} bottom`,
-            scrub: 0.6,
+            start: 'top bottom',
+            end: 'bottom bottom',
+            scrub: 0.4,
             invalidateOnRefresh: true,
           },
         })
-        // Explicit start values (fromTo, not rendered until scrolled to) so the leaving never borrows a state
-        // from the coming in.
+
+        // In (0.35 → 1 screen, while the section rises over the hero): line by line, the words slide in from
+        // the right and gather, their trails fading as they settle. All in place as the section reaches the top.
+        rows.forEach(({ items }, k) => {
+          tl!.fromTo(
+            items,
+            { x: off, autoAlpha: 0, '--t': 1, '--d': 1 },
+            { x: 0, autoAlpha: 1, '--t': 0, ease: 'power3.out', duration: 0.45, stagger: 0.03 },
+            0.35 + k * 0.05,
+          )
+        })
+
+        // Landed (1.05 → 2 screens): the colour wave, letter by letter in reading order: grey -> red-orange,
+        // then the olive following half a wave behind.
+        const each = 0.47 / (chars.length + 6)
+        tl.fromTo(chars, { color: GREY }, { color: RED, duration: each * 6, stagger: each }, 1.05)
+        tl.to(chars, { color: INK, duration: each * 6, stagger: each, immediateRender: false }, 1.53)
+
+        // Out (2.05 → 2.8 screens): the coming in backwards, from the bottom line up, each line's words sliding
+        // back out to the right and fading, trails falling to the left. Done before the King's Vision's white
+        // reaches them (CalmVision.module.css pulls it up 60svh).
         rows
           .slice()
           .reverse()
           .forEach(({ items }, k) => {
-            // the leaving moves each piece's inner box (the coming in moves the outer one), so a quick scroll that
-            // reaches the leaving while a word is still arriving cannot pull it back into place
-            out.fromTo(
+            tl!.fromTo(
               items.map((el) => el.firstElementChild as HTMLElement),
               { x: 0, autoAlpha: 1, '--u': 0, '--e': -1 },
               {
@@ -211,12 +204,15 @@ export function CalmWelcome({ motion = 'v1' }: { motion?: Motion }) {
                 x: off,
                 autoAlpha: 0,
                 '--u': 1,
-                duration: 1,
-                stagger: { each: 0.06, from: 'end' },
+                ease: 'power2.in',
+                duration: 0.33,
+                stagger: { each: 0.03, from: 'end' },
               },
-              0.3 + k * 0.3,
+              2.05 + k * 0.14,
             )
           })
+        // the timeline spans the whole section, so its units stay screens of scroll
+        tl.set({}, {}, screens)
       })
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         let alive = true
@@ -225,9 +221,18 @@ export function CalmWelcome({ motion = 'v1' }: { motion?: Motion }) {
           build()
           ScrollTrigger.refresh()
         })
+        // the lines break differently at another width: find them again
+        let wait = 0
+        const rebuild = () => {
+          clearTimeout(wait)
+          wait = window.setTimeout(() => alive && root.current && (build(), ScrollTrigger.refresh()), 200)
+        }
+        window.addEventListener('resize', rebuild)
         return () => {
           alive = false
+          clearTimeout(wait)
           window.removeEventListener('resize', draw)
+          window.removeEventListener('resize', rebuild)
         }
       }
 

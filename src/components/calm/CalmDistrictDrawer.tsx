@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom'
 
 import { calm } from '@/content/home'
 
-import a2 from './CalmAct2.module.css'
+import { CalmButton } from './CalmButton'
 import s from './CalmDistrictDrawer.module.css'
 
 const noop = () => () => {}
@@ -193,23 +193,7 @@ export function CalmDistrictDrawer({
 
         {/* the site's oval link, as in GMC City now and the masterplan card */}
         <div className={s.foot}>
-          <a className={a2.cta} href={t.link.href}>
-            <span className={a2.ctaInner}>
-              <svg
-                className={a2.loop}
-                viewBox="0 0 280 100"
-                fill="none"
-                preserveAspectRatio="none"
-                aria-hidden
-              >
-                <path
-                  d="M142 7 C62 11 5 31 7 58 C9 85 88 97 158 92 C228 87 277 64 274 43 C271 27 233 19 196 17"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </svg>
-              <span className={a2.ctaText}>{t.link.label}</span>
-            </span>
-          </a>
+          <CalmButton href={t.link.href} label={t.link.label} />
           {/* and a quieter second one under it */}
           <a className={s.more} href={t.more.href}>
             {t.more.label}

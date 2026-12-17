@@ -9,6 +9,8 @@
  */
 import "./nav.css";
 
+import s from "./Header.module.css";
+
 import { useLenis } from "lenis/react";
 import { Roboto } from "next/font/google";
 import Image from "next/image";
@@ -26,8 +28,10 @@ import { AboutMenu, GlobalMenu } from "./NavMenus";
 // Menus only. Inter and Lora come from GMC-B's own fonts (src/styles/fonts.ts).
 const roboto = Roboto({ variable: "--font-roboto-face", subsets: ["latin"], weight: ["500", "700"] });
 
-const stroke = { WebkitTextStroke: "0.5px currentColor" };
-// All header labels share one style: Inter 14px medium, --fg, the same 0.5px stroke.
+// A hairline stroke thickens the labels a touch; 0.25px since 17 Dec 2026 (was 0.5px), a little lighter at the user's
+// request. Header.module.css holds the other hand-written changes (the right group's gap, Menu's two bars).
+const stroke = { WebkitTextStroke: "0.25px currentColor" };
+// All header labels share one style: Inter 14px medium, --fg, the same stroke.
 type Menu = "about" | "menu" | null;
 type Toggle = (which: Exclude<Menu, null>, e: MouseEvent<HTMLButtonElement>) => void;
 
@@ -193,19 +197,25 @@ export function Header() {
     { scope: root },
   );
 
-  // The sticky bar slides in once the page passes [data-nav-after] (on home, the end of the Vision transition),
-  // or the header itself on pages without one, and slides out again above that point.
+  // The sticky bar is available once the page passes [data-nav-after] (on home, the end of the Vision transition),
+  // or the header itself on pages without one, and slides out again above that point. Past it, it gets out of the
+  // way while you read on: it slides up and away as you scroll down and comes back on any scroll up, like the
+  // first calm nav (user, 17 Dec 2026). The top header needs nothing: it scrolls away with the hero.
   useGSAP(() => {
     const el = sticky.current!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let shown = false;
     const show = (on: boolean) => {
+      if (on === shown) return;
+      shown = on;
       const timing = { autoAlpha: on ? 1 : 0, duration: reduced ? 0 : on ? 0.7 : 0.4, ease: on ? "power3.out" : "power2.in" };
-      gsap.to(el, { yPercent: on ? 0 : -100, ...timing });
+      gsap.to(el, { yPercent: on ? 0 : -100, ...timing, overwrite: true });
     };
     gsap.set(el, { yPercent: -100, autoAlpha: 0 });
     let st: ScrollTrigger | undefined;
-    // the map (above) shows the bar; on close, back to what the scroll position says
-    showBar.current = (on) => show(on || (!!st && st.scroll() > st.start));
+    const past = () => !!st && st.scroll() > st.start;
+    // the map (above) shows the bar; on close it stays until the next scroll down
+    showBar.current = (on) => show(on || past());
     // Next frame: the page's own pins (created after this layout effect) must exist before positions are measured.
     const id = requestAnimationFrame(() => {
       const after = document.querySelector<HTMLElement>("[data-nav-after]");
@@ -220,13 +230,23 @@ export function Header() {
           return pin.start + (pin.end - pin.start) * Number(after?.dataset.navAt ?? 1) - 1;
         },
         refreshPriority: -1, // after the page's own triggers, so their end is current
-        onEnter: () => show(true),
         onLeaveBack: () => show(false),
       });
-      if (st.scroll() > st.start) show(true); // landed below the point (reload, back navigation)
+      if (past()) show(true); // landed below the point (reload, back navigation)
     });
+    // Past the point: a scroll down hides it, a scroll up brings it back (2px either way, so a stray pixel does not).
+    let last = scrollY;
+    const onScroll = () => {
+      const dy = scrollY - last;
+      last = scrollY;
+      if (!past()) return;
+      if (dy > 2) show(false);
+      else if (dy < -2) show(true);
+    };
+    addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(id);
+      removeEventListener("scroll", onScroll);
       st?.kill();
     };
   }, [pathname]);
@@ -236,7 +256,7 @@ export function Header() {
   useTone(root, () => [innerWidth / 2, root.current!.getBoundingClientRect().top + 40], () => menu !== null);
 
   return (
-    <div className={`gmcnav ${roboto.variable}`}>
+    <div className={`gmcnav ${roboto.variable} ${s.nav}`}>
       {/* GMC-B (user, 16 Dec 2026): the top header has no surface at all (no glass, blur or line pattern), so the hero shows through; its labels
           follow the surface behind it like the bar's. */}
       <header
@@ -346,11 +366,11 @@ function Links({
   onCloseMap: () => void;
 }) {
   return (
-    <nav aria-label="Primary" className="relative ml-auto flex items-center gap-8">
+    <nav aria-label="Primary" className={`relative ml-auto flex items-center ${s.links}`}>
       <button data-nav type="button" aria-label="Search" className="flex items-center" style={stroke}>
         <Icon name="search" />
       </button>
-      <span data-nav aria-hidden className="size-[5px] rounded-full bg-current max-lg:hidden" />
+      <span data-nav aria-hidden className={`size-[5px] max-lg:hidden ${s.dot}`} />
       <button
         data-nav
         type="button"
@@ -363,18 +383,21 @@ function Links({
         <Icon name="experience" />
         Experience GMC
       </button>
-      <span data-nav aria-hidden className="size-[5px] rounded-full bg-current max-lg:hidden" />
+      <span data-nav aria-hidden className={`size-[5px] max-lg:hidden ${s.dot}`} />
       <button
         data-nav
         type="button"
         aria-expanded={menu === "menu"}
         aria-controls="menu-menu"
         onClick={(e) => toggle("menu", e)}
-        className="flex items-center gap-2.5 font-medium"
+        className={`flex items-center gap-2.5 font-medium ${s.menu}`}
         style={stroke}
       >
         <span className="max-sm:sr-only">Menu</span>
-        <Icon name="menu" />
+        <span aria-hidden className={s.bars}>
+          <span />
+          <span />
+        </span>
       </button>
     </nav>
   );

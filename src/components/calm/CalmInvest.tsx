@@ -8,9 +8,12 @@ import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 import { LANDING } from '@/lib/motion'
 
 import { drawTopo } from '../intro/topo'
-import a2 from './CalmAct2.module.css'
+import { CalmButton } from './CalmButton'
 import s from './CalmInvest.module.css'
 import { darkWhile } from './tone'
+
+/** Wide screens with motion: the sectors as opening strips. */
+const STRIPS = '(min-width: 1001px) and (prefers-reduced-motion: no-preference)'
 
 function Arrow({ dir }: { dir: 'prev' | 'next' }) {
   return (
@@ -31,11 +34,11 @@ function Arrow({ dir }: { dir: 'prev' | 'next' }) {
 /**
  * The previous design's Invest section, brought to the calm version after the masterplan (17 Dec 2026). A copy
  * (components/invest/Invest.tsx stays as it is on the home page), with the calm changes:
- *   1 · the numbers: six square tiles on a dark ground, after the user's reference (17 Dec 2026): the four
- *       figures on light and tan tiles, mixed with two photos (calm.investTiles). The same hand-off as every
- *       calm section: the districts' contents fade, their ground fades evenly to this brown (CalmDistricts'
- *       --veil) while this block rises clear over it, and the tiles fade in as a whole as it comes up. Landed,
- *       it takes its own ground, holds, then scrolls on.
+ *   1 · Gelephu, at a glance: a full-width 3 × 3 woven grid (feedback by section 04, 17 Dec 2026): photo tiles
+ *       with paper cards and bronze tiles with the title and short lines (calm.glance). The same hand-off as
+ *       every calm section: the districts' contents fade, their ground fades evenly to white (CalmDistricts'
+ *       --veil) while this block rises clear over it, and the tiles fade in as a whole as it comes up; then it
+ *       scrolls on through.
  *   2 · the eight sectors on the same still ground (17 Dec 2026: no terracotta, cards after the user's
  *       reference: tall, rounded, the name on a soft white top, the photo below with a ridge-like edge): heading,
  *       card row and link pin as one block and the row pages sideways, four at a time; on phones the row is a
@@ -45,7 +48,6 @@ function Arrow({ dir }: { dir: 'prev' | 'next' }) {
  * Heading block in the calm type levels (script, H3, H2, body) and the calm oval link instead of the pill button.
  * Content: `invest` in content/home.ts, shared with the home page.
  */
-const pad = (n: number) => String(n).padStart(2, '0')
 
 export function CalmInvest({ children, backdrop }: { children?: ReactNode; backdrop?: ReactNode }) {
   const root = useRef<HTMLElement>(null)
@@ -55,7 +57,6 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
   useEffect(() => {
     lenisRef.current = lenis
   }, [lenis])
-  const stats = invest.stats
   const sectors = invest.sectors
 
   useGSAP(
@@ -69,7 +70,7 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
         // the faint contour map on the shared ground, as on the other white sections
         const g = groundTopo.current
         if (g) drawTopo(g, g.clientWidth, g.clientHeight)
-        // the faint contour lines on every figure card: light on tan, dark on light
+        // the faint contour lines on every bronze tile (the pattern kept from before, light lines)
         q(`.${s.motif}`).forEach((m) => {
           const cv = m as HTMLCanvasElement
           const light = cv.parentElement?.dataset.tone === 'light'
@@ -97,8 +98,9 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
             scrollTrigger: { trigger: statsBlock, start: 'top 40%', end: 'top top', scrub: 0.6 },
           },
         )
-        // Landed: the shared ground on; it holds LANDING.hold screens, then the tiles fade over OUT more and the
-        // sectors come up on the same ground.
+        // Landed: the whole 3 × 3 fits one screen. The shared ground comes on, the grid holds LANDING.hold
+        // screens, then its tiles fade over OUT more while the sectors already rise into the screen on the same
+        // ground (they are pulled up by OUT screens in the CSS), so no empty screen comes between them.
         const landed = (on: boolean) => el.toggleAttribute('data-landed', on)
         const OUT = 0.5
         const tiles = q(`.${s.tile}`)
@@ -130,7 +132,10 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
       const prev = q(`.${s.prev}`)[0] as HTMLButtonElement
       const next = q(`.${s.next}`)[0] as HTMLButtonElement
       const perView = () => Number(getComputedStyle(track).getPropertyValue('--per')) || 4
-      const pages = () => Math.max(1, Math.ceil(cards.length / perView()))
+      // Strips (user, 17 Dec 2026, feedback 10's demo): on wide screens the eight cards sit side by side as strips
+      // and one opens at a time, so there is no paging.
+      const strips = () => window.matchMedia(STRIPS).matches
+      const pages = () => (strips() ? 1 : Math.max(1, Math.ceil(cards.length / perView())))
       let page = -1
 
       // Phones (one card a page): the row is a sideways slider instead. It is swiped (native scroll with
@@ -228,19 +233,54 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
         if (lenisRef.current) lenisRef.current.scrollTo(y, { duration: 1 })
         else window.scrollTo({ top: y, behavior: 'smooth' })
       }
-      const onPrev = () => step(-1)
-      const onNext = () => step(1)
+      // Strips: hover, click or the arrow keys open one; Prev / Next step through them.
+      let open = 0
+      const openAt = (k: number) => {
+        open = (k + cards.length) % cards.length
+        cards.forEach((c, i) => (c.dataset.on = i === open ? 'true' : 'false'))
+      }
+      // The first strip is open by default; hovering opens another for as long as the pointer stays, a click keeps
+      // it open (user, 17 Dec 2026).
+      let picked = 0
+      openAt(0)
+      const onLeave = () => strips() && openAt(picked)
+      win.addEventListener('mouseleave', onLeave)
+      cards.forEach((c, i) => {
+        c.tabIndex = 0
+        c.addEventListener('mouseenter', () => strips() && openAt(i))
+        c.addEventListener('click', () => {
+          if (!strips()) return
+          picked = i
+          openAt(i)
+        })
+        c.addEventListener('focus', () => strips() && openAt(i))
+      })
+      const onKey = (e: KeyboardEvent) => {
+        if (!strips() || !win.contains(document.activeElement)) return
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault()
+          openAt(open + (e.key === 'ArrowRight' ? 1 : -1))
+          picked = open
+          cards[open]?.focus({ preventScroll: true })
+        }
+      }
+      window.addEventListener('keydown', onKey)
+      const onPrev = () => (strips() ? openAt(open - 1) : step(-1))
+      const onNext = () => (strips() ? openAt(open + 1) : step(1))
       prev.addEventListener('click', onPrev)
       next.addEventListener('click', onNext)
 
       // The nav and line mark turn dark over the white, from when the districts have half turned to it to the
       // end of the section (the sectors are on the same white). Made after both pins, so the section's end is
       // measured with their scroll lengths in it.
+
       darkWhile(el, 'calmNav', reduced ? 'top top+=40' : 'top 50%', 'bottom top+=40')
       darkWhile(el, 'calmMark', reduced ? 'top bottom-=60' : 'top 50%', 'bottom bottom-=60')
 
       return () => {
         window.removeEventListener('resize', draw)
+        window.removeEventListener('keydown', onKey)
+        win.removeEventListener('mouseleave', onLeave)
         prev.removeEventListener('click', onPrev)
         next.removeEventListener('click', onNext)
         win.removeEventListener('scroll', onSwipe)
@@ -258,42 +298,54 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
         {backdrop}
       </div>
 
-      {/* 1 · The numbers: six square tiles, figures and photos mixed */}
+      {/* 1 · Gelephu, at a glance: the 3 × 3 woven grid (feedback by section, 04) */}
       <div className={s.stats}>
         <ul className={s.grid}>
-          {calm.investTiles.map((tile, i) => {
-            if (tile.kind === 'photo')
+          {calm.glance.tiles.map((tile, i) => {
+            if (tile.kind === 'card')
               return (
                 <li key={i} className={`${s.tile} ${s.photoTile}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={tile.src} alt="" loading="lazy" />
-                  {tile.caption && (
-                    <p className={s.caption}>
-                      <span className={s.rule} aria-hidden />
-                      {tile.caption}
-                    </p>
-                  )}
+                  <img src={tile.image} alt={tile.alt} loading="lazy" />
+                  <div className={s.paper}>
+                    <p className={s.paperLabel}>{tile.label}</p>
+                    <span className={s.paperMark} aria-hidden />
+                    <p className={s.paperValue}>{tile.value}</p>
+                    <p className={s.paperLine}>{tile.line}</p>
+                  </div>
                 </li>
               )
-            const st = stats[tile.stat]
-            if (!st) return null
             return (
-              <li key={i} className={s.tile} data-tone={tile.tone} data-align={tile.align}>
+              <li key={i} className={s.tile} data-tone="tan">
                 <canvas className={s.motif} aria-hidden />
-                <div className={s.figure}>
-                  <p className={s.value}>
-                    {st.value}
-                    {st.unit && <span className={s.unit}>{st.unit}</span>}
+                {tile.kind === 'title' && (
+                  <h2 className={s.glanceTitle}>
+                    {tile.lines[0]} <em>{tile.lines[1]}</em>
+                  </h2>
+                )}
+                {tile.kind === 'figure' && (
+                  <p className={s.plain}>
+                    <em>{tile.before}</em> <span className={s.big}>{tile.value}</span> <em>{tile.after}</em>
                   </p>
-                  <p className={s.label}>{st.label}</p>
-                </div>
-                <p className={s.source}>
-                  Source: {st.source} · as of {st.asOf}
-                </p>
+                )}
+                {tile.kind === 'date' && (
+                  <p className={s.plain}>
+                    <span className={s.date}>{tile.value}</span> <em>{tile.after}</em>
+                  </p>
+                )}
+                {tile.kind === 'woven' && (
+                  <p className={s.plain}>
+                    <em>{tile.before}</em> <span className={s.woven}>{tile.word}</span>
+                    <a className={s.more} href={tile.href} aria-label={tile.label}>
+                      <Arrow dir="next" />
+                    </a>
+                  </p>
+                )}
               </li>
             )
           })}
         </ul>
+        {/* the figures' source line, hidden for now (user, 17 Dec 2026); the copy stays in calm.glance.source */}
       </div>
 
       {/* 2 · The eight sectors */}
@@ -326,11 +378,8 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
                 <li key={it.name} className={s.card}>
                   <div className={s.cardWords}>
                     <p className={s.cardMeta}>
-                      <span className={s.cardMarks} aria-hidden>
-                        <i />
-                        <i />
-                      </span>
-                      {pad(i + 1)} / {pad(sectors.items.length)}
+                      {/* one plain number (user, 17 Dec 2026) */}
+                      {i + 1}
                     </p>
                     <h3 className={s.cardTitle}>{it.name}</h3>
                     <span className={s.cardRule} aria-hidden />
@@ -354,23 +403,7 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
 
         {/* the calm oval link, as in GMC City now and the masterplan card */}
         <div className={s.cta}>
-          <a className={`${a2.cta} ${s.oval}`} href={sectors.cta.href}>
-            <span className={a2.ctaInner}>
-              <svg
-                className={a2.loop}
-                viewBox="0 0 280 100"
-                fill="none"
-                preserveAspectRatio="none"
-                aria-hidden
-              >
-                <path
-                  d="M142 7 C62 11 5 31 7 58 C9 85 88 97 158 92 C228 87 277 64 274 43 C271 27 233 19 196 17"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </svg>
-              <span className={a2.ctaText}>{sectors.cta.label}</span>
-            </span>
-          </a>
+          <CalmButton href={sectors.cta.href} label={sectors.cta.label} />
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { type CSSProperties, useRef, useState } from 'react'
 
 import { Footer } from '@/components/footer/Footer'
 import { calm, faq, footer, header, people, zhabtog } from '@/content/home'
@@ -8,11 +8,15 @@ import { gsap, useGSAP } from '@/lib/gsap'
 
 import { drawTopo } from '../intro/topo'
 import s from './CalmClosing.module.css'
-import { CalmOval } from './CalmOval'
+import { CalmButton } from './CalmButton'
 
 /** The footer: the main site's own (true), or the calm one behind the mountains (false: the user's reference,
  *  16 Dec 2026, replacing the main site's footer the user had asked for earlier the same day). */
 const MAIN_FOOTER = false
+
+/** The calm footer: 'mist' is the feedback's suggested one (14, 17 Dec 2026: the misty forest full bleed, a golden
+ *  tone, drifting cloud and a small white flock); 'mountains' is the earlier white card behind the mountains. */
+const FOOTER_STYLE: 'mist' | 'mountains' = 'mist'
 
 /** Zhabtog & Pelsung volunteers: hidden 16 Dec 2026 at the user's request. Its code and styles stay; true brings
  *  it back. */
@@ -148,39 +152,69 @@ export function CalmClosing() {
  * stone ground (the photos' white backdrops multiply into it), the name in Lora and the role under it.
  */
 function CalmPeople() {
+  // the calm page's words (feedback by section 12, "The Authority"), over the shared people content
+  const a = calm.authority
   return (
     <section id="people" className={s.people} aria-labelledby="calm-people-title">
       <header className={s.pHead}>
-        <p className={s.script}>{people.script}</p>
+        <p className={s.script}>{a.script}</p>
         <h2 id="calm-people-title" className={s.title}>
-          {people.title.map((line) => (
-            <span key={line}>{line}</span>
+          {a.title.map((line, i) => (
+            <span key={line}>
+              {i > 0 && ' '}
+              {line}
+            </span>
           ))}
         </h2>
-        <p className={s.kicker}>{people.chair}</p>
-        <p className={s.pBody}>{people.body}</p>
-        <CalmOval href={calm.peopleCta.href} label={calm.peopleCta.label} className={s.oval} />
+        <p className={s.kicker}>{a.chair}</p>
+        {/* the body line, hidden for now (user, 17 Dec 2026); the copy stays in calm.authority.body */}
+        <CalmButton
+          href={calm.peopleCta.href}
+          label={calm.peopleCta.label}
+          variant="outline"
+          className={`${s.oval} ${s.inkButton}`}
+        />
       </header>
       {people.groups
         .filter((g) => SHOW_BOARD || g.id !== 'board')
         .map((g) => (
           <div key={g.id} className={s.pGroup} data-group={g.id}>
-            <h3 className={s.kicker}>{g.title.join(' ')}</h3>
+            {/* the two co-chief executives stand without a heading over them, as in the reference */}
+            {g.id !== 'executive' && <h3 className={s.kicker}>{g.title.join(' ')}</h3>}
             <ul className={s.pGrid}>
               {people.members
                 .filter((m) => m.group === g.id)
-                .map((m) => (
-                  <li key={m.name} className={s.person}>
-                    <div className={s.portrait}>
-                      {m.portrait && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={m.portrait} alt={`Portrait of ${m.name}`} loading="lazy" />
+                .map((m) => {
+                  const ex = a.executives[m.name]
+                  return (
+                    <li key={m.name} className={s.person}>
+                      <div className={s.portrait}>
+                        {m.portrait && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={m.portrait}
+                            alt={
+                              ex
+                                ? `Portrait of ${m.name}, Co-Chief Executive Officer of the Gelephu Mindfulness City Authority.`
+                                : `Portrait of ${m.name}`
+                            }
+                            loading="lazy"
+                          />
+                        )}
+                      </div>
+                      <p className={s.pName}>{m.name}</p>
+                      <p className={s.pRole}>{ex?.role ?? m.role}</p>
+                      {ex && (
+                        <figure className={s.pQuote}>
+                          <blockquote className={s.pQuoteText}>
+                            <p>“{ex.quote}”</p>
+                          </blockquote>
+                          <figcaption className={s.pSource}>{ex.source}</figcaption>
+                        </figure>
                       )}
-                    </div>
-                    <p className={s.pName}>{m.name}</p>
-                    <p className={s.pRole}>{m.role}</p>
-                  </li>
-                ))}
+                    </li>
+                  )
+                })}
             </ul>
           </div>
         ))}
@@ -208,7 +242,7 @@ function CalmZhabtog() {
         <blockquote className={s.quote}>
           <p className={s.quoteText}>“{zhabtog.quote}”</p>
         </blockquote>
-        <CalmOval
+        <CalmButton
           href={zhabtog.actions.primary.href}
           label={zhabtog.actions.primary.label}
           className={s.oval}
@@ -298,6 +332,190 @@ function Social({ name }: { name: 'Facebook' | 'X' | 'Instagram' }) {
   )
 }
 
+/** The calm footer, in the style FOOTER_STYLE picks (also used by /invest). */
+export function CalmFooter() {
+  return FOOTER_STYLE === 'mist' ? <MistFooter /> : <MountainFooter />
+}
+
+/* The working demo's drifting clouds (feedback by section 14): five soft banks crossing the open band between the
+   links and the wordmark, each breathing between two strengths. Numbers as in the demo. */
+const MIST_CLOUDS = [
+  { top: 50, width: 38, o: [0.38, 0.68], drift: 24, breathe: 7, delay: [0, 0] },
+  { top: 54, width: 51, o: [0.47, 0.74], drift: 30, breathe: 8.5, delay: [-29, -2] },
+  { top: 58, width: 64, o: [0.55, 0.8], drift: 36, breathe: 10, delay: [-22, -4] },
+  { top: 62, width: 49, o: [0.38, 0.68], drift: 42, breathe: 11.5, delay: [-3, -6] },
+  { top: 66, width: 62, o: [0.47, 0.74], drift: 48, breathe: 13, delay: [-20, -8] },
+]
+
+/* The demo's flock: nine small white birds crossing right to left together, each flapping at its own pace. Paths,
+   sizes and timings as in the demo (in its 1440 × 900 frame). */
+const FLOCK = [
+  { s: 1.3, flap: 0.58, fb: 0, path: 'M1560 230 C1094 160 605 290 -140 110', dur: 34, begin: -3 },
+  { s: 1.18, flap: 0.63, fb: -0.13, path: 'M1594 222 C1094 152 605 282 -106 102', dur: 35.6, begin: -3.35 },
+  { s: 1.06, flap: 0.68, fb: -0.26, path: 'M1618 250 C1094 180 605 310 -82 130', dur: 37.2, begin: -3.7 },
+  { s: 0.94, flap: 0.73, fb: -0.39, path: 'M1646 208 C1094 138 605 268 -54 88', dur: 38.8, begin: -4.05 },
+  { s: 1.3, flap: 0.78, fb: -0.52, path: 'M1670 234 C1094 164 605 294 -30 114', dur: 34, begin: -4.4 },
+  { s: 1.18, flap: 0.58, fb: -0.65, path: 'M1700 212 C1094 142 605 272 0 92', dur: 35.6, begin: -4.75 },
+  { s: 1.06, flap: 0.63, fb: -0.78, path: 'M1722 242 C1094 172 605 302 22 122', dur: 37.2, begin: -5.1 },
+  { s: 0.94, flap: 0.68, fb: -0.91, path: 'M1756 226 C1094 156 605 286 56 106', dur: 38.8, begin: -5.45 },
+  { s: 1.3, flap: 0.73, fb: -1.04, path: 'M1786 216 C1094 146 605 276 86 96', dur: 34, begin: -5.8 },
+]
+const WING = 'M-7 0 Q-3.5 -1.5 0 0 Q3.5 -1.5 7 0'
+const UP = 'M-7 -1 Q-4 -5 0 0 Q4 -5 7 -1'
+const DOWN = 'M-7 2.5 Q-4 1 0 0 Q4 1 7 2.5'
+const FLAP = [UP, WING, DOWN, WING, UP, UP, WING].join(';')
+
+/**
+ * The misty footer (feedback by section 14, 17 Dec 2026), after its working demo: the misty forest photo full bleed
+ * under a golden tone; the line and address on the left with the four link columns at the top; a hairline row for
+ * socials, language and the small links; drifting cloud in the open band, a white flock crossing; the city's name
+ * along the bottom as a quiet wordmark, then the copyright row. Links and address as the live site's footer; text
+ * at the calm footer's sizes (the user's ask). Its top edge melts out of the white page above.
+ */
+function MistFooter() {
+  const root = useRef<HTMLElement>(null)
+  const m = calm.mistFooter
+
+  useGSAP(
+    () => {
+      const el = root.current
+      if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      const q = gsap.utils.selector(el)
+      gsap.fromTo(
+        q(`.${s.mLead} > *, .${s.mCols} > *, .${s.mRule}, .${s.mName} > *, .${s.mBottom}`),
+        { y: 18, autoAlpha: 0 },
+        {
+          y: 0,
+          autoAlpha: 1,
+          duration: 0.9,
+          ease: 'power2.out',
+          stagger: 0.07,
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 55%',
+            toggleActions: 'play none none reverse',
+            refreshPriority: -1,
+          },
+        },
+      )
+    },
+    { scope: root },
+  )
+
+  return (
+    <footer ref={root} className={s.mist} role="contentinfo" data-tone="dark">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className={s.mPhoto} src={calm.footerScene} alt={m.alt} loading="lazy" />
+      <div className={s.mClouds} aria-hidden>
+        {MIST_CLOUDS.map((c, i) => (
+          <i
+            key={i}
+            className={s.mCloud}
+            style={
+              {
+                '--top': c.top / 100,
+                width: `${c.width}%`,
+                '--o1': c.o[0],
+                '--o2': c.o[1],
+                animationDuration: `${c.drift}s, ${c.breathe}s`,
+                animationDelay: `${c.delay[0]}s, ${c.delay[1]}s`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+      <svg className={s.mBirds} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden>
+        {FLOCK.map((b, i) => (
+          <g key={i}>
+            <g transform={`scale(${b.s})`}>
+              <path
+                d={WING}
+                fill="none"
+                stroke="rgba(255,255,255,.85)"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <animate
+                  attributeName="d"
+                  values={FLAP}
+                  keyTimes="0;.18;.36;.54;.72;.9;1"
+                  dur={`${b.flap}s`}
+                  begin={`${b.fb}s`}
+                  repeatCount="indefinite"
+                />
+              </path>
+            </g>
+            <animateMotion path={b.path} dur={`${b.dur}s`} begin={`${b.begin}s`} repeatCount="indefinite" />
+          </g>
+        ))}
+      </svg>
+
+      <div className={s.mTop}>
+        <div className={s.mLead}>
+          <p className={s.script}>{m.line}</p>
+          <p className={s.mAddress}>{m.address}</p>
+        </div>
+        <nav className={s.mCols} aria-label="Footer">
+          {footer.columns.map((col) => (
+            <div key={col.title}>
+              <h2 className={s.groupTitle}>{col.title}</h2>
+              <ul>
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    <a href={l.href}>{l.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      <div className={s.mRule}>
+        <ul aria-label="Social">
+          {footer.social.map((x) => (
+            <li key={x.name}>
+              <a href={x.href}>{x.name}</a>
+            </li>
+          ))}
+        </ul>
+        <ul aria-label="Language">
+          {footer.languages.map((l) => (
+            <li key={l.lang}>
+              <a href={`?lang=${l.lang}`} lang={l.lang} aria-current={l.current ? 'true' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <ul aria-label="Policies">
+          {footer.legal.map((l) => (
+            <li key={l.label}>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* the GMC mark on top of the city's name (user, 17 Dec 2026, as on the earlier footer), back to the top */}
+      <div className={s.mName}>
+        <a className={s.fMark} href="#top" aria-label="Gelephu Mindfulness City, back to top">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={header.logoOnLight} alt="" width={238} height={240} />
+        </a>
+        <p className={s.mWord} aria-hidden>
+          {m.wordmark}
+        </p>
+      </div>
+      <div className={s.mBottom}>
+        <p>{footer.rights}</p>
+        <p>{m.note}</p>
+      </div>
+    </footer>
+  )
+}
+
 /** The footer picture: the misty forested hills over Gelephu's valley (the user's picture, 16 Dec 2026), and the line
  *  of the middle ridge, traced from it (in its own 2000 × 1125 pixels). Below the ridge the hills and the clouds
  *  lying on them stand in front of the card; the valley, the river and the sky go behind it. */
@@ -313,7 +531,7 @@ const RIDGE =
  * place under it, and Connect (social, language, the oval call to action); the small print. Square corners, as every calm
  * card. Arriving, the card fades in, then its contents one after another (as in the user's recording).
  */
-export function CalmFooter() {
+function MountainFooter() {
   const root = useRef<HTMLElement>(null)
   const topo = useRef<HTMLCanvasElement>(null)
 
@@ -438,7 +656,7 @@ export function CalmFooter() {
                 </li>
               ))}
             </ul>
-            <CalmOval href={footer.cta.href} label={footer.cta.label} className={s.oval} />
+            <CalmButton href={footer.cta.href} label={footer.cta.label} className={s.oval} />
           </div>
         </div>
 

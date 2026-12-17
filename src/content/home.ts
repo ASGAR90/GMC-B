@@ -83,8 +83,18 @@ export const hero = {
  * (15 Dec 2026). Facts from gmc.bt, checked 23 Nov 2026.
  */
 export const calm = {
-  /** The script lead-in over the hero's name (calm version only). */
-  heroLead: 'Welcome to',
+  /**
+   * The hero's words (feedback by section, 02 Hero, 17 Dec 2026): "Welcome to" in the script, the H1 in Lora
+   * capitals on exactly two lines (broken after "Bhutan"), and two buttons side by side.
+   */
+  hero: {
+    lead: 'Welcome to',
+    title: ['Gelephu, where Bhutan', 'weaves its future'],
+    actions: {
+      primary: { label: 'Invest in GMC', href: '/invest' },
+      secondary: { label: 'Explore the city', href: '#welcome' },
+    },
+  },
   nav: {
     brand: 'GMCA',
     /** Two small lines beside the wordmark. */
@@ -118,9 +128,22 @@ export const calm = {
   pillars: {
     label: 'What GMC is meant for',
     items: [
-      { key: 'nature', name: 'Nature', line: 'The rivers, forests and paddies come first.' },
-      { key: 'culture', name: 'Culture', line: 'Bhutanese craft sets the grammar of the city.' },
-      { key: 'compassion', name: 'Compassion', line: 'Mindfulness is infrastructure for how we live.' },
+      // 17 Dec 2026: copy from the feedback by section (06)
+      {
+        key: 'nature',
+        name: 'Nature',
+        line: 'The land is the first thread. The rivers were here first, and the city follows them.',
+      },
+      {
+        key: 'culture',
+        name: 'Culture',
+        line: 'Heritage holds the pattern, built by Bhutanese hands in shapes Bhutan knows.',
+      },
+      {
+        key: 'compassion',
+        name: 'Compassion',
+        line: 'People weave it together. Success is measured by how well they live.',
+      },
     ],
   },
   /**
@@ -129,15 +152,16 @@ export const calm = {
    * content the user will send; the corner patterns are theirs to come. Facts: gmc.bt, checked 23 Nov 2026.
    */
   act2: {
-    /** The section's name (17 Dec 2026): "GMC City now", with a script lead-in. */
-    lead: 'The',
-    heading: 'GMC City now',
-    /** Very faint words behind the statement, set alternately in script and sans. */
-    backdrop: ['The', 'vision', 'and', 'reality'],
+    /**
+     * The opening (feedback by section, 07, 17 Dec 2026): set like the hero, a Lora Italic line, a two-line caps
+     * title, one short line, then a button to the first landmark. The faint backdrop words are gone.
+     */
+    lead: 'The city today',
+    heading: ['Thread by thread,', 'a city rises'],
     /** The way past the long strip, at the end of the landmark tabs (user, 17 Dec 2026). */
     skip: { text: 'Skip', label: 'Skip to the next section' },
-    statement: 'A Special Administrative Region in the south of Bhutan',
-    body: ['Where the vision stands today, and the road ahead.'],
+    line: 'Gelephu Mindfulness City, a Special Administrative Region in southern Bhutan, woven one project at a time.',
+    cta: 'See every project',
     card: {
       left: ['17/12/2023', 'Announced on National Day'],
       right: ['4,046 km\u00b2', 'About 10% of Bhutan'],
@@ -149,7 +173,7 @@ export const calm = {
     background: '/images/gmc/district-aerial.jpg',
     window: {
       src: '/images/gmc/district-aerial.jpg',
-      alt: 'A district of Gelephu Mindfulness City among forest and fields',
+      alt: 'Aerial view of a new campus rising in Gelephu Mindfulness City.',
     },
     /**
      * The landmarks the strip scrolls through, from the user's "Render ↔ Reality" draft (17 Dec 2026). Only The
@@ -403,27 +427,76 @@ export const calm = {
     },
   },
   /**
-   * The investor figures as a grid of six square tiles (17 Dec 2026, after the user's reference: a 3 × 2 grid
-   * on a dark ground, photo · light · tan / tan · photo · light). Four tiles carry the figures from `invest.stats`
-   * (shared with the home page; `stat` is the index), two are photos. All four figures in the left-aligned style
-   * with the faint contour pattern (the user's pick, 17 Dec 2026); the ground around them is white. No masterplan render here: it is only
-   * ever shown whole. The caption is from gmc.bt (checked 23 Nov 2026).
+   * Gelephu, at a glance (feedback by section, 04, 17 Dec 2026): a 3 × 3 woven grid after the paper card
+   * reference, in the live site's colours (bronze tiles, cream cards; the user's pick). Photo tiles hold a paper
+   * card (an italic label, one large figure, one short line); bronze tiles carry the title and short lines in Lora.
+   * Only confirmed figures (the 35 rivers, 18 projects and 64,000 trees are out until GMC confirms them). Area,
+   * share of Bhutan, the two parks, the date and the eight sectors: gmc.bt, checked 23 Nov 2026; the six districts
+   * as on the masterplan map; 108 Jangchub Chortens: Project 108. The wild's photo is a PLACEHOLDER (forest) until
+   * there is one of the parks' wildlife.
    */
-  investTiles: [
-    {
-      kind: 'photo',
-      src: '/images/gmc/district-aerial.jpg',
-      caption: 'Between Royal Manas National Park and Phibsoo Wildlife Sanctuary',
-    },
-    { kind: 'figure', stat: 0, tone: 'light', align: 'start' },
-    { kind: 'figure', stat: 1, tone: 'tan', align: 'start' },
-    { kind: 'figure', stat: 2, tone: 'tan', align: 'start' },
-    { kind: 'photo', src: '/images/gmc/timber-landmark.jpg' },
-    { kind: 'figure', stat: 3, tone: 'light', align: 'start' },
-  ] as (
-    | { kind: 'photo'; src: string; caption?: string }
-    | { kind: 'figure'; stat: number; tone: 'light' | 'tan'; align: 'centre' | 'start' }
-  )[],
+  glance: {
+    tiles: [
+      {
+        kind: 'card',
+        image: '/images/gmc/misty-valley.jpg',
+        alt: 'Mist over the forested valleys of southern Bhutan.',
+        label: 'the land',
+        value: '4,046',
+        line: 'km² of Bhutan, a Special Administrative Region',
+      },
+      { kind: 'title', lines: ['Gelephu,', 'at a glance'] },
+      {
+        kind: 'card',
+        image: '/images/site/p108-raising.webp',
+        alt: 'A volunteer raising one of the 108 Jangchub Chortens.',
+        label: 'the chortens',
+        value: '108',
+        line: 'Jangchub Chortens, raised by volunteers',
+      },
+      { kind: 'figure', before: 'about', value: '1/10', after: 'of Bhutan' },
+      {
+        kind: 'card',
+        image: '/images/site/foothills-now.webp',
+        alt: 'Forest on the foothills at the edge of Gelephu.',
+        label: 'the wild',
+        value: '2',
+        line: 'protected forests at its edges, Royal Manas and Phibsoo',
+      },
+      { kind: 'date', value: '17.12.23', after: 'announced on National Day' },
+      {
+        kind: 'card',
+        image: '/images/gmc/district-aerial.jpg',
+        alt: 'A district of Gelephu Mindfulness City among forest and fields.',
+        label: 'the districts',
+        value: '6',
+        line: 'districts, laid north to south along the rivers',
+      },
+      {
+        kind: 'woven',
+        before: 'a city is being',
+        word: 'woven',
+        href: '#act-2',
+        label: 'See the city today',
+      },
+      {
+        kind: 'card',
+        image: '/images/gmc/dam-pattern.jpg',
+        alt: 'The woven pattern of the dam by the river.',
+        label: 'the sectors',
+        value: '8',
+        line: 'sectors open to investors today',
+      },
+    ] as (
+      | { kind: 'card'; image: string; alt: string; label: string; value: string; line: string }
+      | { kind: 'title'; lines: [string, string] }
+      | { kind: 'figure'; before: string; value: string; after: string }
+      | { kind: 'date'; value: string; after: string }
+      | { kind: 'woven'; before: string; word: string; href: string; label: string }
+    )[],
+    /** One line under the grid, so every figure keeps its source and date (CLAUDE.md), off the cards. */
+    source: 'Figures: gmc.bt, as of 23 Nov 2026',
+  },
   welcome: {
     /**
      * The section's one statement, centred in capitals, with small rounded pictures between the words.
@@ -506,16 +579,53 @@ export const calm = {
   /** The leadership section's link on /calm (the user's ask, 16 Dec 2026). The full list will live on its own page,
    *  not built yet: the link is a placeholder until then. */
   peopleCta: { label: 'See all members', href: '/leadership' },
+  /**
+   * The Authority (feedback by section, 12, 17 Dec 2026): the calm page's copy for the leadership section, over the
+   * shared `people` (the main site keeps its own words). The quotes are the co-chief executives' public words, as
+   * the feedback gives them; GMC can swap in others it prefers.
+   */
+  authority: {
+    script: 'The Authority',
+    title: ['Held in trust', 'for Bhutan'],
+    chair: 'GMCA Board of Directors · Chaired by His Majesty The King',
+    body: 'Bhutanese and global minds, guiding the city across aviation, infrastructure, law, education and green finance.',
+    executives: {
+      'Seow Hiang Lee': {
+        role: 'Co-Chief Executive Officer and Board Member',
+        quote:
+          'We are deeply honoured to continue advancing His Majesty\u2019s vision for the Gelephu Mindfulness City.',
+        source: 'Joint Co-CEO statement, November 2025',
+      },
+      'Yee Ean Pang': {
+        role: 'Co-Chief Executive Officer and Board Member',
+        quote: 'This is a 100-year project.',
+        source: 'On the city\u2019s funding model, Kuensel',
+      },
+    } as Record<string, { role: string; quote: string; source: string }>,
+  },
   /** The calm footer's landscape (the user's picture, 16 Dec 2026): misty forested hills over the valley. The main
    *  site's footer keeps its rice fields. */
   footerScene: '/images/gmc/misty-valley.jpg',
+  /**
+   * The misty footer (feedback by section, 14, 17 Dec 2026): its copy, for the calm page only (the shared `footer`
+   * keeps the links, socials, languages and small print, the same as the live site's).
+   */
+  mistFooter: {
+    line: 'The river carries on.',
+    address: 'Gelephu Mindfulness City Authority, Gelephu, Sarpang, Bhutan.',
+    wordmark: 'Gelephu Mindfulness City',
+    note: 'His Majesty\u2019s vision, woven by many hands',
+    alt: 'Mist over forested hills in southern Bhutan.',
+  },
   /** The sectors heading on /calm (the user's wording, 16 Dec 2026); the main site keeps "The eight priority sectors". */
   sectorsTitle: ['Mindful Prosperity', 'sectors'],
   thread: {
     /** The lead-in, in Lora Italic (from the user's reference, 16 Dec 2026, as on the main site's Take part) */
     script: 'Take part',
-    title: 'Your thread starts here.',
-    body: 'Five ways to join the city, whichever side of the river you are standing on.',
+    /** two lines, as on the live site's Take part (feedback by section 11, 17 Dec 2026) */
+    title: ['Your thread', 'starts here.'],
+    /** the copy from the feedback by section, 11 (17 Dec 2026) */
+    body: 'Five ways into Gelephu Mindfulness City.',
     /** The picture behind the title and cards: Project 108's stupa in the forest (16 Dec 2026, the user asked for
      *  a more prominent, mindful temple picture in place of the blurred rice fields). */
     backdrop: '/images/gmc/stupa.jpg',
@@ -523,35 +633,35 @@ export const calm = {
     paths: [
       {
         name: 'Invest',
-        text: 'Find your sector, read the rules, and talk to the investment desk.',
+        text: 'Find your sector.',
         href: '/invest',
         cta: 'Talk to the desk',
         image: '/images/gmc/market.jpg',
       },
       {
         name: 'Live',
-        text: 'Housing, schools and health care as the first quarters open.',
+        text: 'Homes as the first quarters open.',
         href: '/live-work',
         cta: 'See the quarters',
         image: '/images/gmc/campus-park.jpg',
       },
       {
         name: 'Work',
-        text: 'Roles at the Authority and across the companies building the city.',
+        text: 'Help build the city.',
         href: '/careers',
         cta: 'See open roles',
         image: '/images/gmc/school-atrium.jpg',
       },
       {
         name: 'Visit',
-        text: 'Plan a trip: the Experience Centre, the river trails, the murals.',
+        text: 'Trails, murals, the Experience Centre.',
         href: '/visit',
         cta: 'Plan your trip',
         image: '/images/gmc/river-bridge.jpg',
       },
       {
         name: 'Participate',
-        text: 'Open consultations, volunteering, and Project 108.',
+        text: 'Volunteer. Be heard. Join Project 108.',
         href: '/participate',
         cta: 'Join in',
         image: '/images/gmc/stupa.jpg',
@@ -663,13 +773,16 @@ export const vision = {
     src: '/images/vision-his-majesty.webp',
     width: 1234,
     height: 1742,
-    alt: 'His Majesty The King of Bhutan speaking at a podium',
+    alt: 'His Majesty The King of Bhutan speaking at a podium on National Day.',
     credit: 'Photo credit to come',
   },
   quote:
-    "This project is not just an infrastructure development—it is a People's Project – a nation-building effort, a lifeline for Bhutan, for our economy, security, sovereignty, and ultimately, our future",
+    // 17 Dec 2026: copy from the feedback by section (05), dashes removed. Check the wording against the official
+    // address before launch.
+    "This project is not just an infrastructure development. It is a People's Project, a nation building effort, a lifeline for Bhutan, for our economy, security, sovereignty, and ultimately, our future.",
   /** Set in the script font under the quote. */
-  attribution: "His Majesty's National Day Address 17th December 2023",
+  // the date held on one line (non-breaking spaces)
+  attribution: 'His Majesty The King of Bhutan, National Day Address, 17\u00a0December\u00a02023',
   /** Placeholder link until the story page exists. */
   cta: { label: 'Read the story', href: '#story' },
 }

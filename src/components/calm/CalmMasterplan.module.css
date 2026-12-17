@@ -1,16 +1,17 @@
-/* The masterplan (17 Dec 2026): white ground, two titles over a wide picture, a tall card in the middle that grows
-   into the sector map's terracotta. See CalmMasterplan.tsx. */
+/* The masterplan (17 Dec 2026): white ground, two titles over a wide picture, a tall burgundy card in the middle
+   that grows into the sector map's ground (the same burgundy). See CalmMasterplan.tsx. */
 
 .plan {
-  --terra: var(--c-terra, #b04e2a);
+  /* the card, the screen it opens to and the map after it: one burgundy (Kemar Maroon; feedback by section, 08) */
+  --maroon: #82303c;
   --cream: #f6edd3;
   /* the card: about the reference's proportions, centred */
   --ch: 58svh;
   --cw: min(calc(var(--ch) * 0.73), 80vw);
   position: relative;
   height: 240svh;
-  /* white, but terracotta where the hold ends */
-  background: linear-gradient(#fff calc(100% - 100svh), var(--terra) 0);
+  /* white, but burgundy where the hold ends */
+  background: linear-gradient(#fff calc(100% - 100svh), var(--maroon) 0);
   color: #4f4839;
 }
 
@@ -39,6 +40,25 @@
 }
 
 /* The wide picture, 10px in from the sides and the bottom, as at the close of GMC City now. */
+/* The flock: a band across the white above the titles, through the card's upper part. The same box in the page and
+   in the card (the card layer covers the whole screen), so the dark and white birds line up exactly. */
+.birds {
+  position: absolute;
+  top: 12svh;
+  left: 0;
+  width: 100%;
+  height: 30svh;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Still, for people who ask for less motion (the SVG's own animation cannot be paused from CSS). */
+@media (prefers-reduced-motion: reduce) {
+  .birds {
+    display: none;
+  }
+}
+
 .band {
   position: absolute;
   inset: 41svh 10px 10px;
@@ -52,6 +72,81 @@
   object-fit: cover;
 }
 
+/* The mist over the river (the designer's kit, rivers demo), softer than the demo. */
+.mist {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cloud {
+  position: absolute;
+  left: -45%;
+  aspect-ratio: 2.6 / 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 55%,
+    rgb(255 255 255 / 0.95),
+    rgb(255 255 255 / 0.6) 35%,
+    rgb(255 255 255 / 0.18) 58%,
+    rgb(255 255 255 / 0) 72%
+  );
+  filter: blur(8px);
+  opacity: var(--o1);
+  animation:
+    mist-drift linear infinite,
+    mist-breathe ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.fog {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -6%;
+  height: 34%;
+  background:
+    radial-gradient(ellipse at 30% 60%, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 60%),
+    radial-gradient(ellipse at 75% 70%, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0) 55%);
+  filter: blur(12px);
+  animation: mist-sway 18s ease-in-out infinite alternate;
+}
+
+@keyframes mist-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes mist-breathe {
+  from {
+    opacity: var(--o1);
+  }
+  to {
+    opacity: var(--o2);
+  }
+}
+
+@keyframes mist-sway {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(4%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud,
+  .fog {
+    animation: none;
+  }
+}
+
 .credit {
   composes: label from './type.module.css';
   position: absolute;
@@ -61,7 +156,7 @@
   color: rgb(255 255 255 / 0.85);
 }
 
-/* The card: a full-screen layer cut to the card's size, in the sector map's flat terracotta (17 Dec 2026). --open
+/* The card: a full-screen layer cut to the card's size, in the burgundy the sector map then stands on. --open
    grows it to the whole screen. */
 .card {
   --open: 0;
@@ -71,37 +166,52 @@
   clip-path: inset(
     calc((1 - var(--open)) * (50% - var(--ch) / 2)) calc((1 - var(--open)) * (50% - var(--cw) / 2))
   );
-  background: var(--terra);
+  /* burgundy as a card and all the way open, the map's ground after it the same (user, 17 Dec 2026) */
+  background: var(--maroon);
 }
 
 /* The card's words: at the top, the way to the masterplan in the middle. */
+/* The words alone, centred in the card (user, 17 Dec 2026: no button, the words where it was). */
 .cardInner {
   position: absolute;
   z-index: 1;
   left: calc(50% - var(--cw) / 2);
   top: calc(50% - var(--ch) / 2);
   display: grid;
-  grid-template-rows: auto 1fr;
+  place-items: center;
   width: var(--cw);
   height: var(--ch);
-  padding: clamp(14px, 1.4vw, 20px);
+  padding: clamp(20px, 2.2vw, 36px);
   color: var(--cream);
+  text-align: center;
 }
 
 .cardText {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: clamp(14px, 1vw, 16px);
-  line-height: 1.4;
+  font-weight: 300;
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.5;
+  text-wrap: balance;
 }
 
-.cardInner > a {
-  align-self: center;
-  justify-self: center;
+/* The topo map (intro/topo.ts) as in the other sections: faint dark lines on the white ground, behind everything;
+   light lines on the burgundy card, over the whole layer so they run on as it opens. */
+.topo,
+.cardTopo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
-.card .cardInner > a {
-  color: var(--cream);
+.topo {
+  opacity: 0.3;
+}
+
+.cardTopo {
+  opacity: 0.6;
 }
 
 /* Phones: the titles stack at the top, one each side; the card a little wider. */
@@ -125,7 +235,7 @@
   }
 }
 
-/* What follows (the sector map) sits over the hold's last screen, unseen until the screen is all terracotta, then
+/* What follows (the sector map) sits over the hold's last screen, unseen until the screen is all burgundy, then
    dissolves in (CalmMasterplan.tsx). Above the section, as the sector map was before. */
 .next {
   position: relative;

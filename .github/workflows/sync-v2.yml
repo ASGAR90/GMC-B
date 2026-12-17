@@ -66,6 +66,10 @@ jobs:
           for f in src/components/hero/Header.tsx src/components/calm/CalmNav.tsx src/components/calm/CalmThread.tsx; do
             [ -f "$f" ] || { echo "GMC-V2 no longer has $f: update overlay/ (the top nav replaces it)"; exit 1; }
           done
+          # /invest (overlay) reuses the calm footer, which GMC-V2 keeps private to CalmClosing: export it.
+          f=src/components/calm/CalmClosing.tsx
+          grep -Eq '^(export )?function CalmFooter\(\)' "$f" || { echo "GMC-V2's $f no longer has CalmFooter: update overlay/ (/invest uses it)"; exit 1; }
+          sed -i 's/^function CalmFooter()/export function CalmFooter()/' "$f"
           git archive main overlay | tar -x --strip-components=1
           git add -A
           git commit -q --allow-empty -m "Sync from GMC-V2 (static-export patch for /calm, plus overlay/)" -m "Synced-From: $v2" -m "Overlay: $ov"

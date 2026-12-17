@@ -38,7 +38,7 @@
 }
 
 .pill svg,
-.minimise svg,
+.tool svg,
 .send svg {
   width: 24px;
   height: 24px;
@@ -50,7 +50,7 @@
 }
 
 .pill:focus-visible,
-.minimise:focus-visible,
+.tool:focus-visible,
 .chip:focus-visible,
 .send:focus-visible {
   outline: 2px solid #fff;
@@ -79,10 +79,16 @@
   }
 }
 
-.minimise {
+.tools {
   position: absolute;
   top: 12px;
   right: 12px;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+}
+
+.tool {
   display: grid;
   place-items: center;
   width: 32px;
@@ -94,7 +100,7 @@
   cursor: pointer;
 }
 
-.minimise:hover {
+.tool:hover {
   background: rgb(255 255 255 / 0.1);
 }
 
@@ -125,6 +131,39 @@
   margin: 0;
   font: 400 12px/15px var(--font-inter), sans-serif;
   color: #858585;
+}
+
+/* chatting: a standard chat-window bar, emblem and title on one row */
+.head[data-compact] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 0 76px 12px 0;
+  margin: -8px -19px 0;
+  padding-left: 19px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  text-align: left;
+}
+
+.head[data-compact] .emblem {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+}
+
+.head[data-compact] .emblem img {
+  width: 22px;
+  height: 22px;
+}
+
+.head[data-compact] .title {
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.head[data-compact] .subtitle {
+  display: none;
 }
 
 .log {

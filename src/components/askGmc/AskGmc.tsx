@@ -40,6 +40,9 @@ export function AskGmc({ hidden }: { hidden?: boolean }) {
   const input = useRef<HTMLInputElement>(null)
   const log = useRef<HTMLDivElement>(null)
   const wasOpen = useRef(false)
+  // bumped by "New chat": an answer still typing or streaming from the old chat stops writing
+  const chat = useRef(0)
+  const stop = useRef<AbortController | null>(null)
 
   // focus the question box on open, and hand focus back to the pill (mounted again) on close
   useEffect(() => {
@@ -57,6 +60,15 @@ export function AskGmc({ hidden }: { hidden?: boolean }) {
 
   const close = () => setOpen(false)
 
+  const restart = () => {
+    chat.current++
+    stop.current?.abort()
+    setTurns([])
+    setDraft('')
+    setBusy(false)
+    input.current?.focus({ preventScroll: true })
+  }
+
   async function ask(question: string) {
     const q = question.trim().slice(0, MAX_CHARS)
     if (!q || busy) return
@@ -64,14 +76,18 @@ export function AskGmc({ hidden }: { hidden?: boolean }) {
     setTurns([...history, { role: 'assistant', content: '' }])
     setDraft('')
     setBusy(true)
-    const write = (content: string) =>
-      setTurns((t) => [...t.slice(0, -1), { role: 'assistant', content }])
+    const mine = chat.current
+    const stale = () => chat.current !== mine
+    const write = (content: string) => {
+      if (!stale()) setTurns((t) => [...t.slice(0, -1), { role: 'assistant', content }])
+    }
+    stop.current = new AbortController()
     try {
       if (!ENDPOINT) {
         // type the local answer out a few words at a time, like a streamed reply
         await wait(450)
         const words = answerLocally(q).split(/(?<= )/)
-        for (let i = 1; i <= words.length; i += 3) {
+        for (let i = 1; i <= words.length && !stale(); i += 3) {
           write(words.slice(0, i + 2).join(''))
           await wait(28)
         }
@@ -81,6 +97,7 @@ export function AskGmc({ hidden }: { hidden?: boolean }) {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ messages: history.slice(-MAX_TURNS) }),
+        signal: stop.current.signal,
       })
       if (res.status === 429) return write('You’ve asked a lot of questions in a short time. Please wait a minute and try again.')
       if (!res.ok || !res.body) return write(FAILED)
@@ -96,7 +113,7 @@ export function AskGmc({ hidden }: { hidden?: boolean }) {
     } catch {
       write(FAILED)
     } finally {
-      setBusy(false)
+      if (!stale()) setBusy(false)
     }
   }
 
@@ -114,13 +131,24 @@ export function AskGmc({ hidden }: { hidden?: boolean }) {
           aria-label="Ask the City"
           onKeyDown={(e) => e.key === 'Escape' && close()}
         >
-          <button type="button" className={s.minimise} onClick={close} aria-label="Minimise Ask the City">
-            <svg viewBox="0 0 24 24" aria-hidden>
-              <path d="M8 12h8" />
-            </svg>
-          </button>
+          <div className={s.tools}>
+            {turns.length > 0 && (
+              <button type="button" className={s.tool} onClick={restart} aria-label="New chat" title="New chat">
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+              </button>
+            )}
+            <button type="button" className={s.tool} onClick={close} aria-label="Minimise Ask the City" title="Minimise">
+              <svg viewBox="0 0 24 24" aria-hidden>
+                <path d="M8 12h8" />
+              </svg>
+            </button>
+          </div>
 
-          <header className={s.head}>
+          {/* once a chat starts, the header shrinks to one row so the conversation gets the room */}
+          <header className={s.head} data-compact={turns.length > 0 || undefined}>
             <span className={s.emblem}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/ask/emblem.svg" alt="" width={42} height={42} />

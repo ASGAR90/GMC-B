@@ -273,16 +273,6 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
       // The nav and line mark turn dark over the white, from when the districts have half turned to it to the
       // end of the section (the sectors are on the same white). Made after both pins, so the section's end is
       // measured with their scroll lengths in it.
-      // The sectors on the demo's golden brown (user, 17 Dec 2026), with the contour map in light lines over it,
-      // as on the masterplan: subtle, strongest in the middle and fading to the edges.
-      const gold = q(`.${s.goldTopo}`)[0] as HTMLCanvasElement | undefined
-      const drawGold = () => {
-        if (!gold) return
-        const r = gold.getBoundingClientRect()
-        drawTopo(gold, r.width, r.height, '244, 239, 225')
-      }
-      drawGold()
-      window.addEventListener('resize', drawGold)
 
       darkWhile(el, 'calmNav', reduced ? 'top top+=40' : 'top 50%', 'bottom top+=40')
       darkWhile(el, 'calmMark', reduced ? 'top bottom-=60' : 'top 50%', 'bottom bottom-=60')
@@ -290,7 +280,6 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
       return () => {
         window.removeEventListener('resize', draw)
         window.removeEventListener('keydown', onKey)
-        window.removeEventListener('resize', drawGold)
         win.removeEventListener('mouseleave', onLeave)
         prev.removeEventListener('click', onPrev)
         next.removeEventListener('click', onNext)
@@ -362,7 +351,6 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
       {/* 2 · The eight sectors */}
       {/* data-thread-leave: the section after fades these out as it arrives (the calm hand-off) */}
       <div className={s.sectors} data-thread-leave>
-        <canvas className={s.goldTopo} aria-hidden />
         <header className={s.head}>
           {/* one Lora Italic line (user, 16 Dec 2026): "Opportunities for investors" */}
           <p className={s.script}>

@@ -370,7 +370,8 @@
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
   gap: 40px;
   /* below the blend, so the words always sit on the full tone */
-  padding: calc(var(--rise) + 40px) clamp(24px, 5vw, 72px) 0;
+  /* the words and links sit lower in the photo (user, 17 Dec 2026); the photo stays as it is */
+  padding: calc(var(--rise) + clamp(110px, 17vh, 190px)) clamp(24px, 5vw, 72px) 0;
 }
 
 .mLead {

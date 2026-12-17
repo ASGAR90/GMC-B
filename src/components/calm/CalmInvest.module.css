@@ -61,11 +61,13 @@
 .groundTopo {
   /* drawn into a central oval, which the tiles would cover: the canvas is larger than the screen and centred,
      so the oval spreads out into the white margins around them */
+  /* (user, 17 Dec 2026) as on the masterplan: the oval fits the screen, strongest in the middle and fading out
+     before the edges */
   position: absolute;
-  top: -45%;
-  left: -45%;
-  width: 190%;
-  height: 190%;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   /* as strong as the second section's */
   opacity: 0.45;
   transition: opacity 0.9s ease;
@@ -626,25 +628,4 @@
   .card:not([data-on='true']) .cardTitle {
     font-size: clamp(17px, 1.05vw, 22px);
   }
-}
-
-/* Golden brown ground for the sectors (user, 17 Dec 2026, the demo's "Golden" swatch #4A3612), with the contour
-   map in light lines laid over it; ivory words, the cards keep their paper and ink. */
-.sectors {
-  background: #4a3612;
-  color: #f4efe1;
-}
-.goldTopo {
-  position: absolute !important;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.6;
-  pointer-events: none;
-}
-.sectors > * {
-  position: relative;
-}
-.sectors .card {
-  color: var(--c-brown);
 }

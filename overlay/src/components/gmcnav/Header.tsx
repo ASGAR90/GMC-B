@@ -62,7 +62,8 @@ function useTone(ref: React.RefObject<HTMLElement | null>, at: () => [number, nu
     const el = ref.current!;
     const read = () => {
       // A solid white bar (a menu is open) always takes the dark labels.
-      const tone = isSolid() ? "light" : toneAt(document.elementsFromPoint(...point()).filter((n) => !el.contains(n)));
+      const [x, y] = point();
+      const tone = isSolid() ? "light" : toneAt(document.elementsFromPoint(x, y).filter((n) => !el.contains(n)), x, y);
       if (el.dataset.tone !== tone) el.dataset.tone = tone;
     };
     gsap.ticker.add(read);
@@ -73,11 +74,12 @@ function useTone(ref: React.RefObject<HTMLElement | null>, at: () => [number, nu
 /**
  * GMC-B rule (user, 16 Dec 2026): white labels on dark backgrounds, black on white and near-white ones. The first
  * painted thing under the point decides: a flat colour by its brightness; a picture, video or canvas (which cannot be
- * measured cheaply) by the page's data-tone marks or GMC-B's html[data-header], else as dark. Nothing painted: the
- * white page.
+ * measured cheaply) by the page's data-tone marks or GMC-B's html[data-header], else as dark. A transparent element
+ * marked data-tone decides for what is under it. Nothing painted: the white page.
  */
-function toneAt(stack: Element[]): "dark" | "light" {
+function toneAt(stack: Element[], x: number, y: number): "dark" | "light" {
   for (const n of stack) {
+    if (n === document.body || n === document.documentElement) break; // the page itself: white, checked last
     const cs = getComputedStyle(n);
     const media = /^(IMG|VIDEO|CANVAS|PICTURE|image)$/.test(n.tagName) || cs.backgroundImage !== "none";
     if (media) {
@@ -88,8 +90,21 @@ function toneAt(stack: Element[]): "dark" | "light" {
     }
     const c = rgba(cs.backgroundColor);
     if (c && c[3] > 0.5) return luminance(c) > 0.7 ? "light" : "dark";
+    // A section marked light or dark whose own surface sits outside the hit test (a backdrop that ignores the
+    // pointer, such as the thread's blue) says so itself.
+    const own = n.getAttribute("data-tone");
+    if (own === "dark" || own === "light") return own;
   }
-  return "light";
+  // Nothing in the hit test: a visible marked surface that ignores the pointer (the thread's blue backdrop) may
+  // still cover the point. The last one in the page is the one on top.
+  const hidden = [...document.querySelectorAll<HTMLElement>("[data-tone='dark'], [data-tone='light']")].filter((e) => {
+    if (e.closest("[data-bar]")) return false;
+    const r = e.getBoundingClientRect();
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return false;
+    const cs = getComputedStyle(e);
+    return cs.visibility === "visible" && Number(cs.opacity) > 0.05;
+  });
+  return (hidden.at(-1)?.dataset.tone as "dark" | "light" | undefined) ?? "light";
 }
 
 /** rgb()/rgba() or color(srgb …) as [r, g, b, a], 0–1; null for anything else. */

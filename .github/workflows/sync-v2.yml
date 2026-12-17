@@ -61,9 +61,9 @@ jobs:
           PY
             git add "$page"
           fi
-          # The overlay replaces GMC-V2's two headers with the top nav from the `final` build. If GMC-V2 moves or
-          # renames them, the nav would silently stop showing: fail instead, so the overlay can be updated.
-          for f in src/components/hero/Header.tsx src/components/calm/CalmNav.tsx; do
+          # The overlay replaces GMC-V2's two headers (the `final` top nav) and its thread section (version 1's blue
+          # design). If GMC-V2 moves or renames them, the change would silently stop showing: fail instead.
+          for f in src/components/hero/Header.tsx src/components/calm/CalmNav.tsx src/components/calm/CalmThread.tsx; do
             [ -f "$f" ] || { echo "GMC-V2 no longer has $f: update overlay/ (the top nav replaces it)"; exit 1; }
           done
           git archive main overlay | tar -x --strip-components=1

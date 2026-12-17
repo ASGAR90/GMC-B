@@ -4,12 +4,14 @@ import { Alegreya_Sans } from 'next/font/google'
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 
 import s from './AskGmc.module.css'
+import { answerLocally } from './localAnswers'
 
 /*
  * "Ask the City": the GMC chatbot (Figma 340:303, user, 17 Dec 2026). A pill at the bottom right opens a dark glass
  * panel; questions go to the chatbot server (chatbot-worker/, which holds the Claude API key and the knowledge base)
  * and the answer streams back as plain text.
- * Shown only once NEXT_PUBLIC_ASK_GMC_URL is set at build time, so the live site has no button until the server runs.
+ * With no server (NEXT_PUBLIC_ASK_GMC_URL unset, the demo the user asked for, 17 Dec 2026), it answers from the site's own
+ * content in the browser (localAnswers.ts): no AI model, nothing sent anywhere.
  */
 const ENDPOINT = process.env.NEXT_PUBLIC_ASK_GMC_URL
 
@@ -51,7 +53,7 @@ export function AskGmc({ hidden }: { hidden?: boolean }) {
     log.current?.scrollTo({ top: log.current.scrollHeight })
   }, [turns])
 
-  if (!ENDPOINT || hidden) return null
+  if (hidden) return null
 
   const close = () => setOpen(false)
 
@@ -65,7 +67,17 @@ export function AskGmc({ hidden }: { hidden?: boolean }) {
     const write = (content: string) =>
       setTurns((t) => [...t.slice(0, -1), { role: 'assistant', content }])
     try {
-      const res = await fetch(ENDPOINT!, {
+      if (!ENDPOINT) {
+        // type the local answer out a few words at a time, like a streamed reply
+        await wait(450)
+        const words = answerLocally(q).split(/(?<= )/)
+        for (let i = 1; i <= words.length; i += 3) {
+          write(words.slice(0, i + 2).join(''))
+          await wait(28)
+        }
+        return
+      }
+      const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ messages: history.slice(-MAX_TURNS) }),
@@ -163,6 +175,8 @@ export function AskGmc({ hidden }: { hidden?: boolean }) {
     </div>
   )
 }
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** Plain-text answers with their web addresses and emails made clickable. */
 const LINK = /(https?:\/\/[^\s)]+[^\s).,]|[\w.+-]+@[\w-]+\.[\w.]+[a-z])/gi

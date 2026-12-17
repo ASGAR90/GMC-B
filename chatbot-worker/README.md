@@ -4,7 +4,7 @@ The website's "Ask GMC" button (`src/components/askGmc/`) sends questions here. 
 the GMC knowledge base (`docs/chatbot/knowledge-base.md`) and streams Claude's answer back. It exists so the
 Claude API key stays secret: the key lives only in this Worker's secrets, never in the website's code.
 
-**Until it is deployed and its address is given to the site, the button does not appear.**
+**Until it is deployed and its address is given to the site, the button answers on its own from the site's content** (`src/components/askGmc/localAnswers.ts`: keyword matching, no AI model, nothing sent anywhere).
 
 ## What it does
 

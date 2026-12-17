@@ -1,5 +1,16 @@
 'use client'
 
+/*
+ * GMC-B overlay (user, 16 Dec 2026): "Your thread starts here" in version 1's blue-flower design (the GMC site's
+ * Chapters thread, exported to /Volumes/Work Station/GMC/exports/thread-section), with the calm version's words and
+ * links (calm.thread in src/content/home.ts). Replaces GMC-V2's CalmThread on every sync.
+ * Kept from GMC-V2's CalmThread: the held screen, the even hand-off from the sectors (the backdrop on CalmInvest's
+ * held ground), the entrance, and the poppies' loading (threadPoppies.ts, quality tiers).
+ * From version 1: the blue poppies and rising bubbles, the blue glass cards three over two, Belleza and Belanosima.
+ * The ground is the calm cream, not version 1's blue gradient (user, 16 Dec 2026). Not brought over: V1's torn top edge (the calm hand-off is an even fade, no edge).
+ */
+import { Belanosima } from 'next/font/google'
+import localFont from 'next/font/local'
 import { useEffect, useRef } from 'react'
 
 import { calm } from '@/content/home'
@@ -9,42 +20,35 @@ import { QUALITY, useExperience } from '@/lib/store'
 import s from './CalmThread.module.css'
 import { setTone } from './tone'
 
+const belleza = localFont({
+  src: '../../styles/fonts/Belleza-Regular.ttf',
+  variable: '--font-thread-display',
+  display: 'swap',
+  fallback: ['Georgia', 'serif'],
+})
+const belanosima = Belanosima({ variable: '--font-thread-sans', subsets: ['latin'], weight: '400' })
+
 const thread = calm.thread
 
-/** The floating blue poppies: hidden 16 Dec 2026 at the user's request. Their code stays; true brings them back. */
-const SHOW_POPPIES = false
+/** Small bubble rings rising at their own pace; deterministic so server and client agree. */
+const BUBBLES = Array.from({ length: 16 }, (_, i) => ({
+  left: `${(i * 37 + 11) % 97}%`,
+  size: 6 + ((i * 7) % 9),
+  duration: `${16 + ((i * 5) % 11)}s`,
+  delay: `${-((i * 13) % 20)}s`,
+}))
 
-/** The maroon cards with a shaped picture window (first round, 16 Dec 2026): replaced the same day by the thread
- *  export's plain glass cards at the user's request. Their code and styles stay; true brings the windows back. */
-const WINDOWS = false
-
-/** Each card's window, in order (ids of the clip paths drawn below): one shape per path. */
-const SHAPES = ['quatrefoil', 'arch', 'circle', 'flower', 'pointed'] as const
-
-const pad = (n: number) => String(n).padStart(2, '0')
-
-/**
- * "Your thread starts here" (16 Dec 2026), after the eight priority sectors.
- *
- * Laid out after the user's reference (the main site's Take part): the lead-in in Lora Italic and the title large on
- * the left, the five paths as cards stepping down to the right, three over two. The cards are the thread export's: one
- * joined grid of hairlines, square corners, a deep translucent maroon over the picture (blurred through it), the name
- * at the top, the line and the call to action at the bottom with a gold arrow. Behind it all Project 108's stupa in
- * the forest, softly shaded so the words read (CalmThreadBackdrop, on the investor section's held ground so it fades
- * in evenly with no edge, the calm hand-off). The nav turns light while the picture is under it.
- * The export's blue poppies are kept behind SHOW_POPPIES, the earlier shaped windows behind WINDOWS.
- */
 export function CalmThread() {
   const root = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const tier = useExperience((st) => st.tier)
   const reduced = useExperience((st) => st.reducedMotion)
 
-  // The poppies (hidden): three.js loads when the section first comes near; frames only while it is on screen.
+  // The poppies: three.js loads when the section first comes near; frames only while it is on screen.
   useEffect(() => {
     const el = canvas.current
     const section = root.current
-    if (!SHOW_POPPIES || !el || !section || tier === null || tier === 0) return
+    if (!el || !section || tier === null || tier === 0) return
     const q = QUALITY[tier]
     type Scene = ReturnType<(typeof import('./threadPoppies'))['createPoppies']>
     let scene: Scene | null = null
@@ -69,9 +73,8 @@ export function CalmThread() {
       void import('./threadPoppies').then(({ createPoppies }) => {
         if (disposed) return
         scene = createPoppies(el, {
-          // fewer and smaller than in the export, so they do not crowd the words; smaller still on phones
-          count: window.innerWidth < 768 ? 4 : 8,
-          size: window.innerWidth < 768 ? 0.42 : 0.62,
+          // version 1's count and size
+          count: window.innerWidth < 768 ? 7 : 14,
           reduced,
           maxDpr: q.dpr[1],
           antialias: q.antialias,
@@ -112,8 +115,8 @@ export function CalmThread() {
       const leaving = document.querySelector<HTMLElement>('[data-thread-leave]')
 
       // The calm hand-off: the sectors' contents fade out while the held ground turns evenly from white to the
-      // blurred fields (the backdrop sits on that held ground, so no edge crosses the screen); then the words and
-      // cards come in on it. Back the same way.
+      // cream (the backdrop sits on that held ground, so no edge crosses the screen); then the words and cards come
+      // in on it. Back the same way.
       if (still && backdrop) gsap.set(backdrop, { autoAlpha: 1 })
       if (still) {
         ScrollTrigger.create({
@@ -126,8 +129,7 @@ export function CalmThread() {
         return
       }
       const span = { trigger: section, start: 'top 95%', end: 'top 35%', scrub: 0.6, refreshPriority: -1 }
-      if (backdrop)
-        gsap.fromTo(backdrop, { autoAlpha: 0 }, { autoAlpha: 1, ease: 'none', scrollTrigger: span })
+      if (backdrop) gsap.fromTo(backdrop, { autoAlpha: 0 }, { autoAlpha: 1, ease: 'none', scrollTrigger: span })
       if (leaving)
         gsap.fromTo(
           leaving,
@@ -140,33 +142,29 @@ export function CalmThread() {
           },
         )
 
-      // the picture is dark enough under the nav for its light tone: from when it is mostly in until it fades out
       ScrollTrigger.create({
         trigger: section,
         start: 'top 50%',
         end: 'bottom 65%',
         refreshPriority: -1,
         onToggle: (self) => setTone('calmNav', self.isActive ? 'light' : null),
-        // re-said on every step here, so a section above still settling its own tone cannot take it back
         onUpdate: (self) => self.isActive && setTone('calmNav', 'light'),
         onKill: () => setTone('calmNav', null),
       })
 
-      // The calm entrance: the heading rises and fades in line by line, then the cards one after another.
+      // The entrance, tied to the scroll and overlapping the sectors' fade-out (user, 16 Dec 2026: "make the
+      // section transition smoother"), so the screen is never left empty between the two: the heading lines, then
+      // the cards, rise in while the sectors are still leaving.
       const q = gsap.utils.selector(root)
-      const rise = { y: 0, autoAlpha: 1, ease: 'power2.out' }
       gsap
         .timeline({
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 45%',
-            toggleActions: 'play none none reverse',
-            // made before the investor section's pins above it (a child's effects run first): measure after them
-            refreshPriority: -1,
-          },
+          defaults: { ease: 'power1.out' },
+          scrollTrigger: { trigger: section, start: 'top 80%', end: 'top 15%', scrub: 0.8, refreshPriority: -1 },
         })
-        .fromTo(q(`.${s.head} > *`), { y: 28, autoAlpha: 0 }, { ...rise, duration: 1, stagger: 0.1 }, 0)
-        .fromTo(q(`.${s.path}`), { y: 40, autoAlpha: 0 }, { ...rise, duration: 1.1, stagger: 0.1 }, 0.3)
+        .fromTo(q(`.${s.head} > *`), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, stagger: 0.15 }, 0)
+        .fromTo(q(`.${s.path}`), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, stagger: 0.12 }, 0.35)
+        // the poppies come in with the words instead of before them
+        .fromTo(q(`.${s.poppies}, .${s.bubbles}`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.2 }, 0)
     },
     { scope: root },
   )
@@ -174,53 +172,26 @@ export function CalmThread() {
   return (
     <section
       ref={root}
-      className={s.thread}
+      className={`${s.thread} ${belleza.variable} ${belanosima.variable}`}
       aria-labelledby="calm-thread-title"
+      data-tone="light"
       // the close of the page (CalmClosing) fades this out as it arrives
       data-closing-leave
     >
-      {SHOW_POPPIES && <canvas ref={canvas} className={s.poppies} aria-hidden />}
-
-      {/* The windows' shapes, in the card's own box (0..1) */}
-      {WINDOWS && (
-        <svg className={s.defs} aria-hidden focusable="false">
-          <defs>
-            <clipPath id="thread-quatrefoil" clipPathUnits="objectBoundingBox">
-              <circle cx="0.5" cy="0.27" r="0.27" />
-              <circle cx="0.73" cy="0.5" r="0.27" />
-              <circle cx="0.5" cy="0.73" r="0.27" />
-              <circle cx="0.27" cy="0.5" r="0.27" />
-              <rect x="0.27" y="0.27" width="0.46" height="0.46" />
-            </clipPath>
-            <clipPath id="thread-arch" clipPathUnits="objectBoundingBox">
-              <path d="M0.08,1 L0.08,0.42 A0.42,0.42 0 0 1 0.92,0.42 L0.92,1 Z" />
-            </clipPath>
-            <clipPath id="thread-circle" clipPathUnits="objectBoundingBox">
-              <circle cx="0.5" cy="0.5" r="0.5" />
-            </clipPath>
-            <clipPath id="thread-flower" clipPathUnits="objectBoundingBox">
-              <circle cx="0.5" cy="0.5" r="0.33" />
-              {Array.from({ length: 8 }, (_, k) => {
-                const a = (k / 8) * Math.PI * 2
-                return (
-                  <circle
-                    key={k}
-                    cx={(0.5 + Math.cos(a) * 0.31).toFixed(4)}
-                    cy={(0.5 + Math.sin(a) * 0.31).toFixed(4)}
-                    r="0.19"
-                  />
-                )
-              })}
-            </clipPath>
-            <clipPath id="thread-pointed" clipPathUnits="objectBoundingBox">
-              <path d="M0.1,1 L0.1,0.56 C0.1,0.3 0.34,0.18 0.5,0 C0.66,0.18 0.9,0.3 0.9,0.56 L0.9,1 Z" />
-            </clipPath>
-          </defs>
-        </svg>
-      )}
-
       {/* held on screen for a rest once it has landed, before the next section takes over */}
       <div className={s.stage}>
+        {/* Bhutan's national flower, the blue poppy, floating behind the cards (three.js) */}
+        <canvas ref={canvas} className={s.poppies} aria-hidden />
+        <div className={s.bubbles} aria-hidden>
+          {BUBBLES.map((b, i) => (
+            <span
+              key={i}
+              className={s.bubble}
+              style={{ left: b.left, width: b.size, height: b.size, animationDuration: b.duration, animationDelay: b.delay }}
+            />
+          ))}
+        </div>
+
         <div className={s.layout}>
           <header className={s.head}>
             <p className={s.script}>{thread.script}</p>
@@ -230,29 +201,11 @@ export function CalmThread() {
             <p className={s.body}>{thread.body}</p>
           </header>
 
+          {/* one joined grid: hairline dividers, no gaps, square corners, a deep translucent blue */}
           <ul className={s.paths}>
-            {thread.paths.map((p, i) => (
+            {thread.paths.map((p) => (
               <li key={p.name} className={s.path}>
-                <a className={s.card} href={p.href} data-window={WINDOWS || undefined}>
-                  {WINDOWS && (
-                    <>
-                      <span className={s.top} aria-hidden>
-                        <span>{pad(i + 1)}</span>
-                        <span className={s.hole} />
-                        <span>/ {pad(thread.paths.length)}</span>
-                      </span>
-                      <span className={s.window}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          className={s.pic}
-                          src={p.image}
-                          alt=""
-                          loading="lazy"
-                          style={{ clipPath: `url(#thread-${SHAPES[i % SHAPES.length]})` }}
-                        />
-                      </span>
-                    </>
-                  )}
+                <a className={s.card} href={p.href}>
                   <h3 className={s.name}>{p.name}</h3>
                   <span className={s.words}>
                     <span className={s.text}>{p.text}</span>
@@ -273,12 +226,7 @@ export function CalmThread() {
   )
 }
 
-/** The blurred fields behind the cards, placed on the investor section's held ground (see CalmInvest's backdrop). */
+/** The calm cream (user, 16 Dec 2026), on the investor section's held ground (see CalmInvest's backdrop). */
 export function CalmThreadBackdrop() {
-  return (
-    <div className={s.backdrop} data-thread-backdrop aria-hidden>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={s.backdropImg} src={thread.backdrop} alt="" />
-    </div>
-  )
+  return <div className={s.backdrop} data-thread-backdrop data-tone="light" aria-hidden />
 }

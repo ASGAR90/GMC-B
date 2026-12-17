@@ -1,12 +1,13 @@
-/* "Your thread starts here" (CalmThread.tsx): the title on the left, the thread export's glass cards stepping down
-   to the right, over Project 108's stupa (16 Dec 2026). */
+/* "Your thread starts here" (CalmThread.tsx), GMC-B overlay: version 1's blue-flower design with the calm words.
+   Colours, bubbles and cards from the version 1 export (exports/thread-section). */
 
 .thread {
-  --maroon: #82303c;
-  --cream: #fbf8ee;
+  --ivory: #fbf8ee;
   --gold: #d6bd86;
-  --hair: rgb(251 248 238 / 0.2);
-  --gap: clamp(12px, 1.2vw, 20px);
+  --hair: rgb(255 255 255 / 0.15);
+  /* the calm page's cream and ink ("GMC City now" panels, CalmAct2), user 16 Dec 2026 */
+  --cream: #f4efe1;
+  --ink: #4f4839;
   /* how long the screen rests once it has landed, before the next section's hand-off begins */
   --rest: 90vh;
   position: relative;
@@ -14,7 +15,8 @@
   height: calc(100svh + var(--rest));
   /* clip, not hidden: hidden would make this a scroll box and stop the stage from holding */
   overflow: clip;
-  color: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-thread-sans), system-ui, sans-serif;
 }
 
 /* The screen itself, held still while the section's extra length scrolls past. */
@@ -22,9 +24,12 @@
   position: sticky;
   top: 0;
   display: flex;
+  align-items: center;
+  justify-content: center;
   height: 100vh;
   height: 100svh;
-  padding: clamp(92px, 13vh, 130px) 4vw clamp(28px, 5vh, 56px);
+  padding: clamp(92px, 13vh, 130px) 0 clamp(28px, 5vh, 56px);
+  overflow: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -32,107 +37,118 @@
     height: auto;
   }
   .stage {
-    position: static;
+    position: relative;
     height: auto;
     min-height: 100svh;
   }
 }
 
-/* The (hidden) poppies' canvas. */
-.poppies {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.88;
-  pointer-events: none;
-}
-
-.defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
-/* The stupa picture, on the investor section's held ground (CalmInvest .ground), faded in by CalmThread. A soft
-   dusk shade, deepest behind the title, keeps it calm and lets the light words read on it. */
+/* The calm cream (user, 16 Dec 2026; version 1 had a blue angular gradient here), on CalmInvest's held ground;
+   faded in by CalmThread. */
 .backdrop {
   position: absolute;
   inset: 0;
   visibility: hidden;
   opacity: 0;
+  background: var(--cream, #f4efe1);
 }
 
-.backdropImg {
-  position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
-  object-fit: cover;
-  /* more of the fields and hills than of the sky, as the reference's painted landscape */
-  /* the stupa moved right and a little down, into the corner the stepped cards leave open, so it stands there
-     whole from its middle down and shows through the glass above */
-  object-position: 12% 0%;
-  transform: scale(1.18);
-  transform-origin: 70% 0%;
-}
-
-.backdrop::after {
-  content: '';
+.poppies {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(to right, rgb(22 26 18 / 0.62) 0%, rgb(22 26 18 / 0.3) 42%, rgb(22 26 18 / 0.08) 75%),
-    linear-gradient(to bottom, rgb(22 26 18 / 0.28) 0%, rgb(22 26 18 / 0) 30%, rgb(22 26 18 / 0.3) 100%);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
-/* Title on the left, the cards stepping down to the right: five columns, two rows; three cards over two. */
+/* Small bubble rings rising among the poppies. */
+.bubbles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bubble {
+  position: absolute;
+  bottom: -4vh;
+  border-radius: 9999px;
+  /* blue rings on the cream */
+  border: 1px solid rgb(33 64 143 / 0.35);
+  box-shadow: inset 0 0 4px rgb(33 64 143 / 0.12);
+  animation: rise linear infinite;
+}
+
+@keyframes rise {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(1.2vw, -55vh);
+  }
+  90% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate(-0.6vw, -112vh);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    display: none;
+  }
+}
+
+/* The title, then the five paths three over two. */
 .layout {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  width: 100%;
-  min-height: calc(100svh - clamp(92px, 13vh, 130px) - clamp(28px, 5vh, 56px));
+  position: relative;
+  width: min(84vw, 1440px);
 }
 
 .head {
-  grid-column: 1 / 3;
-  grid-row: 1;
-  align-self: start;
   display: grid;
   justify-items: start;
-  gap: clamp(10px, 1.2vw, 18px);
-  padding-right: clamp(16px, 2vw, 32px);
+  gap: 12px;
 }
 
-/* Lora Italic lead-in (calm: never Parisienne) */
+/* the calm lead-in, in Lora Italic */
 .script {
   margin: 0;
   font-family: var(--font-big);
   font-style: italic;
-  font-size: clamp(20px, 1.6vw, 30px);
+  font-size: clamp(18px, 1.4vw, 26px);
   line-height: 1.1;
-}
-
-.title {
-  composes: h2 from './type.module.css';
-  font-size: clamp(40px, min(4.6vw, 9vh), 96px);
-  line-height: 0.98;
-}
-
-.body {
-  composes: body from './type.module.css';
-  max-width: 26em;
   opacity: 0.9;
 }
 
-/* One joined grid, as the export: hairline dividers, no gaps, square corners. The list itself is not a box: its
-   items are placed on the layout's grid. */
-.paths {
-  display: contents;
+.title {
   margin: 0;
-  padding: 0;
+  font-family: var(--font-thread-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(32px, 3.6vw, 72px);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.body {
+  margin: 0;
+  font-size: clamp(13px, 0.95vw, 17px);
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+/* One joined grid: hairline dividers, no gaps, square corners. */
+.paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 4vh 0 0;
+  padding: 1px 0 0 1px;
   list-style: none;
 }
 
@@ -141,87 +157,69 @@
   margin: -1px 0 0 -1px;
 }
 
-.path:nth-child(1) {
-  grid-area: 1 / 3;
-}
-.path:nth-child(2) {
-  grid-area: 1 / 4;
-}
-.path:nth-child(3) {
-  grid-area: 1 / 5;
-}
-.path:nth-child(4) {
-  grid-area: 2 / 2;
-}
-.path:nth-child(5) {
-  grid-area: 2 / 3;
-}
-
-/* A deep translucent maroon over the picture, which blurs through it. */
+/* A light cream-white glass with black words (user, 16 Dec 2026), the poppies blurred through it. */
 .card {
-  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 18px;
   height: 100%;
-  padding: clamp(18px, 1.6vw, 30px);
-  border: 1px solid var(--hair);
-  background: rgb(110 36 46 / 0.4);
-  -webkit-backdrop-filter: blur(8px) saturate(1.1);
-  backdrop-filter: blur(8px) saturate(1.1);
-  color: var(--cream);
+  padding: 1.4vw;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  background: rgb(251 248 238 / 0.72);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #000;
   text-decoration: none;
-  transition: background-color 0.5s ease;
+  transition: background-color 0.3s ease;
 }
 
 .card:hover,
 .card:focus-visible {
-  background: rgb(110 36 46 / 0.62);
+  background: rgb(255 255 255 / 0.9);
 }
 
 .card:focus-visible {
-  outline: 1px solid var(--cream);
+  outline: 1px solid #000;
   outline-offset: -8px;
 }
 
 .name {
   margin: 0;
-  font-family: var(--font-big);
+  font-family: var(--font-thread-display), Georgia, serif;
   font-weight: 400;
-  font-size: clamp(20px, min(1.7vw, 3.4vh), 34px);
-  line-height: 1.05;
-  letter-spacing: 0.02em;
+  font-size: clamp(20px, 1.7vw, 34px);
+  line-height: 1.1;
   text-transform: uppercase;
+  -webkit-text-stroke: 0.5px currentColor;
 }
 
 .words {
   display: grid;
   justify-items: start;
-  gap: 14px;
+  gap: 2vh;
+  margin-top: 8px;
 }
 
 .text {
-  max-width: 30ch;
-  font-size: clamp(13px, 0.9vw, 15px);
+  max-width: 32ch;
+  font-size: clamp(12px, 0.85vw, 15px);
   line-height: 1.55;
-  opacity: 0.85;
+  opacity: 0.8;
 }
 
 .cta {
-  composes: label from './type.module.css';
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
-  color: var(--gold);
+  text-transform: uppercase;
+  color: #000;
 }
 
 .arrow {
   width: 20px;
   height: 10px;
-  transition: translate 0.5s var(--ease-settle, ease);
+  transition: translate 0.3s ease;
 }
 
 .arrow path {
@@ -233,88 +231,27 @@
 
 .card:hover .arrow,
 .card:focus-visible .arrow {
-  translate: 5px 0;
+  translate: 4px 0;
 }
 
-/* Tablets: the title across the top, the cards three across under it. */
-@media (max-width: 1100px) {
-  .layout {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: auto repeat(2, minmax(200px, 1fr));
-    row-gap: 0;
-  }
-  .head {
-    grid-column: 1 / -1;
-    padding-bottom: clamp(24px, 4vh, 40px);
-  }
-  .path:nth-child(n) {
-    grid-area: auto;
-  }
-}
-
-/* Phones: one column. */
-@media (max-width: 700px) {
-  /* taller than a phone screen: it scrolls through rather than holds */
+/* Phones: one column (no mobile design yet). */
+@media (max-width: 768px) {
   .thread {
     height: auto;
   }
   .stage {
-    position: static;
+    position: relative;
     height: auto;
     padding-left: 20px;
     padding-right: 20px;
   }
   .layout {
+    width: 100%;
+  }
+  .paths {
     grid-template-columns: 1fr;
-    grid-template-rows: none;
-    min-height: 0;
   }
   .card {
-    min-height: 170px;
+    padding: 20px;
   }
-}
-
-/* ——— Kept for WINDOWS (CalmThread.tsx): the earlier maroon cards with a shaped picture window ——— */
-
-.card[data-window] {
-  display: grid;
-  grid-template-rows: auto auto auto 1fr;
-  justify-items: center;
-  text-align: center;
-  background-color: var(--maroon);
-}
-
-.top {
-  composes: meta from './type.module.css';
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  width: 100%;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  opacity: 0.85;
-}
-
-.top > :last-child {
-  justify-self: end;
-}
-
-.hole {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--cream);
-}
-
-.window {
-  display: block;
-  width: 78%;
-  aspect-ratio: 1;
-}
-
-.pic {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }

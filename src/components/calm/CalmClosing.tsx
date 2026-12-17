@@ -313,7 +313,7 @@ const RIDGE =
  * place under it, and Connect (social, language, the oval call to action); the small print. Square corners, as every calm
  * card. Arriving, the card fades in, then its contents one after another (as in the user's recording).
  */
-function CalmFooter() {
+export function CalmFooter() {
   const root = useRef<HTMLElement>(null)
   const topo = useRef<HTMLCanvasElement>(null)
 

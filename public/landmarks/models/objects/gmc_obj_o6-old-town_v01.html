@@ -1,0 +1,145 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>GMC Old Town</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Belleza&family=JetBrains+Mono:wght@400;500&display=swap">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "gmc-kit": "../../shared/gmc-kit.js",
+  "gmc-people": "../../shared/gmc-people.js",
+  "gmc-component-mode": "../../shared/gmc-component-mode.js",
+  "gmc-landmark-page": "../../shared/gmc-landmark-page.js"
+} }
+</script>
+<script type="module">
+// ═══════════════════════════════════════════════════════════════════════════
+// GMC · O6 Old Town · v01. Gelephu town as it stands (references: Old Town/Now): three- and four-storey
+// shophouses in ochre, peach, pink, cream and white, hipped roofs in green, red and brown, rows of
+// Bhutanese timber windows, shopfronts under awnings, on two crossing streets, with a small lhakhang
+// in its own square. Plot sizes, heights and colours are our reading of the photos. Units: metres, north = −Z.
+// ═══════════════════════════════════════════════════════════════════════════
+import { landmarkPage } from 'gmc-landmark-page';
+
+const FH = 3.2, GL = .3, MAIN = 7, SIDE = 6;       // floor height, sidewalk top, half-widths of the two streets (with walks)
+
+await landmarkPage({
+  code: 'O6', name: 'Old Town', status: 'TOWN', seed: 5106,
+  sub: 'SHOPHOUSES · HIPPED ROOFS IN GREEN · RED · BROWN · RABSEL WINDOWS · LHAKHANG SQUARE',
+  site: { X0: -80, X1: 80, Z0: -70, Z1: 70 },
+  bounds: [[-70, -1, -62], [70, 20, 62]],
+  views: { aerial: { az: 212, el: 30, target: [0, 5, -2], half: 74, label: 'Aerial' }, street: { az: 268, el: 6, target: [-10, 6, 0], half: 40, label: 'Street' } },
+  hero: { az: 212, el: 30, tx: 0, ty: 5, tz: -2, half: 74, fov: 30 },
+  overview: { az: 220, el: 48, tx: 0, ty: 4, tz: -2, half: 82, fov: 30 },
+  components: [
+    { id: 'shophouses', label: 'Shophouses', layers: ['L_walls'], color: 0xffc450, axis: 'x', stat: { big: 'Painted shophouses', small: 'three and four storeys · ochre · peach · pink · cream' }, view: { az: 205, el: 22, tx: 0, ty: 6, tz: 0, half: 64 } },
+    { id: 'roofs', label: 'Roofs', layers: ['L_roofs'], color: 0xf29a2e, axis: 'x', stat: { big: 'Green, red and brown roofs', small: 'hipped · wide eaves over the street' }, view: { az: 215, el: 55, tx: 0, ty: 10, tz: -2, half: 66 } },
+    { id: 'windows', label: 'Rabsel windows', layers: ['L_windows'], color: 0xfff3dc, axis: 'y', stat: { big: 'Timber windows', small: 'Bhutanese frames on every upper floor' }, view: { az: 190, el: 10, tx: -14, ty: 7, tz: 4, half: 34 } },
+    { id: 'shopfronts', label: 'Shopfronts', layers: ['L_shopfronts'], color: 0xe8a48a, axis: 'x', stat: { big: 'Ground-floor shops', small: 'awnings · shutters · lit at dusk' }, view: { az: 200, el: 8, tx: -10, ty: 3, tz: 6, half: 34 } },
+    { id: 'lhakhang', label: 'Lhakhang', layers: ['L_lhakhang'], color: 0xc8743a, axis: 'y', stat: { big: 'The town lhakhang', small: 'white walls · kemar band · a gilded upper roof' }, view: { az: 220, el: 20, tx: 19, ty: 6, tz: -19, half: 26 } },
+    { id: 'streets', label: 'Streets & square', layers: ['roads', 'sidewalks', 'square'], color: 0xffc450, axis: 'x', stat: { big: 'Two streets and a square', small: 'kerbed walks · parking · street trees' }, view: { az: 215, el: 62, tx: 0, ty: 0, tz: -2, half: 84 } },
+  ],
+  build(k, { context }) {
+    const { THREE, M, rnd, variant, at, put, flush } = k;
+    const Lwalls = k.layer('L_walls'), Lroofs = k.layer('L_roofs'), Lwin = k.layer('L_windows'), Lshop = k.layer('L_shopfronts'), Lglow = k.layer('L_glow'), Llha = k.layer('L_lhakhang');
+    const WALLS = [0xd9a24a, 0xe8b48c, 0xd99a9a, 0xeee8dc, 0xe9d4a8, 0xd98a4e].map(c => variant(M.M_lime_wall, { color: c }));
+    const ROOFS = [0x4f8a6e, 0x4f8a6e, 0xa8503e, 0x7a5a44, 0x6d8a7e].map(c => variant(M.M_timber_painted, { color: c, roughness: .7 }));
+    const AWN = [0x2f6f6a, 0x8a3b2e, 0xc98a3e].map(c => variant(M.M_timber_painted, { color: c }));
+    const kemar = variant(M.M_timber_painted, { color: 0x7a2e1c }), frame = M.M_timber_dark, shutter = variant(M.M_steel_dark, { color: 0x5b5e62 });
+    const glows = [0, 1, 2, 3, 4, 5].map(o => k.lamp(o, .9)), shopGlow = k.lamp(0, 1.1), lampHead = k.lamp(0, 1.2);
+
+    // ── plots: frontages along both streets, the north-east quadrant kept for the lhakhang square
+    const plots = [];
+    const row = (axis, side, from, to) => { for (let s = from; Math.abs(s) < Math.abs(to);) {
+      const w = 10 + rnd() * 5, d = 11 + rnd() * 4, c = s + Math.sign(to) * w / 2;
+      plots.push(axis === 'x' ? { x: c, z: side * (MAIN + .8 + d / 2), w, d, ry: side > 0 ? 0 : Math.PI } : { x: side * (SIDE + .8 + d / 2), z: c, w, d, ry: side > 0 ? Math.PI / 2 : -Math.PI / 2 });
+      s += Math.sign(to) * (w + 1.2); } };
+    row('x', 1, -SIDE - 1, -66); row('x', 1, SIDE + 1, 66); row('x', -1, -SIDE - 1, -66); row('x', -1, SIDE + 34, 66);
+    row('z', -1, -MAIN - 18, -60); row('z', -1, MAIN + 18, 60); row('z', 1, MAIN + 18, 60);
+    for (const p of plots) { p.n = 3 + (rnd() < .45 ? 1 : 0); p.wall = Math.floor(rnd() * WALLS.length); p.roof = Math.floor(rnd() * ROOFS.length); p.awn = Math.floor(rnd() * AWN.length); p.lit = Math.floor(rnd() * 6); }
+
+    for (const p of plots) {
+      const H = p.n * FH, P = g => at(g, p.x, GL, p.z, p.ry);   // local: facade faces +z
+      put('wall' + p.wall, P(k.rbox(p.w, H, p.d, .08).translate(0, H / 2, 0)));
+      if (rnd() < .6) put('kem', P(k.bx(p.w + .12, .55, p.d + .12).translate(0, H - .45, 0)));
+      put('roof' + p.roof, P(k.hipRoof(p.w, p.d, 1.1, 2 + rnd() * .6, .4 + rnd() * 2).translate(0, H, 0)));
+      put('eave', P(k.bx(p.w + 2.2, .22, p.d + 2.2).translate(0, H - .05, 0)));
+      // upper windows: front rows + one side
+      const nw = Math.max(2, Math.floor(p.w / 3.2));
+      for (let f = 1; f < p.n; f++) for (let i = 0; i < nw; i++) {
+        const x = (i - (nw - 1) / 2) * (p.w - 1.6) / Math.max(1, nw - 1) * (nw > 1 ? 1 : 0), y = f * FH + FH * .52;
+        put('frm', P(k.rbox(1.7, 1.6, .26, .04).translate(x, y, p.d / 2 + .08)));
+        put('frm', P(k.bx(2.1, .2, .36).translate(x, y + .92, p.d / 2 + .1)));        // the carved lintel
+        put('mul', P(k.bx(.08, 1.3, .06).translate(x, y, p.d / 2 + .25)));
+        put('g' + p.lit, P(new THREE.BoxGeometry(1.3, 1.25, .03).translate(x, y, p.d / 2 + .225)));
+      }
+      for (let f = 1; f < p.n; f++) for (const z of [-p.d / 4, p.d / 4]) {
+        put('frm', P(k.rbox(.26, 1.6, 1.7, .04).translate(p.w / 2 + .08, f * FH + FH * .52, z)));
+        put('g' + p.lit, P(new THREE.BoxGeometry(.03, 1.25, 1.3).translate(p.w / 2 + .225, f * FH + FH * .52, z)));
+      }
+      // ground floor: lit shopfront, roll shutters at the ends, an awning
+      put('shopG', P(new THREE.BoxGeometry(p.w - 1.4, 2.5, .03).translate(0, 1.45, p.d / 2 + .02)));
+      for (const sx of [-1, 1]) put('shut', P(k.bx(1.1, 2.5, .1).translate(sx * (p.w / 2 - 1.1), 1.45, p.d / 2 + .06)));
+      put('awn' + p.awn, P(k.rbox(p.w - .6, .14, 1.6, .04).translate(0, 3.0, p.d / 2 + .8).rotateX(0)));
+      put('sign', P(k.bx(Math.min(4, p.w - 3), .5, .08).translate(0, 3.45, p.d / 2 + .05)));
+    }
+    WALLS.forEach((m, i) => flush('wall' + i, m, Lwalls, 'shophouse_walls_' + i));
+    flush('kem', kemar, Lwalls, 'kemar_bands');
+    ROOFS.forEach((m, i) => flush('roof' + i, m, Lroofs, 'roofs_' + i));
+    flush('eave', frame, Lroofs, 'eave_boards');
+    flush('frm', frame, Lwin, 'window_frames'); flush('mul', variant(M.M_timber_painted, { color: 0xc98a3e }), Lwin, 'window_mullions');
+    glows.forEach((m, i) => flush('g' + i, m, Lglow, 'window_glow_' + i, { cast: false }));
+    flush('shopG', shopGlow, Lglow, 'shopfront_glow', { cast: false });
+    flush('shut', shutter, Lshop, 'shutters'); AWN.forEach((m, i) => flush('awn' + i, m, Lshop, 'awnings_' + i)); flush('sign', variant(M.M_lime_wall, { color: 0xf3efe6 }), Lshop, 'shop_signs');
+
+    // ── the lhakhang in its square (north-east quadrant)
+    { const cx = 22, cz = -22, B = 11, H = 6.2;
+      put('lp', at(k.rbox(B + 4, 1.1, B + 4, .1), cx, GL + .55, cz)); put('lp', at(k.rbox(5, .5, 3, .06), cx, GL + .25, cz + B / 2 + 3));
+      flush('lp', M.M_stone_masonry, Llha, 'lhakhang_plinth');
+      put('lw', at(k.rbox(B, H, B, .1), cx, GL + 1.1 + H / 2, cz)); flush('lw', variant(M.M_lime_wall, { color: 0xf4f0e8 }), Llha, 'lhakhang_walls');
+      put('lk', at(k.bx(B + .1, 1.1, B + .1), cx, GL + 1.1 + H - .7, cz)); flush('lk', kemar, Llha, 'lhakhang_kemar');
+      put('lr', at(k.hipRoof(B, B, 1.6, 2.4, 6), cx, GL + 1.1 + H, cz)); flush('lr', variant(M.M_timber_painted, { color: 0x6a4a34, roughness: .7 }), Llha, 'lhakhang_roof');
+      const y2 = GL + 1.1 + H + 2.4;
+      put('lt', at(k.rbox(5.6, 1.6, 5.6, .06), cx, y2 + .8, cz)); flush('lt', kemar, Llha, 'lhakhang_tower');
+      put('lg', at(k.hipRoof(5.6, 5.6, 1.2, 2.2, .3), cx, y2 + 1.6, cz));
+      put('lg', at(k.lathe([[.5, 0], [.55, .3], [.3, .5], [.38, .9], [.18, 1.2], [.22, 1.6], [.05, 2.2], [0, 2.3]], 16), cx, y2 + 3.7, cz));
+      flush('lg', M.M_gold, Llha, 'lhakhang_gilded_roof');
+      put('ld', at(k.rbox(2.2, 3, .3, .05), cx, GL + 1.1 + 1.5, cz + B / 2 + .1)); flush('ld', variant(M.M_timber_painted, { color: 0x8a3b2e }), Llha, 'lhakhang_door');
+      for (const [dx, dz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) put('lwin', at(k.rbox(1.6, 1.5, .3, .04), cx + dx * 2.8, GL + 1.1 + H * .62, cz + B / 2 * (dz > 0 ? 1 : -1) + dz * .1));
+      flush('lwin', frame, Llha, 'lhakhang_windows'); }
+
+    // ── streets, walks, the square, street trees and lamps
+    { const P = (x, z) => new THREE.Vector2(x, -z), flat = (shape, y, name, mat) => { const g = new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, y, 0); k.metricUV(g); const m = new THREE.Mesh(g, mat); m.name = name; m.receiveShadow = true; context.add(m); return m; };
+      const road = new THREE.Shape([P(-80, MAIN - 2.2), P(-SIDE + 2.2, MAIN - 2.2), P(-SIDE + 2.2, 70), P(SIDE - 2.2, 70), P(SIDE - 2.2, MAIN - 2.2), P(80, MAIN - 2.2), P(80, -MAIN + 2.2), P(SIDE - 2.2, -MAIN + 2.2), P(SIDE - 2.2, -70), P(-SIDE + 2.2, -70), P(-SIDE + 2.2, -MAIN + 2.2), P(-80, -MAIN + 2.2)]);
+      flat(road, .05, 'roads', variant(M.M_gravel, { color: 0x4c4a48 }));
+      const walks = []; for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) walks.push(new THREE.Shape([P(sx * (SIDE - 2.2), sz * (MAIN - 2.2)), P(sx * 80, sz * (MAIN - 2.2)), P(sx * 80, sz * (MAIN + .8)), P(sx * (SIDE + .8), sz * (MAIN + .8)), P(sx * (SIDE + .8), sz * 70), P(sx * (SIDE - 2.2), sz * 70)]));
+      const wg = mergeShapes(walks); wg.name = 'sidewalks'; context.add(wg);
+      function mergeShapes(list) { const gs = list.map(s => { const g = new THREE.ExtrudeGeometry(s, { depth: GL, bevelEnabled: false }).rotateX(-Math.PI / 2); return g.index ? g.toNonIndexed() : g; }); const g = k.mergeGeometries(gs, false); k.metricUV(g); const m = new THREE.Mesh(g, M.M_stone_masonry); m.receiveShadow = true; return m; }
+      flat(new THREE.Shape([P(SIDE + .8, -MAIN - .8), P(36, -MAIN - .8), P(36, -38), P(SIDE + .8, -38)]), GL + .02, 'square', variant(M.M_stone_masonry, { color: 0xb8ad9c }));
+      for (let x = -76; x < 78; x += 6) if (Math.abs(x) > SIDE + 2) put('mark', at(k.bx(3, .02, .2), x, .07, 0));
+      for (let z = -66; z < 68; z += 6) if (Math.abs(z) > MAIN + 2) put('mark', at(k.bx(.2, .02, 3), 0, .07, z));
+      for (const z of [-MAIN + 1.6, MAIN - 1.6]) for (let x = -SIDE + .5; x < SIDE; x += 1.1) put('mark', at(k.bx(.55, .02, 2.2), x, .07, z));   // zebra crossing
+      flush('mark', variant(M.M_lime_wall, { color: 0xe9e4da }), context, 'road_markings');
+      const trees = [];
+      for (const [x, z] of [[14, -30], [30, -30], [12, -12], [32, -12], [-30, 9.5], [-52, -9.5], [44, 9.5], [-8, 40], [8, -50]]) trees.push({ x, y: GL, z, height: 7 + rnd() * 3, species: rnd() < .5 ? 'sal' : 'broadleaf', lod: 0 });
+      context.add(k.createTrees(M, trees, { name: 'street_trees' }));
+      const lamps = []; for (let x = -70; x <= 70; x += 14) for (const z of [-MAIN + .2, MAIN - .2]) if (Math.abs(x) > 10) lamps.push([x, z]);
+      for (const [x, z] of lamps) { put('pole', at(k.cyl(.08, .06, 4.6, 8), x, GL + 2.3, z)); put('lh', at(k.cyl(.18, .24, .45, 12), x, GL + 4.7, z)); }
+      flush('pole', M.M_steel_dark, context, 'lamp_poles'); flush('lh', lampHead, context, 'lamp_heads', { cast: false });
+      // parked cars along the kerbs, people on the walks and in the square
+      for (let i = 0; i < 16; i++) { const onMain = i < 10, s = rnd() < .5 ? -1 : 1, x = onMain ? (rnd() < .5 ? -1 : 1) * (14 + rnd() * 60) : s * (SIDE - 3.4), z = onMain ? s * (MAIN - 3.4) : (rnd() < .5 ? -1 : 1) * (14 + rnd() * 50), ry = onMain ? 0 : Math.PI / 2;
+        put('car' + (i % 3), at(k.rbox(4.2, 1.1, 1.8, .3, 3), x, .7, z, ry)); put('cab', at(k.rbox(2.3, .7, 1.6, .25, 3).translate(-.2, 0, 0), x, 1.5, z, ry)); }
+      [0x8a8d92, 0xb23a2e, 0xe8e6e0].forEach((c, i) => flush('car' + i, variant(M.M_steel_dark, { color: c, roughness: .35 }), context, 'cars_' + i));
+      flush('cab', variant(M.M_glass, {}), context, 'car_glass');
+      const people = [];
+      for (let i = 0; i < 46; i++) { const u = rnd(), main = rnd() < .6, s = rnd() < .5 ? -1 : 1;
+        const p = main ? { x: (rnd() - .5) * 140, z: s * (MAIN - .6 - rnd() * 1.6) } : { x: s * (SIDE - .6 - rnd() * 1.6), z: (rnd() - .5) * 120 };
+        if (Math.abs(p.x) < SIDE + 1 && Math.abs(p.z) < MAIN + 1) continue;
+        people.push({ ...p, y: GL, pose: u < .5 ? 'walk' : u < .8 ? 'talk' : 'stand', yaw: main ? (rnd() < .5 ? Math.PI / 2 : -Math.PI / 2) : (rnd() < .5 ? 0 : Math.PI) }); }
+      for (let i = 0; i < 14; i++) people.push({ x: 10 + rnd() * 24, y: GL + .02, z: -10 - rnd() * 26, pose: rnd() < .4 ? 'pray' : 'walk' });
+      context.add(k.createPeople(M, people, { name: 'people_town', lod: 0, seed: 16 })); }
+    return {};
+  },
+});
+</script>

@@ -1,0 +1,1080 @@
+/* The investment detail page (InvestPage.tsx): the calm version's tokens and type levels (calm/type.module.css),
+   the figure tiles and sector cards as in CalmInvest, the hairline lists as in the FAQ. Square corners throughout. */
+
+.page {
+  --tan: #8a7152;
+  --light: #efe8e2;
+  --ink: #3a2c22;
+  --cream: #fbf6ee;
+  --card: #f7f5f0;
+  --hair: rgb(75 64 52 / 0.16);
+  --gap: clamp(8px, 0.9vw, 14px);
+  --side: 8vw;
+  position: relative;
+  background: #fff;
+  color: var(--c-brown);
+  font-family: var(--font-sans);
+}
+
+/* the faint contour map, held still behind the whole page */
+.ground {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* 70% fainter than the calm page's ground (user, 17 Dec 2026) */
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.main {
+  position: relative;
+  padding: 0 var(--side) clamp(80px, 12vh, 140px);
+}
+
+/* ── type levels ── */
+.h1 {
+  composes: h1 from '../calm/type.module.css';
+}
+.h2 {
+  composes: h2 from '../calm/type.module.css';
+}
+/* a long title (most of this page's): the h2 face, a step smaller */
+.h2Small {
+  composes: h2 from '../calm/type.module.css';
+  font-size: clamp(24px, min(2.3vw, 5vh), 44px);
+  text-wrap: balance;
+}
+.kicker {
+  composes: h3 from '../calm/type.module.css';
+  opacity: 0.85;
+}
+/* the lead-in over a title: Inter Bold on this page (user, 17 Dec 2026), not the calm script face */
+.script {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: clamp(15px, 1.05vw, 18px);
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+/* the page's buttons (user, 17 Dec 2026): a black rounded rectangle with white words */
+.button {
+  composes: label from '../calm/type.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 24px;
+  border-radius: 10px;
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+  transition:
+    background-color 0.3s ease,
+    translate 0.4s var(--ease-settle);
+}
+
+.button:hover {
+  background: #2a2420;
+  translate: 0 -2px;
+}
+
+.button:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+.body {
+  composes: body from '../calm/type.module.css';
+}
+.meta {
+  composes: meta from '../calm/type.module.css';
+}
+
+/* ── title ── */
+.hero {
+  display: grid;
+  justify-items: start;
+  gap: clamp(14px, 1.6vw, 22px);
+  padding: clamp(150px, 24vh, 230px) 0 clamp(48px, 8vh, 80px);
+}
+
+/* back to the home page: a spaced label with the calm arrow, nudging left on hover */
+.back {
+  composes: label from '../calm/type.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: clamp(10px, 2vh, 24px);
+  color: inherit;
+  text-decoration: none;
+}
+
+.back svg {
+  width: 22px;
+  height: 11px;
+  transition: translate 0.5s var(--ease-settle);
+}
+
+.back path {
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.back:hover svg,
+.back:focus-visible svg {
+  translate: -5px 0;
+}
+
+.lead {
+  composes: lead from '../calm/type.module.css';
+  max-width: 34em;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: clamp(17px, 1.45vw, 24px);
+  line-height: 1.4;
+}
+
+/* the five parts of the page, as small spaced labels between dots (as the top nav) */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 0;
+  margin: clamp(8px, 1.5vh, 18px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tabs li + li::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin: 0 18px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+  opacity: 0.6;
+}
+
+.tab {
+  composes: label from '../calm/type.module.css';
+  color: inherit;
+  text-decoration: none;
+  padding-bottom: 6px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.4s ease;
+}
+
+.tab:hover,
+.tab[aria-current] {
+  border-bottom-color: currentColor;
+}
+
+/* ── figures: square tiles, light and tan (CalmInvest .tile) ── */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(190px, 25vh, 250px);
+  padding: clamp(22px, 2vw, 32px);
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.tile[data-tone='light'] {
+  background: var(--light);
+  color: var(--ink);
+}
+
+.tile[data-tone='tan'] {
+  background: var(--tan);
+  color: var(--cream);
+}
+
+.motif {
+  position: absolute;
+  top: 0;
+  right: -30%;
+  width: 80%;
+  height: 100%;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+[data-tone='light'] > .motif {
+  opacity: 0.4;
+}
+
+.figure {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+}
+
+.value {
+  margin: 0;
+  font-family: var(--font-big);
+  font-weight: 400;
+  font-size: clamp(48px, 17cqi, 84px);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.unit {
+  margin-left: 0.12em;
+  font-size: 0.32em;
+  letter-spacing: 0.04em;
+}
+
+.figureLabel {
+  composes: h3 from '../calm/type.module.css';
+  max-width: 16em;
+  font-size: max(11px, 3.6cqi);
+  text-wrap: balance;
+}
+
+/* ── sections ── */
+.section {
+  padding-top: clamp(96px, 16vh, 170px);
+}
+
+.centreHead {
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 1.2vw, 18px);
+  max-width: 980px;
+  margin: 0 auto clamp(40px, 7vh, 72px);
+  text-align: center;
+}
+
+.centreBody {
+  composes: body from '../calm/type.module.css';
+  max-width: 44em;
+  opacity: 0.9;
+}
+
+/* ── sector cards (CalmInvest .card), four across, the words under the picture ── */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.4vw, 22px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  color: var(--c-brown);
+  box-shadow:
+    0 0 0 1px rgb(75 64 52 / 0.06),
+    0 22px 40px -30px rgb(60 45 30 / 0.45);
+}
+
+.cardWords {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(86px, 10vh, 104px);
+  padding: clamp(14px, 1.2vw, 18px) clamp(16px, 1.4vw, 22px) clamp(12px, 1.4vh, 16px);
+}
+
+.cardMeta {
+  composes: meta from '../calm/type.module.css';
+  position: absolute;
+  top: clamp(16px, 1.4vw, 22px);
+  right: clamp(16px, 1.4vw, 22px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6em;
+  margin: 0;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.cardMarks {
+  display: flex;
+  gap: 3px;
+}
+
+.cardMarks i {
+  display: block;
+  width: 12px;
+  height: 3px;
+  background: currentColor;
+}
+
+.cardMarks i + i {
+  width: 18px;
+  opacity: 0.45;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--font-big);
+  font-weight: 500;
+  font-size: clamp(20px, 1.55vw, 26px);
+  line-height: 1.15;
+  text-wrap: balance;
+  /* clear of the number in the top-right corner */
+  padding-right: 52px;
+}
+
+.cardRule {
+  display: block;
+  width: 14px;
+  height: 2px;
+  margin-top: 0.9em;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+/* the photo, its top edge a soft irregular ridge (as the calm cards) */
+.cardImage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M0 6.5 L40 5.6 L80 6.7 L120 2.2 L160 3.7 L200 3 L240 6.9 L280 5.7 L320 4.7 L360 2.3 L400 3 V100 H0 Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M0 6.5 L40 5.6 L80 6.7 L120 2.2 L160 3.7 L200 3 L240 6.9 L280 5.7 L320 4.7 L360 2.3 L400 3 V100 H0 Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+
+.cardImage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(14px, 1.2vw, 18px) clamp(16px, 1.4vw, 22px) clamp(16px, 1.4vw, 22px);
+}
+
+.cardFigure {
+  margin: 0;
+  font-family: var(--font-big);
+  font-size: clamp(26px, 2.1vw, 38px);
+  line-height: 1;
+}
+
+.cardUnit {
+  composes: h3 from '../calm/type.module.css';
+  font-size: 11px;
+  vertical-align: 0.4em;
+}
+
+
+/* ── support and the pledge: a light panel and a tan one ── */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  padding-top: clamp(96px, 16vh, 170px);
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(14px, 1.6vw, 22px);
+  padding: clamp(32px, 4vw, 64px);
+  overflow: hidden;
+}
+
+.panel[data-tone='light'] {
+  background: var(--light);
+  color: var(--ink);
+}
+
+.panel[data-tone='tan'] {
+  background: var(--tan);
+  color: var(--cream);
+}
+
+.panel > :not(canvas) {
+  position: relative;
+}
+
+.panel .body a {
+  color: inherit;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.textLink {
+  composes: label from '../calm/type.module.css';
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 4px;
+  line-height: 1.3;
+  transition: opacity 0.3s ease;
+}
+
+.textLink:hover {
+  opacity: 0.7;
+}
+
+/* ── Licensing: a track of seven steps in four phases, the chosen one opening below ── */
+.licence {
+  padding-top: clamp(110px, 18vh, 190px);
+}
+
+.licenceHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 48px;
+  margin-bottom: clamp(40px, 7vh, 72px);
+}
+
+.licenceTitle {
+  display: grid;
+  gap: clamp(12px, 1.4vw, 20px);
+  max-width: 760px;
+}
+
+.track {
+  display: grid;
+  gap: 18px;
+}
+
+/* the phase names over their steps, each on a short bracket line */
+.phases {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0 var(--gap);
+}
+
+.phase {
+  composes: h3 from '../calm/type.module.css';
+  padding-top: 10px;
+  border-top: 2px solid currentColor;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.nodes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* the line the dots sit on: a faint one under all, a solid one up to the chosen step */
+.nodes::before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--hair);
+}
+
+.node {
+  position: relative;
+}
+
+.node[data-done]::after {
+  content: '';
+  position: absolute;
+  top: 22px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--c-brown);
+}
+
+.node button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  width: 100%;
+  padding: 0 12px 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.node button:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 6px;
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border: 1px solid var(--c-brown);
+  border-radius: 50%;
+  background: #fff;
+  font-family: var(--font-big);
+  font-size: 18px;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    scale 0.5s var(--ease-settle);
+}
+
+.node[data-done] .dot {
+  background: var(--light);
+}
+
+.node button[aria-selected='true'] .dot {
+  background: var(--c-brown);
+  color: #fff;
+  scale: 1.12;
+}
+
+.nodeTitle {
+  font-family: var(--font-big);
+  font-size: clamp(15px, 1.1vw, 19px);
+  line-height: 1.25;
+  opacity: 0.6;
+  transition: opacity 0.3s ease;
+}
+
+.node button:hover .nodeTitle,
+.node button[aria-selected='true'] .nodeTitle {
+  opacity: 1;
+}
+
+/* the chosen step, opened on a light tile: its number large, the words, and the arrows */
+.stepPanel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(24px, 4vw, 72px);
+  margin-top: clamp(28px, 4vh, 44px);
+  padding: clamp(28px, 3vw, 48px) clamp(28px, 3.4vw, 56px);
+  background: var(--light);
+  color: var(--ink);
+}
+
+.stepBig {
+  margin: 0;
+  font-family: var(--font-big);
+  font-size: clamp(90px, 9vw, 160px);
+  line-height: 0.8;
+  color: var(--tan);
+}
+
+.stepWords {
+  display: grid;
+  gap: 12px;
+  animation: stepIn 0.6s var(--ease-settle);
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+.stepTitle {
+  margin: 0;
+  font-family: var(--font-big);
+  font-weight: 400;
+  font-size: clamp(26px, 2.2vw, 40px);
+  line-height: 1.15;
+}
+
+.stepText {
+  composes: body from '../calm/type.module.css';
+  max-width: 46em;
+}
+
+.stepNav {
+  display: flex;
+  gap: 10px;
+}
+
+.stepNav button {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+}
+
+.stepNav button:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--light);
+}
+
+.stepNav button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.stepNav svg {
+  width: 20px;
+  height: 10px;
+}
+
+.stepNav path {
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepWords {
+    animation: none;
+  }
+}
+
+/* ── Legislation: full bleed on the calm maroon, cream words ── */
+.laws {
+  --maroon: #82303c;
+  --on: #fbf6ee;
+  --line: rgb(251 246 238 / 0.18);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  align-items: start;
+  gap: clamp(40px, 6vw, 110px);
+  margin: clamp(110px, 18vh, 190px) calc(-1 * var(--side)) 0;
+  padding: clamp(90px, 15vh, 160px) var(--side);
+  background: var(--maroon);
+  color: var(--on);
+}
+
+.lawsHead {
+  position: sticky;
+  top: clamp(110px, 15vh, 140px);
+  display: grid;
+  justify-items: start;
+  gap: clamp(14px, 1.6vw, 22px);
+}
+
+/* the count of Acts, the section's one big figure */
+.lawsCount {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 0;
+  font-family: var(--font-big);
+  font-size: clamp(110px, 12vw, 220px);
+  line-height: 0.8;
+}
+
+.lawsCountUnit {
+  composes: h3 from '../calm/type.module.css';
+  max-width: 7em;
+  padding-bottom: 0.6em;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.lawsBody {
+  composes: body from '../calm/type.module.css';
+  max-width: 30em;
+  opacity: 0.85;
+}
+
+.lawsIndex {
+  display: grid;
+  gap: clamp(40px, 7vh, 72px);
+}
+
+/* the category filter: outlined capsules of spaced capitals, filled cream when chosen */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter {
+  composes: label from '../calm/type.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border: 1px solid rgb(251 246 238 / 0.4);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease;
+}
+
+.filter:hover {
+  border-color: var(--on);
+}
+
+.filter[aria-pressed='true'] {
+  border-color: var(--on);
+  background: var(--on);
+  color: var(--maroon);
+}
+
+.filter:focus-visible {
+  outline: 1px solid var(--on);
+  outline-offset: 3px;
+}
+
+.filterCount {
+  font-family: var(--font-big);
+  font-size: 13px;
+  letter-spacing: 0;
+  opacity: 0.7;
+}
+
+/* each year: its numeral large and outlined at the left, its Acts as rows beside it */
+.year {
+  display: grid;
+  grid-template-columns: clamp(110px, 11vw, 190px) minmax(0, 1fr);
+  align-items: start;
+  border-top: 1px solid var(--line);
+}
+
+.yearNo {
+  position: sticky;
+  top: clamp(110px, 15vh, 140px);
+  margin: 0;
+  padding-top: 26px;
+  font-family: var(--font-big);
+  font-size: clamp(44px, 4.6vw, 84px);
+  line-height: 0.9;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(251 246 238 / 0.7);
+}
+
+.lawList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lawList li + li {
+  border-top: 1px solid var(--line);
+}
+
+/* one Act: a link to its PDF over the whole row; the row warms and the arrow lifts on hover */
+.law {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+  row-gap: 8px;
+  padding: clamp(22px, 3vh, 30px) clamp(12px, 1vw, 18px);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.5s ease;
+}
+
+.law:hover,
+.law:focus-visible {
+  background: rgb(251 246 238 / 0.07);
+}
+
+.law:focus-visible {
+  outline: 1px solid var(--on);
+  outline-offset: -1px;
+}
+
+.lawMeta {
+  composes: h3 from '../calm/type.module.css';
+  grid-column: 1;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.lawName {
+  grid-column: 1;
+  font-family: var(--font-big);
+  font-size: clamp(22px, 1.8vw, 32px);
+  line-height: 1.15;
+}
+
+.lawText {
+  grid-column: 1;
+  max-width: 46em;
+  font-size: clamp(13px, 0.85vw, 15px);
+  line-height: 1.6;
+  opacity: 0.78;
+}
+
+.lawPdf {
+  composes: label from '../calm/type.module.css';
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid rgb(251 246 238 / 0.4);
+  font-size: 11px;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+}
+
+.lawPdf svg {
+  width: 11px;
+  height: 11px;
+  transition: translate 0.5s var(--ease-settle);
+}
+
+.lawPdf path {
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.law:hover .lawPdf {
+  background: var(--on);
+  color: var(--maroon);
+}
+
+.law:hover .lawPdf svg {
+  translate: 2px -2px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── News: the latest dispatch set large, the others beside it ── */
+.news {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: clamp(40px, 6vw, 110px);
+  padding-top: clamp(110px, 18vh, 190px);
+}
+
+.newsHead {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: start;
+  gap: clamp(10px, 1.2vw, 18px);
+  margin-bottom: clamp(36px, 6vh, 64px);
+}
+
+.newsLead {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding-top: clamp(22px, 3vh, 30px);
+  border-top: 2px solid currentColor;
+}
+
+.newsLeadTitle {
+  margin: 0;
+  font-family: var(--font-big);
+  font-weight: 400;
+  font-size: clamp(30px, 3vw, 54px);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.newsDate {
+  composes: h3 from '../calm/type.module.css';
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.newsList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid currentColor;
+}
+
+.newsItem {
+  display: grid;
+  gap: 10px;
+  padding: clamp(20px, 2.8vh, 28px) 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.newsTitle {
+  font-family: var(--font-big);
+  font-size: clamp(17px, 1.25vw, 22px);
+  line-height: 1.3;
+}
+
+/* ── Calendar: tan date tiles, then the instruments on light tiles ── */
+.calendar {
+  padding-top: clamp(110px, 18vh, 190px);
+}
+
+.events,
+.instruments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(320px, 42vh, 420px);
+  padding: clamp(24px, 2.4vw, 40px);
+  overflow: hidden;
+  background: var(--tan);
+  color: var(--cream);
+}
+
+.event > :not(canvas) {
+  position: relative;
+}
+
+.eventDay {
+  margin: 0;
+  font-family: var(--font-big);
+  font-size: clamp(80px, 7.5vw, 140px);
+  line-height: 0.85;
+}
+
+.eventMonth {
+  composes: h3 from '../calm/type.module.css';
+  margin-top: 14px;
+}
+
+.eventTitle {
+  margin: auto 0 0;
+  padding-top: 28px;
+  font-family: var(--font-big);
+  font-size: clamp(20px, 1.6vw, 28px);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.eventPlace {
+  composes: meta from '../calm/type.module.css';
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgb(251 246 238 / 0.3);
+  opacity: 0.9;
+}
+
+.instruments {
+  margin-top: var(--gap);
+}
+
+.instrument {
+  display: grid;
+  align-content: space-between;
+  gap: 18px;
+  min-height: 150px;
+  padding: clamp(20px, 2vw, 30px);
+  background: var(--light);
+  color: var(--ink);
+}
+
+.instrumentTitle {
+  font-family: var(--font-big);
+  font-size: clamp(17px, 1.25vw, 21px);
+  line-height: 1.3;
+}
+
+/* Tablets and phones (no mobile design yet: a plain fallback). */
+@media (max-width: 1100px) {
+  .phases {
+    display: none;
+  }
+  .nodes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 28px;
+  }
+  .stepPanel {
+    grid-template-columns: 1fr;
+  }
+  .figures,
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pair,
+  .laws,
+  .news,
+  .events,
+  .instruments {
+    grid-template-columns: 1fr;
+  }
+  .lawsHead,
+  .yearNo {
+    position: static;
+  }
+  .year {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .page {
+    --side: 20px;
+  }
+  .figures,
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}

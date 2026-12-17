@@ -22,10 +22,31 @@
   color: var(--ink);
 }
 
-/* Holds the strip on screen while the section scrolls by (sideways only). */
+/* The opening: one screen (the statement panel beside the picture with the card), scrolling up like any other
+   (user, 17 Dec 2026, after the feedback's working demo). */
+.intro {
+  display: flex;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+}
+
+.intro > * {
+  flex: none;
+  height: 100%;
+}
+
+/* The slider: its height is set from the strip's length (CalmAct2.tsx); it holds the bar and the strip on screen
+   while it scrolls by (sideways only). */
+.story {
+  position: relative;
+}
+
 .sticky {
   position: sticky;
   top: 0;
+  display: flex;
+  flex-direction: column;
   height: 100vh;
   height: 100svh;
   min-height: 560px;
@@ -35,8 +56,9 @@
 .track {
   position: relative;
   display: flex;
+  flex: 1;
+  min-height: 0;
   width: max-content;
-  height: 100%;
   will-change: transform;
 }
 
@@ -44,6 +66,123 @@
 .group > * {
   flex: none;
   height: 100%;
+}
+
+/* ── The progress bar along the top of the slider, as in the demo ──
+   A light band; one hairline in low-opacity burgundy that fills as you scroll; a small diamond (8px) and the name
+   for each landmark, the passed ones outlined darker and the current one solid, its name in burgundy. It moves
+   down under the nav while the nav is shown (--under, CalmAct2.tsx). */
+.prog {
+  position: relative;
+  z-index: 5;
+  flex: none;
+  height: 96px;
+  padding: 0 clamp(24px, 5.5vw, 80px);
+  background: rgb(250 248 245 / 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #ece7e1;
+  translate: 0 var(--under, 0px);
+}
+
+.rail {
+  position: relative;
+  height: 100%;
+}
+
+.railBase,
+.railFill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34px;
+  height: 1px;
+}
+
+.railBase {
+  background: rgb(130 48 60 / 0.14);
+}
+
+.railFill {
+  background: rgb(130 48 60 / 0.45);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.railStops {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.railStop {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+
+.railMark {
+  position: absolute;
+  top: 30.5px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  background: #faf8f5;
+  border: 1px solid rgb(130 48 60 / 0.35);
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.railMark[data-on='true'] {
+  border-color: rgb(130 48 60 / 0.6);
+}
+
+.railMark[data-current='true'] {
+  background: var(--maroon);
+  border-color: var(--maroon);
+}
+
+.railName {
+  composes: label from './type.module.css';
+  position: absolute;
+  top: 52px;
+  left: -70px;
+  width: 140px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  text-align: center;
+  color: rgb(79 72 57 / 0.62);
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.railStop[data-edge='first'] .railName {
+  left: 0;
+  text-align: left;
+}
+
+.railStop[data-edge='last'] .railName {
+  left: -140px;
+  text-align: right;
+}
+
+.railName[data-current='true'] {
+  color: var(--maroon);
+  font-weight: 500;
+}
+
+.railName:focus-visible {
+  outline: 1px solid var(--maroon);
+  outline-offset: 4px;
 }
 
 /* A landmark's two panels (its card with today's pictures, and the vision). The group itself leaves the layout as it is; in tab mode only
@@ -69,33 +208,11 @@
   padding: clamp(72px, 10vh, 120px) clamp(32px, 5vw, 88px);
 }
 
-/* Large words, barely there, behind the statement. */
-.backdrop {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 6%;
-  line-height: 0.95;
-  opacity: 0.07;
-  pointer-events: none;
-}
-
-.backScript {
-  font-family: var(--font-script);
-  font-size: clamp(90px, 11vw, 200px);
-}
-
-.backSans {
-  align-self: flex-end;
-  font-family: var(--font-sans);
-  font-weight: 300;
-  font-size: clamp(70px, 8.5vw, 160px);
-}
-
-/* The user's four corner patterns (16 Dec 2026), each drawn for its own corner, in the text colour. */
+/* The corner pattern, in the text colour. All four corners use the top-right pattern (user, 17 Dec 2026), turned
+   to face its own corner: a quarter turn back for the top left, a half turn for the bottom left, a quarter turn
+   on for the bottom right. (The user's other three patterns stay in /images/calm/corners.) */
 .corner {
+  --corner: url(/images/calm/corners/top-right.svg);
   position: absolute;
   width: clamp(56px, 6vw, 96px);
   aspect-ratio: 1;
@@ -105,24 +222,23 @@
   mask: var(--corner) center / contain no-repeat;
 }
 .tl {
-  --corner: url(/images/calm/corners/top-left.svg);
   top: clamp(20px, 2.6vw, 36px);
   left: clamp(20px, 2.6vw, 36px);
+  rotate: -90deg;
 }
 .tr {
-  --corner: url(/images/calm/corners/top-right.svg);
   top: clamp(20px, 2.6vw, 36px);
   right: clamp(20px, 2.6vw, 36px);
 }
 .bl {
-  --corner: url(/images/calm/corners/bottom-left.svg);
   bottom: clamp(20px, 2.6vw, 36px);
   left: clamp(20px, 2.6vw, 36px);
+  rotate: 180deg;
 }
 .br {
-  --corner: url(/images/calm/corners/bottom-right.svg);
   bottom: clamp(20px, 2.6vw, 36px);
   right: clamp(20px, 2.6vw, 36px);
+  rotate: 90deg;
 }
 
 .copy {
@@ -149,10 +265,22 @@
   margin-bottom: 0.15em;
 }
 
-.statement {
-  composes: lead from './type.module.css';
-  margin-bottom: 0.3em;
-  text-wrap: balance;
+/* Two lines on desktop, broken after "thread," (feedback by section, 07). */
+.headingLine {
+  display: block;
+  white-space: nowrap;
+}
+
+.openCta {
+  margin-top: 0.6em;
+}
+
+/* The secondary (outline) button, in the title's ink rather than burgundy (user, 17 Dec 2026): the opening's
+   "See every project" and each landmark card's "View the project". */
+/* (its own name: .ink is the switcher's words layer, further down) */
+.inkButton.inkButton[data-variant] {
+  --fill: var(--ink);
+  --hover: var(--ink);
 }
 
 .body {
@@ -188,7 +316,9 @@
   grid-template-rows: auto 1fr auto auto;
   justify-items: center;
   width: min(100%, 460px);
-  aspect-ratio: 1;
+  /* a little taller than wide, to hold the bigger stepped window (17 Dec 2026) */
+  aspect-ratio: 4 / 5;
+  max-height: calc(100svh - 120px);
   padding: clamp(18px, 2vw, 32px);
   background: var(--maroon);
   color: var(--cream);
@@ -224,12 +354,41 @@
   margin-top: 2px;
 }
 
-/* The picture in a four-lobed window, sharp against the blurred one behind. */
+/* The picture in a stepped cross (feedback by section, 07): four steps a side, about 300px across. */
 .window {
   align-self: center;
-  width: 46%;
+  width: clamp(180px, 25vw, 300px);
   aspect-ratio: 1;
-  clip-path: url(#calm-act2-window);
+  clip-path: polygon(
+    34% 0,
+    66% 0,
+    66% 12%,
+    78% 12%,
+    78% 24%,
+    90% 24%,
+    90% 36%,
+    100% 36%,
+    100% 64%,
+    90% 64%,
+    90% 76%,
+    78% 76%,
+    78% 88%,
+    66% 88%,
+    66% 100%,
+    34% 100%,
+    34% 88%,
+    22% 88%,
+    22% 76%,
+    10% 76%,
+    10% 64%,
+    0 64%,
+    0 36%,
+    10% 36%,
+    10% 24%,
+    22% 24%,
+    22% 12%,
+    34% 12%
+  );
 }
 
 .window img {
@@ -324,53 +483,6 @@
   composes: h2 from './type.module.css';
   font-size: clamp(20px, min(1.8vw, 3.6vh), 32px);
   text-wrap: balance;
-}
-
-/* The oval link (as in the King's Vision). */
-.cta {
-  display: inline-block;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.ctaInner {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 20px 34px;
-  transition: scale 0.5s var(--ease-settle);
-}
-
-.loop {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  rotate: -3deg;
-}
-
-.loop path {
-  stroke: currentColor;
-  stroke-width: 1.2;
-  stroke-linecap: round;
-}
-
-.ctaText {
-  composes: label from './type.module.css';
-  position: relative;
-  font-size: 13px;
-  letter-spacing: 0.06em;
-}
-
-.cta:hover .ctaInner,
-.cta:focus-visible .ctaInner {
-  scale: 0.9;
-}
-
-.cta:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 4px;
 }
 
 /* ── The vision: the render whole and still on maroon, its credit under it ── */
@@ -584,10 +696,6 @@
   text-wrap: balance;
 }
 
-.end .cta {
-  color: #fff;
-}
-
 /* ── The switcher: one button per landmark, at the bottom while the strip runs ── */
 .switcher {
   position: fixed;
@@ -662,8 +770,22 @@
 
 /* Phones, narrow windows and reduced motion: no sideways strip; the panels stack down the page. */
 @media (max-width: 900px), (prefers-reduced-motion: reduce) {
+  .intro {
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+  .intro > * {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+  }
+  .prog {
+    display: none;
+  }
   .sticky {
     position: static;
+    display: block;
     height: auto;
     min-height: 0;
     overflow: visible;
@@ -914,9 +1036,131 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ctaInner,
   .switcher,
-  .stop {
+  .stop,
+  .railMark,
+  .railName {
     transition: none;
+  }
+}
+
+/* ── 17 Dec 2026 (user): the landmark card fills its panel, the title gets more room, and the vision is set like
+   the feedback's demo (number, the render in the stepped cross, name and line, on maroon with the topo pattern) ── */
+.landmark {
+  padding: 0;
+  background: var(--cream);
+}
+
+.landmark .sheet {
+  outline: none;
+  padding: clamp(28px, 5vh, 56px) clamp(28px, 3vw, 56px) clamp(28px, 4.4vh, 48px);
+}
+
+.landmark .cardHead {
+  gap: clamp(12px, 1.8vh, 20px);
+  padding-bottom: clamp(8px, 1.6vh, 18px);
+}
+
+.landmark .name {
+  font-size: clamp(24px, min(2.2vw, 4.2vh), 40px);
+  line-height: 1.15;
+  max-width: 18em;
+}
+
+.vision {
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: center;
+  gap: clamp(16px, 3vh, 32px);
+  padding: clamp(28px, 4vh, 44px) var(--vpad) clamp(32px, 5vh, 56px);
+  text-align: center;
+}
+
+.vNum {
+  composes: h3 from './type.module.css';
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  opacity: 0.85;
+}
+
+.vNum i {
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+/* the render inside the GMC stepped cross (the same shape as the opening card's window) */
+.vCross {
+  align-self: end;
+  width: min(32vh, 24vw, 340px);
+  aspect-ratio: 1;
+  clip-path: polygon(
+    34% 0,
+    66% 0,
+    66% 12%,
+    78% 12%,
+    78% 24%,
+    90% 24%,
+    90% 36%,
+    100% 36%,
+    100% 64%,
+    90% 64%,
+    90% 76%,
+    78% 76%,
+    78% 88%,
+    66% 88%,
+    66% 100%,
+    34% 100%,
+    34% 88%,
+    22% 88%,
+    22% 76%,
+    10% 76%,
+    10% 64%,
+    0 64%,
+    0 36%,
+    10% 36%,
+    10% 24%,
+    22% 24%,
+    22% 12%,
+    34% 12%
+  );
+}
+
+.vCross .render {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  outline: none;
+}
+
+.vText {
+  align-self: start;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 22em;
+}
+
+.vName {
+  composes: h2 from './type.module.css';
+  font-size: clamp(26px, min(2.6vw, 5vh), 46px);
+}
+
+.vLine {
+  composes: body from './type.module.css';
+  opacity: 0.9;
+}
+
+.vText .credit {
+  margin-top: 6px;
+}
+
+@media (max-width: 900px), (prefers-reduced-motion: reduce) {
+  .vCross {
+    width: min(70vw, 320px);
   }
 }

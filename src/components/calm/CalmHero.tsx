@@ -7,6 +7,7 @@ import { gsap, useGSAP } from '@/lib/gsap'
 import { setHeroGone } from '@/lib/headerTheme'
 import { useExperience } from '@/lib/store'
 
+import { CalmButton } from './CalmButton'
 import { cls } from './cls'
 import s from './CalmHero.module.css'
 import type { Motion } from './motion'
@@ -14,9 +15,10 @@ import { currentStep, onStep } from './steps/deck'
 import { EF, EI, EO } from './steps/ease'
 
 /**
- * The calm version's hero, after the user's reference recording (15 Dec 2026): the film fills the screen and
- * the name sits centred, set as on the home page: GELEPHU large, MINDFULNESS CITY beneath. The video arrives muted; sound comes on only with the
- * toggle (bottom left).
+ * The calm version's hero, after the user's reference recording (15 Dec 2026): the film fills the screen and the
+ * words sit centred. Since 17 Dec 2026 (feedback by section, 02 Hero): "Welcome to", the H1 "Gelephu, where Bhutan /
+ * weaves its future" on two lines, and two buttons. The video arrives muted; sound comes on only with the toggle
+ * (bottom left).
  * Motion v1: scrolling on, the hero scrolls away normally into the white section below; the film moves a little
  * slower than the page and the name drifts and fades.
  * Motion v2: it is the deck's first state (CalmDeck): stepping on, the next section slides up over it while it
@@ -206,13 +208,29 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
           {/* Shades the top, middle and bottom so header, title and cue stay readable on any footage. */}
           <div className={s.shade} aria-hidden />
 
-          {/* The name as the home page sets it (16 Dec 2026): GELEPHU at full display size, MINDFULNESS CITY
-              smaller beneath, both in Lora capitals with a hairline stroke; no buttons. Over it, "Welcome to" in
-              the script used for every lead-in (17 Dec 2026). */}
-          <h1 className={s.heading}>
-            <span className={s.lead}>{calm.heroLead}</span> <span className={s.title}>{hero.title}</span>{' '}
-            <span className={s.subtitle}>{hero.subtitle}</span>
-          </h1>
+          {/* The words (feedback by section, 02 Hero, 17 Dec 2026): "Welcome to" in the script, the H1 in Lora
+              capitals on exactly two lines, then two buttons side by side. The only H1 on the page. */}
+          <div className={s.heading}>
+            <h1 className={s.h1}>
+              <span className={s.lead}>{calm.hero.lead}</span>{' '}
+              {/* a space between the lines, so the heading reads "…Bhutan weaves…" to screen readers and search */}
+              {calm.hero.title.map((line, i) => (
+                <span key={line} className={s.line}>
+                  {i > 0 && ' '}
+                  {line}
+                </span>
+              ))}
+            </h1>
+            <div className={s.actions}>
+              <CalmButton href={calm.hero.actions.primary.href} label={calm.hero.actions.primary.label} tone="dark" />
+              <CalmButton
+                href={calm.hero.actions.secondary.href}
+                label={calm.hero.actions.secondary.label}
+                tone="dark"
+                variant="outline"
+              />
+            </div>
+          </div>
         </div>
       </section>
 

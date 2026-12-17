@@ -16,8 +16,8 @@
 .list {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: space-between;
+  /* three equal columns: the lines (two sentences each since 17 Dec 2026) wrap inside them */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   /* more room between the three (17 Dec 2026) */
   gap: clamp(56px, 6vw, 120px);
   width: min(100%, 1260px);
@@ -67,7 +67,8 @@
   /* a pixel under the body size, and closer to its name (17 Dec 2026) */
   font-size: clamp(14px, calc(1vw - 1px), 16px);
   margin-top: calc(-1 * clamp(5px, 0.6vw, 9px));
-  white-space: nowrap;
+  max-width: 24em;
+  text-wrap: balance;
 }
 
 /* Motion v1: hidden until the entrance plays (only when JS runs and motion is allowed). */

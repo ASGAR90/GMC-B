@@ -116,7 +116,7 @@
     visibility: hidden;
   }
   :global(html.js) :global([data-motion='v1']) .ch {
-    color: #cfcdc9;
+    color: #a69f92;
   }
 }
 

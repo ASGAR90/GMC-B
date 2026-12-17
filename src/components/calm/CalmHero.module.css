@@ -85,11 +85,9 @@
     linear-gradient(0deg, rgb(16 13 10 / 0.55) 0%, rgb(16 13 10 / 0) 40%), rgb(16 13 10 / 0.22);
 }
 
-/* ── The name, set as on the home page's hero (hero/Hero.module.css), without its buttons: GELEPHU at full
-   display size, MINDFULNESS CITY beneath at three-eighths of it. Both scale from one size (--t), which follows
-   the width and is capped by the height for wide, short screens. ── */
+/* ── The words (feedback by section, 02 Hero, 17 Dec 2026): centred and balanced: "Welcome to" in the script,
+   the H1 in Lora capitals (the calm h1 level) on exactly two lines, then two buttons side by side. ── */
 .heading {
-  --t: clamp(52px, min(9.5vw, 12.5vh), 220px);
   position: absolute;
   left: 0;
   right: 0;
@@ -98,46 +96,41 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: 0;
   padding: 0 16px;
-  font-weight: 400;
   text-align: center;
 }
 
-.title,
-.subtitle {
-  display: block;
-  font-family: var(--font-big);
-  font-weight: 400;
-  /* a thin stroke in the text colour makes the letters a touch bolder */
-  -webkit-text-stroke: 0.022em currentColor;
-  paint-order: stroke fill;
-  text-transform: uppercase;
-}
-
-/* "Welcome to": the script lead-in, sized with the name and sitting just above it. */
-.lead {
-  composes: script from './type.module.css';
-  display: block;
-  font-size: calc(var(--t) * 0.3);
-  line-height: 1;
-  margin-bottom: calc(var(--t) * 0.06);
-  text-shadow: 0 2px 18px rgb(0 0 0 / 0.5);
-}
-
-.title {
-  font-size: var(--t);
-  line-height: 0.86;
-  letter-spacing: -0.012em;
+.h1 {
+  composes: h1 from './type.module.css';
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-shadow: 0 4px 40px rgb(0 0 0 / 0.35);
 }
 
-.subtitle {
-  font-size: calc(var(--t) * 0.375);
-  line-height: 1;
-  margin-top: calc(var(--t) * 0.14);
-  letter-spacing: 0.04em;
+/* one line each: the break after "Bhutan" holds on desktop */
+.line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* "Welcome to": the script lead-in, just above the title. */
+.lead {
+  composes: script from './type.module.css';
+  display: block;
+  margin-bottom: clamp(8px, 1.4vh, 16px);
+  text-transform: none;
+  letter-spacing: 0;
   text-shadow: 0 2px 18px rgb(0 0 0 / 0.5);
+}
+
+/* Two buttons side by side (CalmButton, cream over the film): filled, then outline. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(24px, 4.5vh, 44px);
 }
 
 /* Hidden until the loader goes (only when JS will animate it in). */
@@ -157,9 +150,9 @@
   }
 }
 
-/* Phones: the home page's phone size for the name. */
+/* Phones: the two title lines may wrap; the buttons stay side by side while they fit. */
 @media (max-width: 700px) {
-  .heading {
-    --t: clamp(48px, 15vw, 80px);
+  .line {
+    white-space: normal;
   }
 }

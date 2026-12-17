@@ -72,8 +72,8 @@
 
 /* The oval link: its loop sits around the words, so the words line up with the text's left edge */
 .oval {
-  margin-left: -34px;
-  color: var(--c-brown);
+  /* the calm button (CalmButton); it no longer needs the oval's padding pulled back to the text edge */
+  align-self: flex-start;
 }
 
 /* ——— FAQ: the heading held on the left, the numbered questions on the right ——— */
@@ -194,6 +194,299 @@
   opacity: 0.85;
 }
 
+/* ——— Footer, misty (feedback by section 14, 17 Dec 2026), after its working demo ———
+   The misty forest full bleed under a golden tone; the line, address and four link columns at the top; a hairline
+   row of socials, language and policies; drifting cloud in the open band and a white flock crossing; the city's name
+   along the bottom, then the copyright row. Layout, tone, cloud and birds as the demo; text at the calm footer's
+   sizes (the user's ask). */
+
+.mist {
+  /* the demo's default tone: golden */
+  --tone: 74, 54, 18;
+  --line: rgb(246 239 226 / 0.15);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  /* a full screen of footer once the blend above it has scrolled past */
+  min-height: calc(100vh + var(--rise));
+  min-height: calc(100svh + var(--rise));
+  overflow: hidden;
+  /* the height of the blend at its top, where the misty sky rises out of the white page (no band, no edge) */
+  --rise: clamp(180px, 30vh, 300px);
+  color: #f6efe2;
+}
+
+/* The picture, tone and cloud melt in from the white page over --rise on an eased curve (so no shaded band shows),
+   while the words start below it. */
+.mPhoto,
+.mist::before,
+.mClouds {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgb(0 0 0 / 0.02) calc(var(--rise) * 0.15),
+    rgb(0 0 0 / 0.08) calc(var(--rise) * 0.3),
+    rgb(0 0 0 / 0.2) calc(var(--rise) * 0.45),
+    rgb(0 0 0 / 0.4) calc(var(--rise) * 0.6),
+    rgb(0 0 0 / 0.65) calc(var(--rise) * 0.75),
+    rgb(0 0 0 / 0.88) calc(var(--rise) * 0.9),
+    #000 var(--rise)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgb(0 0 0 / 0.02) calc(var(--rise) * 0.15),
+    rgb(0 0 0 / 0.08) calc(var(--rise) * 0.3),
+    rgb(0 0 0 / 0.2) calc(var(--rise) * 0.45),
+    rgb(0 0 0 / 0.4) calc(var(--rise) * 0.6),
+    rgb(0 0 0 / 0.65) calc(var(--rise) * 0.75),
+    rgb(0 0 0 / 0.88) calc(var(--rise) * 0.9),
+    #000 var(--rise)
+  );
+}
+
+.mist a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mist ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mPhoto {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the dark tone over the photo, so the words stand out */
+.mist::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--tone), 0.72),
+    rgba(var(--tone), 0.45) 45%,
+    rgba(var(--tone), 0.85)
+  );
+}
+
+/* Drifting cloud, the demo's: soft banks of several white glows, blurred and screened over the forest */
+.mClouds {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mCloud {
+  position: absolute;
+  /* the demo's heights, measured on the footer's screen below the blend */
+  top: calc(var(--rise) + (100% - var(--rise)) * var(--top));
+  left: -45%;
+  aspect-ratio: 4 / 1;
+  background:
+    radial-gradient(28% 55% at 22% 60%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0) 70%),
+    radial-gradient(22% 70% at 40% 45%, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 70%),
+    radial-gradient(30% 60% at 60% 58%, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0) 72%),
+    radial-gradient(20% 50% at 78% 50%, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0) 70%),
+    radial-gradient(60% 40% at 50% 70%, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 75%);
+  filter: blur(13px);
+  mix-blend-mode: screen;
+  animation-name: m-drift, m-breathe;
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: normal, alternate;
+  will-change: transform;
+}
+
+.mCloud:nth-child(2n) {
+  animation-direction: normal, alternate-reverse;
+}
+
+.mCloud:nth-child(odd) {
+  scale: 1.2 0.9;
+}
+
+@keyframes m-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes m-breathe {
+  from {
+    opacity: var(--o1, 0.55);
+  }
+  to {
+    opacity: var(--o2, 0.95);
+  }
+}
+
+.mBirds {
+  position: absolute;
+  top: var(--rise);
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: calc(100% - var(--rise));
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mCloud {
+    animation: none;
+  }
+  /* the flock is SVG animation, which CSS cannot pause: it is left out */
+  .mBirds {
+    display: none;
+  }
+}
+
+/* the words sit over the tone, cloud and birds */
+.mTop,
+.mRule,
+.mName,
+.mBottom {
+  position: relative;
+  z-index: 3;
+}
+
+.mTop {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 40px;
+  /* below the blend, so the words always sit on the full tone */
+  padding: calc(var(--rise) + 40px) clamp(24px, 5vw, 72px) 0;
+}
+
+.mLead {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.mAddress {
+  composes: body from './type.module.css';
+  max-width: 320px;
+  opacity: 0.85;
+}
+
+.mCols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.mCols .groupTitle {
+  margin-bottom: 12px;
+  opacity: 0.65;
+}
+
+.mCols a {
+  display: block;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.mCols a:hover,
+.mCols a:focus-visible,
+.mRule a:hover,
+.mRule a:focus-visible {
+  opacity: 0.75;
+}
+
+/* the hairline row: socials, language, policies */
+.mRule {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 56px clamp(24px, 5vw, 72px) 0;
+  padding-top: 14px;
+  border-top: 1px solid rgb(246 239 226 / 0.3);
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.mRule ul {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.mRule li + li::before {
+  content: '\00b7';
+  margin: 0 0.4em;
+}
+
+.mRule a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* the GMC mark on top of the city's name, along the bottom */
+.mName {
+  display: grid;
+  justify-items: start;
+  gap: clamp(10px, 1.6vh, 16px);
+  margin-top: auto;
+  padding: 0 clamp(16px, 3vw, 48px) clamp(14px, 2vh, 22px);
+}
+
+/* the city's name, a quiet wordmark (at the calm footer's wordmark size) */
+.mWord {
+  margin: 0;
+  font-family: var(--font-big);
+  font-weight: 400;
+  font-size: clamp(26px, min(3.2vw, 6vh), 56px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.mBottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  /* more room under the last row (user, 17 Dec 2026), which lifts the mark and the name with it */
+  padding: 14px clamp(24px, 5vw, 72px) clamp(40px, 7vh, 64px);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+
+.mBottom p {
+  margin: 0;
+}
+
+@media (max-width: 860px) {
+  .mTop {
+    grid-template-columns: 1fr;
+  }
+  .mCols {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mWord {
+    white-space: normal;
+  }
+}
+
 /* ——— Footer: a white card standing behind the mountains (the user's reference, 16 Dec 2026) ———
    The picture spans the width at the footer's foot (--h is its height); the card rises from the page above it and
    runs down behind the mountains, which the front copy of the picture (cut along the ridge) lays over it. The
@@ -249,7 +542,7 @@
   position: relative;
 }
 
-.fCard a {
+.fCard a:not([data-variant]) {
   color: inherit;
   text-decoration: none;
 }
@@ -483,11 +776,13 @@
 
 /* ——— Woven by many hands: the heading left with the co-chief executives beside it, the board below ——— */
 
+/* The Authority (feedback by section 12, 17 Dec 2026): the words on the left in its lower half, the two co-chief
+   executives at top right, about twice their earlier size, each with a short quote. */
 .people {
   --cols: 5;
   --gap: clamp(16px, 1.8vw, 32px);
   display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   column-gap: var(--gap);
   row-gap: clamp(40px, 7vh, 80px);
   align-items: start;
@@ -495,7 +790,8 @@
 }
 
 .pHead {
-  grid-column: 1 / span 3;
+  grid-column: 1;
+  align-self: end;
   display: grid;
   justify-items: start;
   gap: clamp(12px, 1.4vw, 20px);
@@ -513,7 +809,19 @@
 }
 
 .pGroup[data-group='executive'] {
-  grid-column: 4 / span 2;
+  grid-column: 2;
+}
+
+/* the chair line breaks evenly, not with an orphan */
+.pHead > .kicker {
+  max-width: 26em;
+  text-wrap: balance;
+}
+
+/* In-section link: the secondary outline in the section's ink (as "See every project" in GMC City now) */
+.inkButton.inkButton[data-variant] {
+  --fill: var(--c-brown);
+  --hover: var(--c-brown);
 }
 
 .pGroup[data-group='board'] {
@@ -545,7 +853,7 @@
 
 /* Square portraits (no radius on calm cards), on a warm stone ground the white photo backdrops multiply into */
 .portrait {
-  aspect-ratio: 5 / 6;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   background: #ebe4d6;
 }
@@ -572,10 +880,45 @@
   line-height: 1.15;
 }
 
+.pGroup[data-group='executive'] .pName {
+  margin-top: 0.7em;
+  font-size: clamp(20px, 2vw, 30px);
+}
+
 .pRole {
   composes: meta from './type.module.css';
   margin-top: 0.5em;
   opacity: 0.7;
+}
+
+.pGroup[data-group='executive'] .pRole {
+  letter-spacing: 0.01em;
+  opacity: 0.8;
+}
+
+/* a short quote under each executive: a thin rule, the words in Lora Italic, a small source line */
+.pQuote {
+  margin: clamp(14px, 2vh, 20px) 0 0;
+  padding-top: clamp(14px, 2vh, 20px);
+  border-top: 1px solid var(--hair);
+}
+
+.pQuoteText {
+  margin: 0;
+}
+
+.pQuoteText p {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: clamp(15px, 1.25vw, 19px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.pSource {
+  composes: meta from './type.module.css';
+  margin-top: 0.8em;
+  opacity: 0.6;
 }
 
 @media (max-width: 1000px) {

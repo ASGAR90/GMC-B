@@ -1,0 +1,58 @@
+/* Hand-written changes to the top nav, on top of the precompiled Tailwind in nav.css (user, 17 Dec 2026).
+   CSS Modules are unlayered, so these win over nav.css's @layer utilities without !important. */
+
+/* Over light surfaces (and while a menu is open, when the bar turns white) the labels, icons, dots and bars take
+   the GMC logo's dark navy instead of black (#424a71, its darkest blue tiles, sampled from /hero/logo-color.png).
+   `html` makes this outrank nav.css's own [data-tone='light'] rule wherever the two load. */
+:global(html) .nav :global([data-bar][data-tone='light']) {
+  --fg: #424a71;
+  --fg-strong: #424a71;
+}
+
+/* The right group (Search • Experience GMC • Menu): closer together than Tailwind's gap-8 (32px). */
+.links {
+  gap: 20px;
+}
+
+/* The dots between them: the label colour at half strength, so they separate without standing out. Set on the
+   colour, not opacity, because the nav's entrance animates every [data-nav] item's opacity to 1. */
+/* The separators: small squares, not circles (user, 17 Dec 2026), at half the text colour. */
+.dot {
+  border-radius: 0;
+  background: color-mix(in srgb, currentColor 50%, transparent);
+}
+
+/* Menu's icon: the first calm nav's two bars, the lower one shorter, growing to full width on hover. Drawn in
+   the label's colour, so it follows the bar's white / dark tone like the other icons. */
+.bars {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  width: 24px;
+}
+
+.bars > span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: width 0.3s var(--ease-settle);
+}
+
+.bars > span:last-child {
+  width: 62%;
+}
+
+.menu:hover .bars > span:last-child,
+.menu:focus-visible .bars > span:last-child,
+.menu[aria-expanded='true'] .bars > span:last-child {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars > span {
+    transition: none;
+  }
+}

@@ -16,7 +16,7 @@
   /* clip, not hidden: hidden would make this a scroll box and stop the stage from holding */
   overflow: clip;
   color: var(--ink);
-  font-family: var(--font-thread-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* The screen itself, held still while the section's extra length scrolls past. */
@@ -105,42 +105,37 @@
   }
 }
 
-/* The title, then the five paths three over two. */
+/* The title, then the five paths three over two. Text in the calm type levels (type.module.css), with the
+   sectors' heading gaps, so it reads like the rest of the page (user, 17 Dec 2026). */
 .layout {
   position: relative;
   width: min(84vw, 1440px);
 }
 
 .head {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
-/* the calm lead-in, in Lora Italic */
 .script {
-  margin: 0;
-  font-family: var(--font-big);
-  font-style: italic;
-  font-size: clamp(18px, 1.4vw, 26px);
-  line-height: 1.1;
-  opacity: 0.9;
+  composes: script from './type.module.css';
 }
 
+/* Two lines (feedback by section 11), at the H2 size every calm section title uses (user, 17 Dec 2026). */
 .title {
-  margin: 0;
-  font-family: var(--font-thread-display), Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(32px, 3.6vw, 72px);
-  line-height: 1;
-  text-transform: uppercase;
+  composes: h2 from './type.module.css';
+  margin-top: clamp(10px, 1.6vh, 20px);
+}
+
+.titleLine {
+  display: block;
 }
 
 .body {
-  margin: 0;
-  font-size: clamp(13px, 0.95vw, 17px);
-  line-height: 1.5;
-  opacity: 0.8;
+  composes: body from './type.module.css';
+  max-width: 26em;
+  margin-top: clamp(12px, 2vh, 24px);
 }
 
 /* One joined grid: hairline dividers, no gaps, square corners. */
@@ -157,17 +152,19 @@
   margin: -1px 0 0 -1px;
 }
 
-/* A light cream-white glass with black words (user, 16 Dec 2026), the poppies blurred through it. */
+/* A light cream-white glass (user, 16 Dec 2026), the poppies blurred through it; words in the section's ink. */
+/* Taller (user, 17 Dec 2026): the name and its line together at the top, the link set apart at the bottom. */
 .card {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 1.4vw;
-  border: 1px solid rgb(0 0 0 / 0.12);
+  min-height: clamp(150px, 24vh, 220px);
+  padding: clamp(18px, 1.6vw, 28px);
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
   background: rgb(251 248 238 / 0.72);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  color: #000;
+  color: var(--ink);
   text-decoration: none;
   transition: background-color 0.3s ease;
 }
@@ -178,42 +175,42 @@
 }
 
 .card:focus-visible {
-  outline: 1px solid #000;
+  outline: 1px solid currentColor;
   outline-offset: -8px;
 }
 
+/* card titles: Lora capitals at the sectors' card-title size */
 .name {
   margin: 0;
-  font-family: var(--font-thread-display), Georgia, serif;
+  font-family: var(--font-big);
   font-weight: 400;
-  font-size: clamp(20px, 1.7vw, 34px);
-  line-height: 1.1;
+  font-size: clamp(20px, 1.55vw, 26px);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  -webkit-text-stroke: 0.5px currentColor;
 }
 
 .words {
-  display: grid;
-  justify-items: start;
-  gap: 2vh;
-  margin-top: 8px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 6px;
 }
 
 .text {
-  max-width: 32ch;
-  font-size: clamp(12px, 0.85vw, 15px);
-  line-height: 1.55;
-  opacity: 0.8;
+  composes: body from './type.module.css';
+  max-width: 26em;
+  font-size: clamp(14px, 0.9vw, 15px);
 }
 
 .cta {
+  composes: label from './type.module.css';
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #000;
+  margin-top: auto;
+  padding-top: clamp(24px, 3.6vh, 40px);
 }
 
 .arrow {

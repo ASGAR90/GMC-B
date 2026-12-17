@@ -6,11 +6,10 @@
  * links (calm.thread in src/content/home.ts). Replaces GMC-V2's CalmThread on every sync.
  * Kept from GMC-V2's CalmThread: the held screen, the even hand-off from the sectors (the backdrop on CalmInvest's
  * held ground), the entrance, and the poppies' loading (threadPoppies.ts, quality tiers).
- * From version 1: the blue poppies and rising bubbles, the blue glass cards three over two, Belleza and Belanosima.
- * The ground is the calm cream, not version 1's blue gradient (user, 16 Dec 2026). Not brought over: V1's torn top edge (the calm hand-off is an even fade, no edge).
+ * From version 1: the blue poppies (a few, 17 Dec 2026) and rising bubbles, the glass cards three over two. The text
+ * is in the calm type levels (type.module.css), not version 1's Belleza and Belanosima (user, 17 Dec 2026).
+ * The ground is the sectors' white with the contour map (user, 17 Dec 2026; before that the calm cream). Not brought over: V1's torn top edge (the calm hand-off is an even fade, no edge).
  */
-import { Belanosima } from 'next/font/google'
-import localFont from 'next/font/local'
 import { useEffect, useRef } from 'react'
 
 import { calm } from '@/content/home'
@@ -20,15 +19,10 @@ import { QUALITY, useExperience } from '@/lib/store'
 import s from './CalmThread.module.css'
 import { setTone } from './tone'
 
-const belleza = localFont({
-  src: '../../styles/fonts/Belleza-Regular.ttf',
-  variable: '--font-thread-display',
-  display: 'swap',
-  fallback: ['Georgia', 'serif'],
-})
-const belanosima = Belanosima({ variable: '--font-thread-sans', subsets: ['latin'], weight: '400' })
-
 const thread = calm.thread
+
+/** The rising bubble rings from version 1: hidden (user, 17 Dec 2026); set true to bring them back. */
+const SHOW_BUBBLES = false
 
 /** Small bubble rings rising at their own pace; deterministic so server and client agree. */
 const BUBBLES = Array.from({ length: 16 }, (_, i) => ({
@@ -73,8 +67,8 @@ export function CalmThread() {
       void import('./threadPoppies').then(({ createPoppies }) => {
         if (disposed) return
         scene = createPoppies(el, {
-          // version 1's count and size
-          count: window.innerWidth < 768 ? 7 : 14,
+          // just a few, kept to the sides (user, 17 Dec 2026; version 1 had 14, 7 on phones)
+          count: window.innerWidth < 768 ? 3 : 5,
           reduced,
           maxDpr: q.dpr[1],
           antialias: q.antialias,
@@ -111,13 +105,10 @@ export function CalmThread() {
       const section = root.current
       if (!section) return
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const backdrop = document.querySelector<HTMLElement>('[data-thread-backdrop]')
-      const leaving = document.querySelector<HTMLElement>('[data-thread-leave]')
 
-      // The calm hand-off: the sectors' contents fade out while the held ground turns evenly from white to the
-      // cream (the backdrop sits on that held ground, so no edge crosses the screen); then the words and cards come
-      // in on it. Back the same way.
-      if (still && backdrop) gsap.set(backdrop, { autoAlpha: 1 })
+      // The hand-off (user, 17 Dec 2026): one ground for both, the sectors' white with the contour map. The
+      // sectors simply scroll away and this section's words and cards come up on that same ground (no cream
+      // backdrop, no fade-out of the sectors any more).
       if (still) {
         ScrollTrigger.create({
           trigger: section,
@@ -128,19 +119,6 @@ export function CalmThread() {
         })
         return
       }
-      const span = { trigger: section, start: 'top 95%', end: 'top 35%', scrub: 0.6, refreshPriority: -1 }
-      if (backdrop) gsap.fromTo(backdrop, { autoAlpha: 0 }, { autoAlpha: 1, ease: 'none', scrollTrigger: span })
-      if (leaving)
-        gsap.fromTo(
-          leaving,
-          { autoAlpha: 1 },
-          {
-            autoAlpha: 0,
-            ease: 'none',
-            immediateRender: false,
-            scrollTrigger: { ...span, end: 'top 60%' },
-          },
-        )
 
       ScrollTrigger.create({
         trigger: section,
@@ -152,19 +130,34 @@ export function CalmThread() {
         onKill: () => setTone('calmNav', null),
       })
 
-      // The entrance, tied to the scroll and overlapping the sectors' fade-out (user, 16 Dec 2026: "make the
-      // section transition smoother"), so the screen is never left empty between the two: the heading lines, then
-      // the cards, rise in while the sectors are still leaving.
+      // The entrance, tied to the scroll as the section comes up: the heading lines, then the cards, rise in;
+      // the poppies float in once the section has appeared (user, 17 Dec 2026).
       const q = gsap.utils.selector(root)
       gsap
         .timeline({
           defaults: { ease: 'power1.out' },
-          scrollTrigger: { trigger: section, start: 'top 80%', end: 'top 15%', scrub: 0.8, refreshPriority: -1 },
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 80%',
+            end: 'top 15%',
+            scrub: 0.8,
+            refreshPriority: -1,
+          },
         })
-        .fromTo(q(`.${s.head} > *`), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, stagger: 0.15 }, 0)
-        .fromTo(q(`.${s.path}`), { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, stagger: 0.12 }, 0.35)
-        // the poppies come in with the words instead of before them
-        .fromTo(q(`.${s.poppies}, .${s.bubbles}`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.2 }, 0)
+        .fromTo(
+          q(`.${s.head} > *`),
+          { y: 40, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 1, stagger: 0.15 },
+          0,
+        )
+        .fromTo(
+          q(`.${s.path}`),
+          { y: 60, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 1, stagger: 0.12 },
+          0.35,
+        )
+        // the poppies after the words and cards
+        .fromTo(q(`.${s.poppies}, .${s.bubbles}`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 1.3)
     },
     { scope: root },
   )
@@ -172,7 +165,7 @@ export function CalmThread() {
   return (
     <section
       ref={root}
-      className={`${s.thread} ${belleza.variable} ${belanosima.variable}`}
+      className={s.thread}
       aria-labelledby="calm-thread-title"
       data-tone="light"
       // the close of the page (CalmClosing) fades this out as it arrives
@@ -182,21 +175,34 @@ export function CalmThread() {
       <div className={s.stage}>
         {/* Bhutan's national flower, the blue poppy, floating behind the cards (three.js) */}
         <canvas ref={canvas} className={s.poppies} aria-hidden />
-        <div className={s.bubbles} aria-hidden>
-          {BUBBLES.map((b, i) => (
-            <span
-              key={i}
-              className={s.bubble}
-              style={{ left: b.left, width: b.size, height: b.size, animationDuration: b.duration, animationDelay: b.delay }}
-            />
-          ))}
-        </div>
+        {SHOW_BUBBLES && (
+          <div className={s.bubbles} aria-hidden>
+            {BUBBLES.map((b, i) => (
+              <span
+                key={i}
+                className={s.bubble}
+                style={{
+                  left: b.left,
+                  width: b.size,
+                  height: b.size,
+                  animationDuration: b.duration,
+                  animationDelay: b.delay,
+                }}
+              />
+            ))}
+          </div>
+        )}
 
         <div className={s.layout}>
           <header className={s.head}>
             <p className={s.script}>{thread.script}</p>
             <h2 id="calm-thread-title" className={s.title}>
-              {thread.title}
+              {thread.title.map((line, i) => (
+                <span key={line} className={s.titleLine}>
+                  {i > 0 && ' '}
+                  {line}
+                </span>
+              ))}
             </h2>
             <p className={s.body}>{thread.body}</p>
           </header>
@@ -226,7 +232,8 @@ export function CalmThread() {
   )
 }
 
-/** The calm cream (user, 16 Dec 2026), on the investor section's held ground (see CalmInvest's backdrop). */
+/** The calm cream (user, 16 Dec 2026), on the investor section's held ground (see CalmInvest's backdrop). Not used
+ *  on /calm since 17 Dec 2026 (the section sits on the white ground); kept to bring back. */
 export function CalmThreadBackdrop() {
   return <div className={s.backdrop} data-thread-backdrop data-tone="light" aria-hidden />
 }

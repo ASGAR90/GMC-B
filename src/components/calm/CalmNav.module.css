@@ -19,10 +19,15 @@
     opacity 0.6s var(--ease-settle);
 }
 
-/* The calm version's accent lines ("Welcome to", "The", "Mindful", …) are Lora Italic, not the Parisienne script
-   of the home page (user, 17 Dec 2026). Set on the page root while the calm nav is mounted, so the home page
-   keeps its own. Lora needs no hairline stroke to hold its weight. */
-:global(html):has(.nav) {
+/* The calm version's accent lines ("Welcome to", "The", "Mindful", …), preloader to footer, are Lora Italic, not
+   the Parisienne script of the old home page (user, 17 Dec 2026). Set on the page root while CalmNav is mounted,
+   by its wrapper (.calm, which adds no box), so it holds whichever nav CalmNav shows. Lora needs no hairline
+   stroke to hold its weight. */
+.calm {
+  display: contents;
+}
+
+:global(html):has(.calm) {
   --font-script: var(--font-lora-italic), Georgia, serif;
   --script-weight: 0 transparent;
 }

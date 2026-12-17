@@ -8,6 +8,9 @@
   height: 100svh;
   min-height: 560px;
   overflow: hidden;
+  /* the map's ground (and its markers' fill) in the masterplan card's burgundy, so the card opens straight into
+     it (feedback by section, 08 and 09: "the same switch drives both sections"; user, 17 Dec 2026) */
+  --c-terra: #82303c;
   background: var(--c-terra);
   color: var(--c-hero-text);
   font-family: var(--font-sans);

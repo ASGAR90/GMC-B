@@ -10,7 +10,7 @@ import { CalmMasterplan } from '@/components/calm/CalmMasterplan'
 import { CalmMark } from '@/components/calm/CalmMark'
 import { CalmNav } from '@/components/calm/CalmNav'
 import { CalmPillars } from '@/components/calm/CalmPillars'
-import { CalmThread, CalmThreadBackdrop } from '@/components/calm/CalmThread'
+import { CalmThread } from '@/components/calm/CalmThread'
 import { CalmVision } from '@/components/calm/CalmVision'
 import { CalmWelcome } from '@/components/calm/CalmWelcome'
 import { motionFrom } from '@/components/calm/motion'
@@ -72,8 +72,9 @@ export default async function Calm({
           </CalmMasterplan>
           {/* The previous design's investor section (17 Dec 2026): the numbers rise over the districts' last
             screen, then the eight priority sectors. */}
-          <CalmInvest backdrop={<CalmThreadBackdrop />}>
-            {/* "Your thread starts here" (16 Dec 2026), on the sectors' shared white ground */}
+          <CalmInvest>
+            {/* "Your thread starts here" (16 Dec 2026), on the sectors' shared white ground with the contour map (no
+                cream of its own since 17 Dec 2026: the sectors scroll away and it comes up on the same ground) */}
             <CalmThread />
             {/* The main site's last sections (Zhabtog volunteers, FAQ, footer) in the calm guidelines, on the same
                 held ground: to be changed later (16 Dec 2026) */}

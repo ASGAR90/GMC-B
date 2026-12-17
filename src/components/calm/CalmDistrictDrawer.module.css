@@ -305,14 +305,14 @@
   }
 }
 
-/* ── The oval link at the foot (CalmAct2's .cta), and a quieter one under it ── */
+/* ── The calm button at the foot (CalmButton), and a quieter link under it ── */
 .foot {
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 14px var(--pad) calc(var(--pad) - 6px);
+  gap: 10px;
+  padding: 18px var(--pad) calc(var(--pad) - 6px);
 }
 
 .more {

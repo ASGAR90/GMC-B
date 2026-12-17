@@ -210,9 +210,13 @@ export function createPoppies(
     flowers.forEach((f, i) => {
       const z = rnd(-6, 2)
       const scale = (camera.position.z - z) / camera.position.z
-      const edge = i % 4 !== 0
+      // a few flowers all keep to the sides; a crowd lets every fourth drift across the middle
+      const edge = flowers.length < 8 || i % 4 !== 0
       const side = i % 2 ? 1 : -1
-      const x = edge ? side * rnd(0.55, 1.05) * halfW * scale : rnd(-0.9, 0.9) * halfW * scale
+      // a few keep to the outer edges, clear of the left-aligned heading and the cards
+      // (pushed further out 17 Dec 2026: at 0.8 they sat over the heading, which starts at 0.84 of the half width)
+      const out = flowers.length < 8 ? 0.95 : 0.55
+      const x = edge ? side * rnd(out, 1.12) * halfW * scale : rnd(-0.9, 0.9) * halfW * scale
       f.home.set(x, rnd(-1, 1) * halfH * scale, z)
     })
   }

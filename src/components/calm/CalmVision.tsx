@@ -6,6 +6,7 @@ import { vision } from '@/content/home'
 import { gsap, useGSAP } from '@/lib/gsap'
 
 import { drawTopo } from '../intro/topo'
+import { CalmButton } from './CalmButton'
 import { cls } from './cls'
 import type { Motion } from './motion'
 import { darkWhile } from './tone'
@@ -147,23 +148,7 @@ export function CalmVision({ motion = 'v1' }: { motion?: Motion }) {
           </blockquote>
           <p className={s.attribution}>{vision.attribution}</p>
           {/* The words inside a hand-drawn open loop (after the user's reference); it eases smaller on hover. */}
-          <a className={s.cta} href={vision.cta.href}>
-            <span className={s.ctaInner}>
-              <svg
-                className={s.loop}
-                viewBox="0 0 280 100"
-                fill="none"
-                preserveAspectRatio="none"
-                aria-hidden
-              >
-                <path
-                  d="M142 7 C62 11 5 31 7 58 C9 85 88 97 158 92 C228 87 277 64 274 43 C271 27 233 19 196 17"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </svg>
-              <span className={s.ctaText}>{vision.cta.label}</span>
-            </span>
-          </a>
+          <CalmButton href={vision.cta.href} label={vision.cta.label} className={s.cta} />
         </div>
       </div>
     </section>

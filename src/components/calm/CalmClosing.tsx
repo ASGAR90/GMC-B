@@ -70,12 +70,13 @@ export function CalmClosing() {
             autoAlpha: 0,
             ease: 'none',
             immediateRender: false,
-            // in place, over the last part of its rest (while its screen is still held), before it scrolls away
+            // as it scrolls away, while the Authority comes up under it (was: in place before it moved, which left
+            // most of a screen empty; user, 17 Dec 2026)
             scrollTrigger: {
               trigger: thread,
-              // phones do not hold it (it is taller than their screen): there it fades once it has been read
-              start: () => (narrow() ? 'bottom 60%' : 'bottom bottom+=280'),
-              end: () => (narrow() ? 'bottom 25%' : 'bottom bottom'),
+              // phones: once it has been read
+              start: () => (narrow() ? 'bottom 60%' : 'bottom 90%'),
+              end: () => (narrow() ? 'bottom 25%' : 'bottom 40%'),
               scrub: 0.6,
               refreshPriority: -1,
             },
@@ -113,7 +114,8 @@ export function CalmClosing() {
           0.1,
         )
       }
-      enter(q(`.${s.pHead}`)[0], q(`.${s.pHead} > *`), [], 'top 85%')
+      // as soon as it shows at the bottom, so it is already coming in while "Take part" fades (no empty screen)
+      enter(q(`.${s.pHead}`)[0], q(`.${s.pHead} > *`), [], 'top bottom')
       // each group: its name, then the portraits one after another
       q(`.${s.pGroup}`).forEach((g) =>
         enter(

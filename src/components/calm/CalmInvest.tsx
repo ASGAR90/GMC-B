@@ -94,8 +94,8 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
           {
             autoAlpha: 1,
             ease: 'power1.inOut',
-            // after the districts' contents have gone and their ground has turned
-            scrollTrigger: { trigger: statsBlock, start: 'top 40%', end: 'top top', scrub: 0.6 },
+            // overlapping the districts' fade-out, so no screen is left empty in between (user, 17 Dec 2026)
+            scrollTrigger: { trigger: statsBlock, start: 'top 75%', end: 'top 20%', scrub: 0.6 },
           },
         )
         // Landed: the whole 3 × 3 fits one screen. The shared ground comes on, the grid holds LANDING.hold

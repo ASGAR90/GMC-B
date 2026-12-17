@@ -14,11 +14,12 @@ import { Roboto } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import { type MouseEvent, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 import { Icon } from "./Icon";
+import { MapOverlay } from "./MapOverlay";
 import { AboutMenu, GlobalMenu } from "./NavMenus";
 
 // Menus only. Inter and Lora come from GMC-B's own fonts (src/styles/fonts.ts).
@@ -27,7 +28,7 @@ const roboto = Roboto({ variable: "--font-roboto-face", subsets: ["latin"], weig
 const stroke = { WebkitTextStroke: "0.5px currentColor" };
 // All header labels share one style: Inter 14px medium, --fg, the same 0.5px stroke.
 type Menu = "about" | "menu" | null;
-type Toggle = (which: Exclude<Menu, null>, e: React.MouseEvent<HTMLButtonElement>) => void;
+type Toggle = (which: Exclude<Menu, null>, e: MouseEvent<HTMLButtonElement>) => void;
 
 // The sticky bar's glass, shared with the top header on GMC-B.
 const glass =
@@ -127,6 +128,19 @@ export function Header() {
   const pathname = usePathname();
   const lenis = useLenis();
   const [menu, setMenu] = useState<Menu>(null);
+  // the 3D map, full screen under the nav (MapOverlay)
+  const [map, setMap] = useState(false);
+  const mapOpener = useRef<HTMLButtonElement | null>(null);
+  const showBar = useRef<(on: boolean) => void>(() => {});
+  const openMap = (e: MouseEvent<HTMLButtonElement>) => {
+    mapOpener.current = e.currentTarget;
+    setMenu(null);
+    setMap(true);
+  };
+  const closeMap = () => {
+    setMap(false);
+    mapOpener.current?.focus({ preventScroll: true });
+  };
   // Full-page layout: one setting for both menus, kept until switched back, across closing, reopening and reloads.
   const full = useSyncExternalStore(onFullChange, readFull, () => false);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -135,21 +149,32 @@ export function Header() {
     setMenu((m) => (m === which ? null : which));
   };
 
-  // Escape closes and hands focus back to the button that opened it.
+  // Page scroll stays frozen while a menu or the map is open.
+  const locked = menu !== null || map;
   useEffect(() => {
-    if (!menu) return;
+    if (!locked) return;
     lockScroll(lenis, true);
+    return () => lockScroll(lenis, false);
+  }, [locked, lenis]);
+
+  // Escape closes the open menu (handing focus back to its button), else the map. Keys pressed inside the map's
+  // iframe never reach this page, so there Escape stays the map's own (stepping back out of a landmark).
+  useEffect(() => {
+    if (!menu && !map) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      setMenu(null);
-      opener.current?.focus();
+      if (menu) {
+        setMenu(null);
+        opener.current?.focus();
+      } else closeMap();
     };
     addEventListener("keydown", onKey);
-    return () => {
-      removeEventListener("keydown", onKey);
-      lockScroll(lenis, false);
-    };
-  }, [menu, lenis]);
+    return () => removeEventListener("keydown", onKey);
+  }, [menu, map]);
+
+  // While the map is open the sticky bar is shown over it, wherever the page was scrolled to; on close it follows
+  // the scroll position again.
+  useEffect(() => showBar.current(map), [map]);
 
   useGSAP(
     () => {
@@ -178,6 +203,8 @@ export function Header() {
     };
     gsap.set(el, { yPercent: -100, autoAlpha: 0 });
     let st: ScrollTrigger | undefined;
+    // the map (above) shows the bar; on close, back to what the scroll position says
+    showBar.current = (on) => show(on || (!!st && st.scroll() > st.start));
     // Next frame: the page's own pins (created after this layout effect) must exist before positions are measured.
     const id = requestAnimationFrame(() => {
       const after = document.querySelector<HTMLElement>("[data-nav-after]");
@@ -221,7 +248,7 @@ export function Header() {
 
         <Logo priority />
 
-        <Links menu={menu} toggle={toggle} />
+        <Links menu={menu} toggle={toggle} map={map} onMap={openMap} onCloseMap={closeMap} />
       </header>
 
       {/* Sticky bar (Figma 197:7292, logo from 220:7668): no pattern, clear glass, and the pill without its outline. */}
@@ -233,12 +260,13 @@ export function Header() {
           // A web approximation of liquid glass, not Apple's material: 1% white over a 30px blur of the page, with a
           // light line along the top edge and a fainter one along the bottom. No saturation boost: it made the bar
           // a brighter colour than the page behind it. Solid while a full-page menu hangs from it.
-          background: menu ? "#ffffff" : "rgb(255 255 255 / 0.01)",
+          // Over the 3D map a light dark tint, so its white words read on the map's pale haze and cream loading screen.
+          background: menu ? "#ffffff" : map ? "rgb(28 22 16 / 0.28)" : "rgb(255 255 255 / 0.01)",
         }}
       >
         <About className="border-transparent" menu={menu} toggle={toggle} />
         <Logo small />
-        <Links menu={menu} toggle={toggle} />
+        <Links menu={menu} toggle={toggle} map={map} onMap={openMap} onCloseMap={closeMap} />
       </div>
 
       {/* Click-away scrim: dims the page while a menu is open. */}
@@ -252,6 +280,7 @@ export function Header() {
         <AboutMenu id="menu-about" open={menu === "about"} onClose={() => setMenu(null)} full={full} onFull={setFull} />
         <GlobalMenu id="menu-menu" open={menu === "menu"} onClose={() => setMenu(null)} full={full} onFull={setFull} />
       </div>
+      <MapOverlay open={map} onClose={closeMap} />
     </div>
   );
 }
@@ -300,17 +329,37 @@ function About({ className, menu, toggle }: { className: string; menu: Menu; tog
   );
 }
 
-function Links({ menu, toggle }: { menu: Menu; toggle: Toggle }) {
+function Links({
+  menu,
+  toggle,
+  map,
+  onMap,
+  onCloseMap,
+}: {
+  menu: Menu;
+  toggle: Toggle;
+  map: boolean;
+  onMap: (e: MouseEvent<HTMLButtonElement>) => void;
+  onCloseMap: () => void;
+}) {
   return (
     <nav aria-label="Primary" className="relative ml-auto flex items-center gap-8">
       <button data-nav type="button" aria-label="Search" className="flex items-center" style={stroke}>
         <Icon name="search" />
       </button>
       <span data-nav aria-hidden className="size-[5px] rounded-full bg-current max-lg:hidden" />
-      <a data-nav href="#experience" className="flex items-center gap-[3px] font-medium max-lg:hidden" style={stroke}>
+      <button
+        data-nav
+        type="button"
+        aria-expanded={map}
+        aria-controls="experience-map"
+        onClick={(e) => (map ? onCloseMap() : onMap(e))}
+        className="flex items-center gap-[3px] font-medium max-lg:hidden"
+        style={stroke}
+      >
         <Icon name="experience" />
         Experience GMC
-      </a>
+      </button>
       <span data-nav aria-hidden className="size-[5px] rounded-full bg-current max-lg:hidden" />
       <button
         data-nav

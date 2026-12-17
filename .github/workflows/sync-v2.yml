@@ -36,11 +36,9 @@ jobs:
           git fetch -q https://github.com/TasmirShihab/GMC-V2.git main:v2
           v2=$(git rev-parse v2)
           git fetch -q "$here" dev:dev main:main
-          # overlay/ on main holds GMC-B-only files (the /moodboard page) laid over GMC-V2 on every sync.
-          ov=$(git rev-parse main:overlay)
-          msg=$(git log -1 --format=%B dev)
-          if grep -qx "Synced-From: $v2" <<<"$msg" && grep -qx "Overlay: $ov" <<<"$msg"; then
-            echo "Already live: GMC-V2 $v2, overlay $ov"; exit 0
+          # GMC-V2 is the one project repo (17 Dec 2026): dev is its main plus the static-export patch, nothing else.
+          if git log -1 --format=%B dev | grep -qx "Synced-From: $v2"; then
+            echo "Already live: GMC-V2 $v2"; exit 0
           fi
 
           git checkout -q -B sync v2
@@ -61,17 +59,7 @@ jobs:
           PY
             git add "$page"
           fi
-          # The overlay replaces GMC-V2's two headers (the `final` top nav) and its thread section (version 1's blue
-          # design). If GMC-V2 moves or renames them, the change would silently stop showing: fail instead.
-          for f in src/components/hero/Header.tsx src/components/calm/CalmNav.tsx src/components/calm/CalmThread.tsx; do
-            [ -f "$f" ] || { echo "GMC-V2 no longer has $f: update overlay/ (the top nav replaces it)"; exit 1; }
-          done
-          # /invest (overlay) reuses the calm footer, which GMC-V2 keeps private to CalmClosing: export it.
-          f=src/components/calm/CalmClosing.tsx
-          grep -Eq '^(export )?function CalmFooter\(\)' "$f" || { echo "GMC-V2's $f no longer has CalmFooter: update overlay/ (/invest uses it)"; exit 1; }
-          sed -i 's/^function CalmFooter()/export function CalmFooter()/' "$f"
-          git archive main overlay | tar -x --strip-components=1
           git add -A
-          git commit -q --allow-empty -m "Sync from GMC-V2 (static-export patch for /calm, plus overlay/)" -m "Synced-From: $v2" -m "Overlay: $ov"
+          git commit -q --allow-empty -m "Sync from GMC-V2 (static-export patch for /calm)" -m "Synced-From: $v2"
           git push -q --force "$here" sync:dev
           echo "Pushed GMC-V2 $v2 to dev"

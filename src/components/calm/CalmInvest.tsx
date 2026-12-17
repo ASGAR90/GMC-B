@@ -12,6 +12,9 @@ import { CalmButton } from './CalmButton'
 import s from './CalmInvest.module.css'
 import { darkWhile } from './tone'
 
+/** Wide screens with motion: the sectors as opening strips. */
+const STRIPS = '(min-width: 1001px) and (prefers-reduced-motion: no-preference)'
+
 function Arrow({ dir }: { dir: 'prev' | 'next' }) {
   return (
     <svg
@@ -45,7 +48,6 @@ function Arrow({ dir }: { dir: 'prev' | 'next' }) {
  * Heading block in the calm type levels (script, H3, H2, body) and the calm oval link instead of the pill button.
  * Content: `invest` in content/home.ts, shared with the home page.
  */
-const pad = (n: number) => String(n).padStart(2, '0')
 
 export function CalmInvest({ children, backdrop }: { children?: ReactNode; backdrop?: ReactNode }) {
   const root = useRef<HTMLElement>(null)
@@ -130,7 +132,10 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
       const prev = q(`.${s.prev}`)[0] as HTMLButtonElement
       const next = q(`.${s.next}`)[0] as HTMLButtonElement
       const perView = () => Number(getComputedStyle(track).getPropertyValue('--per')) || 4
-      const pages = () => Math.max(1, Math.ceil(cards.length / perView()))
+      // Strips (user, 17 Dec 2026, feedback 10's demo): on wide screens the eight cards sit side by side as strips
+      // and one opens at a time, so there is no paging.
+      const strips = () => window.matchMedia(STRIPS).matches
+      const pages = () => (strips() ? 1 : Math.max(1, Math.ceil(cards.length / perView())))
       let page = -1
 
       // Phones (one card a page): the row is a sideways slider instead. It is swiped (native scroll with
@@ -228,19 +233,66 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
         if (lenisRef.current) lenisRef.current.scrollTo(y, { duration: 1 })
         else window.scrollTo({ top: y, behavior: 'smooth' })
       }
-      const onPrev = () => step(-1)
-      const onNext = () => step(1)
+      // Strips: hover, click or the arrow keys open one; Prev / Next step through them.
+      let open = 0
+      const openAt = (k: number) => {
+        open = (k + cards.length) % cards.length
+        cards.forEach((c, i) => (c.dataset.on = i === open ? 'true' : 'false'))
+      }
+      // The first strip is open by default; hovering opens another for as long as the pointer stays, a click keeps
+      // it open (user, 17 Dec 2026).
+      let picked = 0
+      openAt(0)
+      const onLeave = () => strips() && openAt(picked)
+      win.addEventListener('mouseleave', onLeave)
+      cards.forEach((c, i) => {
+        c.tabIndex = 0
+        c.addEventListener('mouseenter', () => strips() && openAt(i))
+        c.addEventListener('click', () => {
+          if (!strips()) return
+          picked = i
+          openAt(i)
+        })
+        c.addEventListener('focus', () => strips() && openAt(i))
+      })
+      const onKey = (e: KeyboardEvent) => {
+        if (!strips() || !win.contains(document.activeElement)) return
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault()
+          openAt(open + (e.key === 'ArrowRight' ? 1 : -1))
+          picked = open
+          cards[open]?.focus({ preventScroll: true })
+        }
+      }
+      window.addEventListener('keydown', onKey)
+      const onPrev = () => (strips() ? openAt(open - 1) : step(-1))
+      const onNext = () => (strips() ? openAt(open + 1) : step(1))
       prev.addEventListener('click', onPrev)
       next.addEventListener('click', onNext)
 
       // The nav and line mark turn dark over the white, from when the districts have half turned to it to the
       // end of the section (the sectors are on the same white). Made after both pins, so the section's end is
       // measured with their scroll lengths in it.
+      // The sectors on the demo's golden brown (user, 17 Dec 2026), with the contour map in light lines over it,
+      // drawn twice over so the faint lines read on the dark gold.
+      const gold = q(`.${s.goldTopo}`)[0] as HTMLCanvasElement | undefined
+      const drawGold = () => {
+        if (!gold) return
+        const r = gold.getBoundingClientRect()
+        drawTopo(gold, r.width, r.height, '244, 239, 225')
+        gold.getContext('2d')?.drawImage(gold, 0, 0)
+      }
+      drawGold()
+      window.addEventListener('resize', drawGold)
+
       darkWhile(el, 'calmNav', reduced ? 'top top+=40' : 'top 50%', 'bottom top+=40')
       darkWhile(el, 'calmMark', reduced ? 'top bottom-=60' : 'top 50%', 'bottom bottom-=60')
 
       return () => {
         window.removeEventListener('resize', draw)
+        window.removeEventListener('keydown', onKey)
+        window.removeEventListener('resize', drawGold)
+        win.removeEventListener('mouseleave', onLeave)
         prev.removeEventListener('click', onPrev)
         next.removeEventListener('click', onNext)
         win.removeEventListener('scroll', onSwipe)
@@ -311,6 +363,7 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
       {/* 2 · The eight sectors */}
       {/* data-thread-leave: the section after fades these out as it arrives (the calm hand-off) */}
       <div className={s.sectors} data-thread-leave>
+        <canvas className={s.goldTopo} aria-hidden />
         <header className={s.head}>
           {/* one Lora Italic line (user, 16 Dec 2026): "Opportunities for investors" */}
           <p className={s.script}>
@@ -338,11 +391,8 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
                 <li key={it.name} className={s.card}>
                   <div className={s.cardWords}>
                     <p className={s.cardMeta}>
-                      <span className={s.cardMarks} aria-hidden>
-                        <i />
-                        <i />
-                      </span>
-                      {pad(i + 1)} / {pad(sectors.items.length)}
+                      {/* one plain number (user, 17 Dec 2026) */}
+                      {i + 1}
                     </p>
                     <h3 className={s.cardTitle}>{it.name}</h3>
                     <span className={s.cardRule} aria-hidden />

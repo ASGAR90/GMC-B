@@ -18,6 +18,22 @@ const RING = 15
 const HOLD = 0.35
 
 const pad = (n: number) => String(n).padStart(2, '0')
+/** Splits a district name into two lines at the word break closest to its middle. */
+function twoLines(name: string): [string, string] {
+  const words = name.split(' ')
+  if (words.length < 2) return [name, '']
+  let best = 1
+  let diff = Infinity
+  for (let k = 1; k < words.length; k++) {
+    const d = Math.abs(words.slice(0, k).join(' ').length - words.slice(k).join(' ').length)
+    if (d < diff) {
+      diff = d
+      best = k
+    }
+  }
+  return [words.slice(0, best).join(' '), words.slice(best).join(' ')]
+}
+
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 
 /**
@@ -214,7 +230,12 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
                 <span className={s.marker} aria-hidden>
                   {i + 1}
                 </span>
-                <span className={s.stopName}>{name}</span>
+                <span className={s.stopName}>
+                  {/* always two lines (user, 17 Dec 2026) */}
+                  {twoLines(name)[0]}
+                  <br />
+                  {twoLines(name)[1]}
+                </span>
               </button>
             </li>
           ))}

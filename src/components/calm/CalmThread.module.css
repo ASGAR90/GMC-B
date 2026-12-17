@@ -252,3 +252,56 @@
     padding: 20px;
   }
 }
+
+/* Layout after feedback 11's picture (user, 17 Dec 2026): five columns; the heading holds the first two at the
+   top left, Invest · Live · Work sit in the last three, Visit · Participate in the row below from the second
+   column. Each card: its name at the top, its line and link at the bottom. The ground stays as it is. */
+@media (min-width: 901px) {
+  .layout {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+  }
+  .head {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    align-self: start;
+    padding-right: clamp(16px, 2vw, 32px);
+  }
+  .paths {
+    display: contents;
+  }
+  .path:nth-child(1) {
+    grid-area: 1 / 3;
+  }
+  .path:nth-child(2) {
+    grid-area: 1 / 4;
+  }
+  .path:nth-child(3) {
+    grid-area: 1 / 5;
+  }
+  .path:nth-child(4) {
+    grid-area: 2 / 2;
+  }
+  .path:nth-child(5) {
+    grid-area: 2 / 3;
+  }
+  .card {
+    min-height: clamp(190px, 33vh, 330px);
+  }
+  .words {
+    justify-content: flex-end;
+  }
+  .text {
+    margin-top: auto;
+  }
+  .cta {
+    margin-top: 0;
+    padding-top: 14px;
+  }
+}
+
+/* the cards and heading always sit over the flowers */
+.layout {
+  z-index: 1;
+}

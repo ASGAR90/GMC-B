@@ -1164,3 +1164,22 @@
     width: min(70vw, 320px);
   }
 }
+
+/* Vision content centred in its panel, the same on every landmark (user, 17 Dec 2026): the number stays at the
+   top, the cross, name, line and credit sit as one group in the middle. */
+.vision {
+  grid-template-rows: auto 1fr auto auto 1fr;
+  gap: 0;
+}
+.vNum {
+  grid-row: 1;
+}
+.vCross {
+  grid-row: 3;
+  align-self: center;
+}
+.vText {
+  grid-row: 4;
+  align-self: start;
+  margin-top: clamp(16px, 3vh, 32px);
+}

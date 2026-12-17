@@ -274,13 +274,12 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
       // end of the section (the sectors are on the same white). Made after both pins, so the section's end is
       // measured with their scroll lengths in it.
       // The sectors on the demo's golden brown (user, 17 Dec 2026), with the contour map in light lines over it,
-      // drawn twice over so the faint lines read on the dark gold.
+      // as on the masterplan: subtle, strongest in the middle and fading to the edges.
       const gold = q(`.${s.goldTopo}`)[0] as HTMLCanvasElement | undefined
       const drawGold = () => {
         if (!gold) return
         const r = gold.getBoundingClientRect()
         drawTopo(gold, r.width, r.height, '244, 239, 225')
-        gold.getContext('2d')?.drawImage(gold, 0, 0)
       }
       drawGold()
       window.addEventListener('resize', drawGold)

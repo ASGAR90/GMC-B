@@ -505,7 +505,8 @@
   position: absolute;
   inset: 0;
   background: var(--topo-light) center / cover no-repeat;
-  opacity: 1;
+  /* as subtle as the masterplan's and the sectors' (user, 17 Dec 2026) */
+  opacity: 0.6;
   pointer-events: none;
 }
 

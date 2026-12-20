@@ -10,6 +10,7 @@ import { CalmMasterplan } from '@/components/calm/CalmMasterplan'
 import { CalmMark } from '@/components/calm/CalmMark'
 import { CalmNav } from '@/components/calm/CalmNav'
 import { CalmPillars } from '@/components/calm/CalmPillars'
+import { CalmRivers } from '@/components/calm/CalmRivers'
 import { CalmThread } from '@/components/calm/CalmThread'
 import { CalmVision } from '@/components/calm/CalmVision'
 import { CalmWelcome } from '@/components/calm/CalmWelcome'
@@ -22,6 +23,16 @@ export const metadata: Metadata = { title: 'Calm version' }
 /** The progress tracker (the GMC outline at the bottom middle): hidden 16 Dec 2026 at the user's request. Its
  *  code and styles stay in CalmMark; set this to true to bring it back. */
 const SHOW_TRACKER = false
+
+/** The OLD SECOND SECTION ("Gelephu Mindfulness City is a Special Administrative Region...", CalmWelcome.tsx):
+ *  hidden 20 Dec 2026 at the user's request, since the ink river is the second section now. Its code, copy and
+ *  pictures stay (motion v2 still uses it); set this to true to bring it back after the river. */
+const SHOW_OLD_SECOND_SECTION = false
+
+/** The second section's river flowing on behind the King's Vision: tried and switched off 20 Dec 2026 (user: the second
+ *  section keeps its own ending, the river dissolving; the idea is to be used in another section later). Its code
+ *  stays in CalmVision (`river`); true brings it back, only while the two sections follow each other. */
+const RIVER_FLOWS_ON = false
 
 /**
  * The calm version of the home page (local only for now), built section by section with the user.
@@ -61,8 +72,9 @@ export default async function Calm({
       ) : (
         <main data-motion="v1">
           <CalmHero />
-          <CalmWelcome />
-          <CalmVision />
+          <CalmRivers flowsOn={RIVER_FLOWS_ON} />
+          {SHOW_OLD_SECOND_SECTION && <CalmWelcome />}
+          <CalmVision river={RIVER_FLOWS_ON} />
           <CalmPillars />
           <CalmAct2 />
           {/* The masterplan: its card grows into the sector map's terracotta; the sector map (the home page's About,

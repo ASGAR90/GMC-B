@@ -27,6 +27,62 @@
   display: contents;
 }
 
+/* "Experience GMC" as words alone: its cube icon is hidden here (user, 20 Dec 2026). Remove to bring it back. */
+.calm :global(button[aria-controls='experience-map'] .icon) {
+  display: none;
+}
+
+/* Between the links: a thin, faint upright line instead of the square dot (user, 20 Dec 2026). */
+.calm :global([data-bar] span[data-nav]) {
+  width: 1px;
+  height: 16px;
+  background: color-mix(in srgb, currentColor 30%, transparent);
+}
+
+/* The calm nav's own type on every item (user, 20 Dec 2026; as in "GMCA | Invest" before): small spaced capitals,
+   regular weight, without the hairline stroke the shared nav adds (inline, hence !important). */
+.calm :global([data-bar] > button),
+.calm :global([data-bar] > nav button) {
+  font-size: clamp(11px, 0.8vw, 14px);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0 !important;
+}
+
+/* The search and menu icons, sized to the smaller words (user, 20 Dec 2026; 24px in the shared nav). The search
+   icon's size is inline, hence !important. */
+.calm :global(nav[aria-label='Primary'] button[aria-label='Search'] .icon) {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.calm :global(nav[aria-label='Primary'] button[aria-controls='menu-menu'] > span[aria-hidden]) {
+  gap: 5px;
+  width: 18px;
+}
+
+.calm :global(nav[aria-label='Primary'] button[aria-controls='menu-menu'] > span[aria-hidden] > span) {
+  height: 1.5px;
+}
+
+/* Search | Experience GMC | Menu closer together (user, 20 Dec 2026; 20px in the shared nav). */
+.calm :global(nav[aria-label='Primary']) {
+  gap: 12px;
+}
+
+/* The nav sits 20px in from each side, at the top and once scrolling (user, 20 Dec 2026). "About GMCA" drops its
+   pill, so its words sit on the line; its colour alone marks it open. */
+@media (min-width: 640px) {
+  .calm :global([data-bar]) {
+    padding-inline: 20px;
+  }
+  .calm :global([data-bar] > button:first-child) {
+    padding: 0;
+    border: 0;
+  }
+}
+
 :global(html):has(.calm) {
   --font-script: var(--font-lora-italic), Georgia, serif;
   --script-weight: 0 transparent;

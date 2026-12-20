@@ -90,9 +90,11 @@ export const calm = {
   hero: {
     lead: 'Welcome to',
     title: ['Gelephu, where Bhutan', 'weaves its future'],
+    /** The words in the opening's burgundy card (17 Dec 2026). PLACEHOLDER copy, from the verified facts (CLAUDE.md). */
+    card: 'A highly autonomous Special Administrative Region of Bhutan, on the southern plains between Royal Manas National Park and Phibsoo Wildlife Sanctuary.',
     actions: {
       primary: { label: 'Invest in GMC', href: '/invest' },
-      secondary: { label: 'Explore the city', href: '#welcome' },
+      secondary: { label: 'Explore the city', href: '#rivers' },
     },
   },
   nav: {
@@ -391,13 +393,22 @@ export const calm = {
      * Gelephu SAR plan") onto gmc-outline.svg's viewBox (0 0 1389.3 678.6): corner points, and where its name sits.
      * Indicative shapes, not survey lines.
      */
+    /* 20 Dec 2026: the outer corners run past the outline and the shapes meet, so each district's edge is the real
+       outline where it has one (the map clips them to it). The inner borders stay as traced.
+       `at`: where its pin stands, near the top edge so the name above it clears the yellow line. */
     areas: [
-      { points: '672,48 949,223 917,340 560,304 578,176', at: [728, 195] },
-      { points: '74,527 528,386 589,425 518,536 294,624 83,644', at: [293, 543] },
-      { points: '588,317 807,327 821,450 687,421 583,446', at: [698, 383] },
-      { points: '814,332 966,344 975,492 823,457', at: [905, 396] },
-      { points: '971,348 1164,321 1338,448 1328,543 979,536', at: [1066, 431] },
-      { points: '642,432 978,486 1000,571 798,531 633,491', at: [698, 526] },
+      {
+        points: '560,-40 985,-40 985,150 962,345 810,329 585,318 400,318 400,200',
+        at: [690, 84],
+      },
+      { points: '-40,300 400,318 585,318 583,446 586,720 -40,720', at: [170, 538] },
+      { points: '585,318 810,329 822,455 770,445 770,720 586,720 583,446', at: [698, 385] },
+      { points: '810,329 962,345 978,486 822,455', at: [894, 415] },
+      {
+        points: '985,-40 1450,-40 1450,720 1000,720 978,486 962,345 985,150',
+        at: [1165, 338],
+      },
+      { points: '770,445 822,455 978,486 1000,720 770,720', at: [880, 500] },
     ] as { points: string; at: [number, number] }[],
     /**
      * The drawer that opens from a district (17 Dec 2026), as clean as the user's reference: the category over a
@@ -497,6 +508,16 @@ export const calm = {
     /** One line under the grid, so every figure keeps its source and date (CLAUDE.md), off the cards. */
     source: 'Figures: gmc.bt, as of 23 Nov 2026',
   },
+  /** The second section, the ink river (user's artifact, 20 Dec 2026). Its place names are drawn in inkRiver.js. */
+  rivers: {
+    /** Three lines, each with one picture in a stepped shape, at an uneven place in each so it reads naturally
+     *  (user, 20 Dec 2026). The pictures are PLACEHOLDERS from our library. */
+    heading: [
+      ['The rivers', { picture: '/images/gmc/campus-stream.jpg' }, 'were here first.'],
+      ['Gelephu Mindfulness City follows them', { picture: '/images/gmc/district-aerial.jpg' }],
+      ['across', { picture: '/images/gmc/rice-fields.jpg' }, 'the southern plains of Bhutan.'],
+    ] as (string | { picture: string })[][],
+  },
   welcome: {
     /**
      * The section's one statement, centred in capitals, with small rounded pictures between the words.
@@ -566,7 +587,15 @@ export const calm = {
    * Words, portrait and link come from `vision` below; this adds the small second picture.
    */
   vision: {
-    /** Not shown since 17 Dec 2026 (the flower mark sits there instead); kept for later. */
+    /** The attribution in two parts, one at each side of the pictures. */
+    who: 'His\u00a0Majesty The\u00a0King\u00a0of\u00a0Bhutan',
+    when: 'National\u00a0Day\u00a0Address, 17\u00a0December\u00a02023',
+    /** Behind the portrait, to its right (20 Dec 2026). From the moodboard: its credit and rights are to be confirmed. */
+    work: {
+      src: '/images/zhabtog-work.jpg',
+      alt: 'Zhabtog volunteers clearing ground in Gelephu',
+    },
+    /** Behind the portrait, to its left. Credit to come. */
     inset: {
       src: '/images/zhabtog-volunteers.webp',
       alt: 'His Majesty walking with Zhabtog volunteers in Gelephu',

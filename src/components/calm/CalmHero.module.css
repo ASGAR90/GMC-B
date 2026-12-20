@@ -156,3 +156,218 @@
     white-space: normal;
   }
 }
+
+/* ── Motion v1 (17 Dec 2026, after the masterplan's first frame): a white ground with the faint topo map and birds,
+   the two title lines at either end above a wide band of the film; on scroll the band opens to fill the screen.
+   The section is taller than the screen so its picture can hold while that happens. ── */
+.v1 {
+  height: 220vh;
+  height: 220svh;
+  overflow: visible;
+  background: #fff;
+  color: #4f4839;
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 480px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.topo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.birds {
+  position: absolute;
+  top: 12svh;
+  left: 0;
+  width: 100%;
+  height: 30svh;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* The film covers the screen, clipped to a band 41% down and 10px in at first (GSAP opens the clip). */
+.band {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(41% 10px 10px 10px);
+  color: var(--c-hero-text);
+}
+
+.v1 .shade {
+  opacity: 0;
+  /* darkest in a soft band across the middle, where the title and the buttons settle */
+  background:
+    linear-gradient(180deg, rgb(16 13 10 / 0.45) 0%, rgb(16 13 10 / 0) 22%),
+    linear-gradient(180deg, rgb(16 13 10 / 0) 18%, rgb(16 13 10 / 0.4) 50%, rgb(16 13 10 / 0) 82%),
+    rgb(16 13 10 / 0.24);
+}
+
+/* The burgundy card in the middle (as in the masterplan): one full-screen layer cut down to the card. */
+.v1 {
+  --maroon: #82303c;
+  --cream: #f6edd3;
+  --ch: 58svh;
+  --cw: min(calc(var(--ch) * 0.73), 80vw);
+}
+
+.pane {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: inset(calc(50% - var(--ch) / 2) calc(50% - var(--cw) / 2));
+  background: var(--maroon);
+  pointer-events: none;
+}
+
+.paneTopo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.6;
+}
+
+/* The words and the buttons, centred in the card. */
+.paneInner {
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - var(--cw) / 2);
+  top: calc(50% - var(--ch) / 2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 3.4vh, 36px);
+  width: var(--cw);
+  height: var(--ch);
+  padding: clamp(20px, 2.2vw, 36px);
+  color: var(--cream);
+  text-align: center;
+}
+
+.paneText {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.paneInner .actions {
+  margin-top: 0;
+}
+
+/* The H1 split: the first line at the left (with "Welcome to" above it), the second at the right, just above the band. */
+.split {
+  composes: h2 from './type.module.css';
+  position: absolute;
+  inset: auto calc(10px + 1vw) calc(59svh + 1.2vh);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2em;
+  margin: 0;
+  font-size: clamp(22px, min(2.4vw, 4.2vh), 42px);
+}
+
+.left,
+.right {
+  display: block;
+  /* each line keeps clear of the card in the middle; it wraps rather than run under it */
+  max-width: calc(50% - var(--cw) / 2 - 24px);
+}
+
+.right {
+  text-align: right;
+}
+
+.split .lead {
+  margin-bottom: 0.3em;
+  font-size: 0.62em;
+  text-shadow: none;
+}
+
+/* Without the card: the whole title at the left, the buttons at the right on its last line, above the band. */
+.row {
+  position: absolute;
+  /* 20px in: on the nav's line */
+  inset: auto 20px calc(59svh + 2.4vh);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px 2em;
+}
+
+.title {
+  composes: h2 from './type.module.css';
+  font-size: clamp(24px, min(3vw, 5.2vh), 54px);
+}
+
+/* the light copy, inside the film */
+.row[data-on-film] {
+  color: var(--c-hero-text);
+}
+
+.row[data-on-film] .title {
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.45);
+}
+
+.title .lead {
+  margin-bottom: 0.3em;
+  font-size: clamp(18px, 0.5em, 27px);
+  text-shadow: none;
+}
+
+.row .actions {
+  flex: none;
+  margin-top: 0;
+}
+
+/* Reduced motion: no hold and no opening; the first frame stays. */
+@media (prefers-reduced-motion: reduce) {
+  .v1 {
+    height: auto;
+  }
+}
+
+/* Phones: the two lines stack at the left above the band. */
+@media (max-width: 700px) {
+  .v1 {
+    --ch: 54svh;
+    --cw: 76vw;
+  }
+  .split {
+    inset: 9svh 16px auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2em;
+    font-size: 22px;
+  }
+  .left,
+  .right {
+    max-width: none;
+    text-align: left;
+  }
+  .row {
+    inset-inline: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .row .actions {
+    justify-content: flex-start;
+  }
+}

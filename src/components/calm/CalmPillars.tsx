@@ -5,11 +5,11 @@ import { useRef } from 'react'
 import { calm } from '@/content/home'
 import { gsap, useGSAP } from '@/lib/gsap'
 
-import { drawTopo } from '../intro/topo'
 import { cls } from './cls'
 import s from './CalmPillars.module.css'
 import type { Motion } from './motion'
 import { darkWhile } from './tone'
+import { holdTopo } from './topoGround'
 
 /**
  * What GMC is meant for: Nature, Culture, Compassion. Right after the King's Vision, on the same white ground.
@@ -27,14 +27,9 @@ export function CalmPillars({ motion = 'v1' }: { motion?: Motion }) {
   useGSAP(
     () => {
       // The same faint topo map as the King's Vision, fainter still.
-      const draw = () => {
-        const t = topo.current
-        if (t) drawTopo(t, t.clientWidth, t.clientHeight)
-      }
-      draw()
-      window.addEventListener('resize', draw)
+      const letTopoGo = holdTopo(topo.current)
       // Motion v2: the deck brings it in and marks it `on`; the three come in by CSS.
-      if (motion !== 'v1') return () => window.removeEventListener('resize', draw)
+      if (motion !== 'v1') return letTopoGo
 
       darkWhile(root.current, 'calmNav', 'top top+=40', 'bottom top+=40')
       darkWhile(root.current, 'calmMark', 'top bottom-=60', 'bottom bottom-=60')
@@ -73,7 +68,7 @@ export function CalmPillars({ motion = 'v1' }: { motion?: Motion }) {
           )
       }
 
-      return () => window.removeEventListener('resize', draw)
+      return letTopoGo
     },
     { scope: root, dependencies: [motion] },
   )

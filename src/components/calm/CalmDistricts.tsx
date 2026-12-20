@@ -1,22 +1,17 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useLenis } from 'lenis/react'
+import { useEffect, useRef, useState } from 'react'
 
 import { calm } from '@/content/home'
 import { gsap, useGSAP } from '@/lib/gsap'
 import type { Outline } from '@/lib/outline'
-import { pathUpTo, polyline } from '@/lib/pathPoints'
 
 import { drawTopo } from '../intro/topo'
 import { CalmDistrictDrawer } from './CalmDistrictDrawer'
 import s from './CalmDistricts.module.css'
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`
-/** Ring radius, in the outline's viewBox units. */
-const RING = 15
-/** Share of each stop's scroll spent holding still before the line moves on. */
-const HOLD = 0.35
-
 const pad = (n: number) => String(n).padStart(2, '0')
 /** Splits a district name into two lines at the word break closest to its middle. */
 function twoLines(name: string): [string, string] {
@@ -34,18 +29,16 @@ function twoLines(name: string): [string, string] {
   return [words.slice(0, best).join(' '), words.slice(best).join(' ')]
 }
 
-const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
-
 /**
  * The masterplan's six districts, after the masterplan card (17 Dec 2026). Started as a copy of the home page's
  * About (the sector map) so the calm version can change it freely; the home page keeps its own.
  *
- * Pinned while you scroll. The yellow line runs around the GMC outline from the ring, as in the loader, and the
- * area counts up with it. The map is cut into the six districts (traced from the user's reference plan): the one
- * you have reached takes a soft shade and a tag over it, the list on the left lights it up, and its line shows on
- * the right, under the Masterplan script and the river title. Hovering a district shades it too.
+ * Pinned while you scroll, one district at a time, from the first to the sixth (user, 20 Dec 2026: no line running
+ * round the outline any more). The current district is shaded, only its own part of the outline turns yellow, a pin
+ * marks it with its name above, the list on the left lights it up and its line shows on the right.
  *
- * Choosing a district (the list or the map) opens its drawer on the right (CalmDistrictDrawer).
+ * Choosing a district (the list or the map) moves to it; scrolling goes on from there. Choosing the current one again
+ * opens its drawer on the right (CalmDistrictDrawer).
  *
  * Its contents (data-enter) are brought in by the masterplan before it, once the card fills the screen.
  *   left: district list + area · centre: topo and the districts map · right: script, title, the district's line
@@ -57,6 +50,18 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
   const copy = calm.districts
   const [, , vbW, vbH] = outline.viewBox.split(/[\s,]+/).map(Number) as [number, number, number, number]
   const n = copy.stops.length
+  const lenis = useLenis()
+  const lenisRef = useRef(lenis)
+  useEffect(() => {
+    lenisRef.current = lenis
+  }, [lenis])
+  /** The district shown now, and the way to move to another (both set by the scroll script below). */
+  const current = useRef(0)
+  const goTo = useRef<(i: number) => void>(() => undefined)
+  const pick = (i: number) => {
+    if (i === current.current) setOpen(i)
+    else goTo.current(i)
+  }
 
   useGSAP(
     () => {
@@ -71,14 +76,11 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
       draw()
       window.addEventListener('resize', draw)
 
-      const line = el.querySelector(`.${s.progress}`) as SVGPathElement
-      const route = polyline(outline.boundary)
       const items = q(`.${s.stop}`)
-      const areas = Array.from(el.querySelectorAll<SVGElement>('[data-area], [data-pin]'))
+      const areas = Array.from(el.querySelectorAll<SVGElement>('[data-area], [data-pin], [data-edge]'))
       const tag = el.querySelector(`.${s.tag}`) as HTMLElement
       const tagNum = el.querySelector<HTMLElement>('[data-tag-num]')
       const tagName = el.querySelector<HTMLElement>('[data-tag-name]')
-      const count = el.querySelector(`.${s.count}`) as HTMLElement
       const body = el.querySelector<HTMLElement>(`.${s.body}`)
       let shown = -1
       // The tag sits centred over its point and a little above it. Set here, not with the CSS translate property,
@@ -102,26 +104,27 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
         tag.style.marginLeft = `${shift}px`
         tag.style.setProperty('--nudge', `${shift}px`)
       }
-      const area = new Intl.NumberFormat('en')
-
       const showStop = (i: number) => {
         if (i === shown) return
         shown = i
+        current.current = i
         items.forEach((it, j) => {
-          it.toggleAttribute('data-reached', j <= i)
           it.toggleAttribute('data-current', j === i)
+          it.firstElementChild?.setAttribute('aria-current', String(j === i))
         })
-        areas.forEach((a) => a.toggleAttribute('data-current', Number(a.dataset.area ?? a.dataset.pin) === i))
+        areas.forEach((a) =>
+          a.toggleAttribute('data-current', Number(a.dataset.area ?? a.dataset.pin ?? a.dataset.edge) === i),
+        )
         const [x, y] = copy.areas[i]?.at ?? [0, 0]
         if (tagNum) tagNum.textContent = pad(i + 1)
-        if (tagName) tagName.textContent = copy.stops[i] ?? ''
+        if (tagName) tagName.textContent = twoLines(copy.stops[i] ?? '').join('\n')
         tag.style.left = pct(x, vbW)
         tag.style.top = pct(y, vbH)
         nudgeTag()
         gsap.fromTo(
           tag,
-          { autoAlpha: 0, y: -6 },
-          { autoAlpha: 1, y: -14, duration: 0.45, ease: 'power2.out', overwrite: true },
+          { autoAlpha: 0, y: -8 },
+          { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', overwrite: true },
         )
         // the district's line on the right follows
         if (body) {
@@ -134,17 +137,14 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
         }
       }
 
-      // Scroll progress p (0..1) → where the line is: hold at stop k, then travel to stop k + 1.
+      // Scroll progress p (0..1) → the district: each holds an equal share. While moving to a chosen one, those passed
+      // on the way are not shown.
+      let target = -1
       const update = (p: number) => {
-        const x = Math.min(p, 0.99999) * n
-        const k = Math.floor(x)
-        const local = x - k
-        const t = local < HOLD ? 0 : easeInOut((local - HOLD) / (1 - HOLD))
-        const f = (k + t) / n
-        line.setAttribute('d', pathUpTo(route, f))
-        // The area counts up with the line and lands on the full figure when the outline closes.
-        count.textContent = area.format(Math.round(copy.area.value * f))
-        showStop(t > 0.97 ? Math.min(n - 1, k + 1) : k)
+        const k = Math.min(n - 1, Math.floor(p * n))
+        if (target >= 0 && k !== target) return
+        target = -1
+        showStop(k)
       }
       update(0)
 
@@ -168,23 +168,14 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
 
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       if (reduced) {
-        gsap.to(
-          { p: 0 },
-          {
-            p: 1,
-            ease: 'none',
-            onUpdate() {
-              update(this.targets()[0].p)
-            },
-            scrollTrigger: { trigger: el, start: 'top 60%', once: true },
-          },
-        )
+        // no pin: the first district shows; the list and the map change it
+        goTo.current = showStop
       } else {
         // One pin: the districts take n × 55% of a screen of scrolling, the fade one more screen (the numbers
         // rising over it).
         const stopsLen = () => n * 0.55 * window.innerHeight
         const total = () => stopsLen() + window.innerHeight
-        gsap.to(
+        const tween = gsap.to(
           { p: 0 },
           {
             p: 1,
@@ -204,6 +195,20 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
             },
           },
         )
+
+        let release = 0
+        goTo.current = (i) => {
+          const st = tween.scrollTrigger
+          if (!st) return
+          showStop(i)
+          target = i
+          // if the visitor scrolls away before it arrives, the scroll decides again
+          window.clearTimeout(release)
+          release = window.setTimeout(() => (target = -1), 2200)
+          const y = st.start + ((i + 0.5) / n) * stopsLen()
+          if (lenisRef.current) lenisRef.current.scrollTo(y, { duration: 1.2 })
+          else window.scrollTo({ top: y, behavior: 'smooth' })
+        }
       }
 
       return () => {
@@ -220,13 +225,7 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
         <ol className={s.stops}>
           {copy.stops.map((name, i) => (
             <li key={name} className={s.stop}>
-              <button
-                type="button"
-                className={s.stopBtn}
-                aria-haspopup="dialog"
-                aria-expanded={open === i}
-                onClick={() => setOpen(i)}
-              >
+              <button type="button" className={s.stopBtn} onClick={() => pick(i)}>
                 <span className={s.marker} aria-hidden>
                   {i + 1}
                 </span>
@@ -243,7 +242,7 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
         <p className={s.distance}>
           <span className={s.areaLabel}>{copy.area.label}</span>
           <span>
-            <span className={s.count}>0</span> {copy.area.unit}
+            <span className={s.count}>{copy.area.value.toLocaleString('en')}</span> {copy.area.unit}
           </span>
         </p>
         <p className={s.source}>
@@ -259,6 +258,11 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
             <clipPath id="calm-districts-clip">
               <path d={outline.boundary} />
             </clipPath>
+            {copy.areas.map((a, i) => (
+              <clipPath key={i} id={`calm-district-${i}`}>
+                <polygon points={a.points} />
+              </clipPath>
+            ))}
           </defs>
           {/* The districts, kept inside the outline. A soft shade on the one reached, hovered or open. */}
           <g clipPath="url(#calm-districts-clip)">
@@ -269,16 +273,20 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
                 points={a.points}
                 data-area={i}
                 data-open={open === i ? '' : undefined}
-                onClick={() => setOpen(i)}
+                onClick={() => pick(i)}
               >
                 <title>{copy.stops[i]}</title>
               </polygon>
             ))}
           </g>
           <path className={s.base} d={outline.boundary} aria-hidden />
-          {/* drawn along the outline by the script (pathUpTo) */}
-          <path className={s.progress} d="" aria-hidden />
-          <circle className={s.ring} cx={outline.ring[0]} cy={outline.ring[1]} r={RING} aria-hidden />
+          {/* The current district's edge in yellow: the outline where the district has some of it, else its border */}
+          {copy.areas.map((a, i) => (
+            <g key={i} className={s.edge} data-edge={i} aria-hidden>
+              <polygon points={a.points} clipPath="url(#calm-districts-clip)" />
+              <path d={outline.boundary} clipPath={`url(#calm-district-${i})`} />
+            </g>
+          ))}
           {/* each district's number, as in the reference plan */}
           {copy.areas.map((a, i) => (
             <g
@@ -286,7 +294,7 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
               className={s.pin}
               data-pin={i}
               data-open={open === i ? '' : undefined}
-              onClick={() => setOpen(i)}
+              onClick={() => pick(i)}
               aria-hidden
             >
               <circle cx={a.at[0]} cy={a.at[1]} r={36} />
@@ -296,16 +304,20 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
             </g>
           ))}
         </svg>
-        {/* Floats over the district you have reached */}
+        {/* The pin on the current district, its name in plain text above (user, 20 Dec 2026: no box) */}
         <div className={s.tag}>
           <p className={s.tagBody} aria-live="polite">
             <span className={s.tagScript}>
               {copy.stopLabel} <span data-tag-num>01</span>
             </span>
             <span className={s.tagName} data-tag-name>
-              {copy.stops[0]}
+              {twoLines(copy.stops[0] ?? '').join('\n')}
             </span>
           </p>
+          <svg className={s.mapPin} viewBox="0 0 20 28" aria-hidden>
+            <path d="M10 27.5C10 27.5 19 16.2 19 10A9 9 0 1 0 1 10C1 16.2 10 27.5 10 27.5Z" />
+            <circle cx="10" cy="10" r="3.2" />
+          </svg>
         </div>
       </div>
 

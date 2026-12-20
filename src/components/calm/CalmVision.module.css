@@ -1,5 +1,5 @@
-/* His Majesty's vision, in the layout of the user's reference image: white background and the faint topo map, title high left,
-   portrait in the middle with a small picture over its lower-left corner, the address on the right. */
+/* His Majesty's vision (after the user's reference, 20 Dec 2026): the portrait in the middle with two pictures turned a
+   little behind it, the title across its top edge, who and when at the sides, the address and its link below. */
 
 .vision {
   /* white ground, always (the user's call, 16 Dec 2026) */
@@ -16,27 +16,40 @@
 }
 
 .stage {
-  /* Laid out from the portrait: its width (--pw) is the smaller of what the height and the width allow, and
-     the small picture and the words are placed from its edges, so nothing overlaps at any screen size. */
-  /* a step bigger (17 Dec 2026) */
-  --pw: min(calc(80svh * 1234 / 1742), 31cqw);
-  --ph: calc(var(--pw) * 1742 / 1234);
-  --px: 36cqw;
-  --py: calc((100svh - var(--ph)) / 2);
-  position: relative;
+  /* everything is sized from the portrait's height */
+  --ph: 47svh;
+  --size: clamp(36px, min(6cqw, 9svh), 104px);
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   height: 100vh;
   height: 100svh;
-  min-height: 620px;
+  min-height: 680px;
+  /* clear of the nav */
+  padding: 88px 0 20px;
+  overflow: hidden;
+  text-align: center;
 }
 
-/* The faint topo map behind everything (drawn by intro/topo.ts), as faint as in the second section and behind
-   Nature, Culture and Compassion, so the white sections read as one ground. */
+/* Motion v1: it holds for half a screen once landed, while the portrait opens. */
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  :global([data-motion='v1']) .vision {
+    height: 160vh;
+    height: 160svh;
+  }
+}
+
+/* The faint topo map behind everything (drawn by intro/topo.ts), as clear as in the second section (0.3 → 0.45,
+   user, 20 Dec 2026), so the white sections read as one ground. */
 .topo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.3;
+  opacity: 0.5;
   pointer-events: none;
   /* fades in with the ground, so the two maps meet without a line */
   -webkit-mask-image: linear-gradient(transparent, #000 26svh);
@@ -56,80 +69,168 @@
   }
 }
 
-/* ── Title, high on the left ── */
-.heading {
+/* ── The river, carrying on from the second section (CalmVision.tsx, `river`) ──
+   The section then follows that scene plainly instead of rising over it, so the river runs from one to the other.
+   Its canvas reaches up over the end of that scene, and holds together with the stage. */
+.vision[data-river] {
+  margin-top: 0;
+}
+
+.river {
+  /* the section's full height, so what holds inside it lets go together with the stage */
   position: absolute;
-  left: 8cqw;
-  top: calc(var(--py) + var(--ph) * 0.14);
-  width: calc(var(--px) - 8cqw - 9cqw);
+  inset: 0;
+  pointer-events: none;
+}
+
+.riverHold {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 680px;
+}
+
+.riverBox {
+  position: absolute;
+  top: -35svh;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.riverBox canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 900px) {
+  .river {
+    display: none;
+  }
 }
 
 .script {
   composes: script from './type.module.css';
-  margin-bottom: 0.4em;
+  position: relative;
+}
+
+/* ── The title: its lower third on the picture's top edge, above his head. Dark on the white; the picture covers the
+   rest and carries its own light copy there. ── */
+.title,
+.titleOn {
+  composes: h2 from './type.module.css';
+  font-size: var(--size);
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .title {
-  composes: h2 from './type.module.css';
+  position: relative;
+  color: #4f4839;
 }
 
-.title span {
-  display: block;
-}
-
-/* ── The portrait, standing in the middle ── */
-.portrait {
+.titleOn {
   position: absolute;
-  left: var(--px);
-  top: var(--py);
-  width: var(--pw);
+  inset: -0.64em -50vw auto;
+  color: #f6edd3;
+}
+
+/* ── The portrait, and who and when at its sides ── */
+.row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+  margin-top: calc(var(--size) * -0.36);
+}
+
+.portrait {
+  position: relative;
   height: var(--ph);
-  margin: 0;
+  aspect-ratio: 1234 / 1742;
+  /* room for the pictures behind */
+  margin: 0 calc(var(--ph) * 0.46);
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
 }
 
-.portrait img {
+.frame img {
   display: block;
   width: 100%;
-  height: 112%;
+  height: 100%;
   object-fit: cover;
-  will-change: transform;
+  /* the file has rounded corners baked in; this crops them off, so the picture is square like the rest */
+  transform: scale(1.03);
 }
 
-/* Small credit, on the picture's foot, as the house rule asks for photographs. */
+/* a little shade at the very top, so the light letters read */
+.frame::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 91%;
+  background: linear-gradient(rgb(24 16 10 / 0.7), rgb(24 16 10 / 0));
+}
+
+.titleOn {
+  z-index: 1;
+}
+
+/* The two pictures behind, turned a little; about two thirds of each shows, with its people in that part. */
+.sideL,
+.sideR {
+  position: absolute;
+  top: 14%;
+  width: calc(var(--ph) * 0.62);
+  height: 74%;
+  object-fit: cover;
+}
+
+.sideL {
+  right: calc(100% - var(--ph) * 0.2);
+  object-position: 60% 50%;
+  transform: rotate(-4deg);
+}
+
+.sideR {
+  left: calc(100% - var(--ph) * 0.2);
+  object-position: 98% 50%;
+  transform: rotate(4deg);
+}
+
 .credit {
   composes: meta from './type.module.css';
   position: absolute;
-  right: 10px;
-  bottom: 8px;
-  color: rgb(255 255 255 / 0.85);
-  text-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
 }
 
-/* ── The small picture over the portrait's lower-left corner ── */
-/* The flower mark (maroon, as in the second section before), where the small picture sat: at the portrait's lower
-   left, overlapping its edge. */
-.inset {
-  position: absolute;
-  left: calc(var(--px) - var(--pw) * 0.22);
-  top: calc(var(--py) + var(--ph) * 0.7);
-  width: calc(var(--pw) * 0.36);
-  aspect-ratio: 1;
-  background: #82303c;
-  mask: url('/images/calm/culture.svg') center / contain no-repeat;
-  will-change: transform;
+.who,
+.when {
+  composes: script from './type.module.css';
+  justify-self: center;
+  max-width: 12em;
+  padding: 0 12px;
+  font-size: clamp(17px, 1.3vw, 23px);
+  text-wrap: balance;
 }
 
-/* ── The address and its link, on the right ── */
+/* ── Below: kicker, address, link, centred as in the reference ── */
 .copy {
-  position: absolute;
-  left: calc(var(--px) + var(--pw) + 5cqw);
-  top: calc(var(--py) + var(--ph) * 0.42);
-  width: min(26em, calc(100cqw - var(--px) - var(--pw) - 5cqw - 6cqw));
-  /* the same body layout and spacing as the second section's words: left-aligned lines, one gap between parts */
+  position: relative;
   display: grid;
-  justify-items: start;
-  gap: clamp(14px, 1.6vw, 24px);
+  justify-items: center;
+  gap: clamp(8px, 1.4vh, 16px);
+  max-width: 44em;
+  margin-top: clamp(24px, 4vh, 40px);
+  padding: 0 24px;
 }
 
 .kicker {
@@ -143,31 +244,30 @@
 
 .quoteText {
   composes: body from './type.module.css';
-  max-width: 26em;
+  max-width: none;
+  text-wrap: balance;
 }
 
-.attribution {
-  composes: script from './type.module.css';
-  margin-top: 1em;
-  font-size: clamp(17px, 1.2vw, 22px);
+.copy > a {
+  margin-top: clamp(4px, 1vh, 12px);
 }
 
-.cta {
-  /* the calm button (CalmButton), under the attribution */
-  margin-top: clamp(18px, 2.6vh, 30px);
-}
-
-/* Motion v1: hidden until the words come up (only when JS runs and motion is allowed). */
+/* Motion v1: hidden until the section lands (only when JS runs and motion is allowed). */
 @media (prefers-reduced-motion: no-preference) {
-  :global(html.js) :global([data-motion='v1']) .heading > *,
+  :global(html.js) :global([data-motion='v1']) .title,
+  :global(html.js) :global([data-motion='v1']) .titleOn,
+  :global(html.js) :global([data-motion='v1']) .who,
+  :global(html.js) :global([data-motion='v1']) .when,
+  :global(html.js) :global([data-motion='v1']) .credit,
+  :global(html.js) :global([data-motion='v1']) .sideL,
+  :global(html.js) :global([data-motion='v1']) .sideR,
   :global(html.js) :global([data-motion='v1']) .copy > * {
     visibility: hidden;
   }
 }
 
-/* ── Motion v2 (the stepped deck, 17 Dec 2026): its own screen on plain white, no overlap. Once the deck marks it
-   `on`: the title rises in (24px; opacity 0.9 s, movement 1 s ER), the address and link follow 0.15 s later
-   (18px), and the flower pops in (scale 0.7; opacity 0.5 s EF, scale 0.7 s EP). ── */
+/* ── Motion v2 (the stepped deck): its own screen on plain white, no overlap. Once the deck marks it `on`, the
+   title and then the words fade in. ── */
 :global([data-motion='v2']) .vision {
   background: var(--stone);
 }
@@ -178,77 +278,59 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :global([data-motion='v2']) .heading > *,
+  :global([data-motion='v2']) .title,
+  :global([data-motion='v2']) .titleOn,
+  :global([data-motion='v2']) .who,
+  :global([data-motion='v2']) .when,
   :global([data-motion='v2']) .copy > * {
     opacity: 0;
-    transform: translateY(24px);
-    transition:
-      opacity 0.9s ease,
-      transform 1s var(--ER);
+    transition: opacity 0.9s ease;
   }
   :global([data-motion='v2']) .copy > * {
-    transform: translateY(18px);
     transition-delay: 0.15s;
   }
-  :global([data-motion='v2']) .inset {
-    opacity: 0;
-    transform: scale(0.7);
-    transition:
-      opacity 0.5s var(--EF),
-      transform 0.7s var(--EP);
-  }
-  :global([data-motion='v2']) :global(.on) .heading > *,
-  :global([data-motion='v2']) :global(.on) .copy > *,
-  :global([data-motion='v2']) :global(.on) .inset {
+  :global([data-motion='v2']) :global(.on) .title,
+  :global([data-motion='v2']) :global(.on) .titleOn,
+  :global([data-motion='v2']) :global(.on) .who,
+  :global([data-motion='v2']) :global(.on) .when,
+  :global([data-motion='v2']) :global(.on) .copy > * {
     opacity: 1;
-    transform: none;
   }
 }
 
-/* ── Phones and narrow screens: one column ── */
+/* ── Phones and narrow screens: the same order, who and when under the pictures ── */
 @media (max-width: 900px) {
   .stage {
-    height: auto;
-    min-height: 100svh;
-    padding: 96px 24px 120px;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-  }
-  .heading,
-  .portrait,
-  .inset,
-  .copy {
+    --ph: min(70cqw, 480px);
+    --size: clamp(34px, 10cqw, 72px);
     position: relative;
-    left: auto;
-    top: auto;
-    width: auto;
+    height: auto;
+    min-height: 0;
+    padding: 112px 0 88px;
+  }
+  .row {
+    grid-template-columns: 1fr;
+    justify-items: center;
   }
   .portrait {
-    width: 78%;
-    height: auto;
-    aspect-ratio: 1234 / 1742;
-    margin-left: auto;
+    order: -1;
+    margin: 0 0 44px;
   }
-  .inset {
-    display: block;
-    width: 30%;
-    margin-top: -18%;
+  .who,
+  .when {
+    max-width: none;
+  }
+  .copy {
+    margin-top: 28px;
+    gap: 14px;
   }
 }
 
-/* Motion v2 on phones: the section is one screen with no scrolling, so the column tightens to fit it (a shorter
-   portrait, less room above and below). */
+/* Motion v2 on phones: one screen with no scrolling, so the column tightens to fit it. */
 @media (max-width: 900px) {
   :global([data-motion='v2']) .stage {
+    --ph: 30svh;
     height: 100%;
-    min-height: 0;
-    padding: 76px 24px 28px;
-    gap: 16px;
-    justify-content: center;
-  }
-  :global([data-motion='v2']) .portrait {
-    width: auto;
-    height: 26svh;
+    padding: 76px 0 28px;
   }
 }

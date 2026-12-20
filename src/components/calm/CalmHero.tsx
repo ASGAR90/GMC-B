@@ -4,15 +4,19 @@ import { useEffect, useRef, useState } from 'react'
 
 import { calm, hero } from '@/content/home'
 import { gsap, useGSAP } from '@/lib/gsap'
-import { setHeroGone } from '@/lib/headerTheme'
+import { headerZone, refreshHeader, setHeroGone } from '@/lib/headerTheme'
 import { useExperience } from '@/lib/store'
 
+import { drawTopo } from '../intro/topo'
 import { CalmButton } from './CalmButton'
 import { cls } from './cls'
 import s from './CalmHero.module.css'
 import type { Motion } from './motion'
 import { currentStep, onStep } from './steps/deck'
 import { EF, EI, EO } from './steps/ease'
+
+/** The burgundy card in the middle of the opening (v1). Hidden 20 Dec 2026; set to true to bring it back. */
+const SHOW_CARD: boolean = false
 
 /**
  * The calm version's hero, after the user's reference recording (15 Dec 2026): the film fills the screen and the
@@ -28,6 +32,8 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
   const root = useRef<HTMLElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const soundBtn = useRef<HTMLButtonElement>(null)
+  const topo = useRef<HTMLCanvasElement>(null)
+  const paneTopo = useRef<HTMLCanvasElement>(null)
   const [muted, setMuted] = useState(true)
 
   const toggleSound = () => {
@@ -47,40 +53,116 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
   }, [])
 
   // ── Motion v1: scroll-driven ──
+  // Opening after the user's reference (17 Dec 2026, the masterplan's first frame): a white ground with the faint
+  // topo map and birds, the two title lines one at each end just above a wide band of the film. Scrolling on, the
+  // section holds while the film opens to fill the screen (a clip, never a crop of the film itself); the birds fade, the
+  // shade comes in, and the title and buttons settle in the film's middle. Then it scrolls away into the white
+  // section below.
   useGSAP(
     () => {
       if (motion !== 'v1') return
       const q = gsap.utils.selector(root)
       const cue = [soundBtn.current].filter(Boolean)
-      const heading = q(`${cls(s.heading)}`)
+      const el = root.current
+      if (!el) return
 
-      // Scrolling out, as in the user's recording (16 Dec 2026): nothing sweeps over the hero. It scrolls away
-      // normally into the white section below, while the film moves a little slower than the page and the name
-      // drifts and fades.
-      // Motion only when the visitor has not asked for less. (A plain check, not gsap.matchMedia: its nested
-      // contexts made GSAP's cleanup loop forever on hot reload, filling the dev overlay with errors.)
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        gsap
+      const draw = () => {
+        const t = topo.current
+        if (t) drawTopo(t, t.clientWidth, t.clientHeight)
+        const c = paneTopo.current
+        if (c) drawTopo(c, c.clientWidth, c.clientHeight, '246, 237, 211')
+      }
+      draw()
+      window.addEventListener('resize', draw)
+
+      // Header: dark over the white opening, light once the film has (nearly) filled the screen.
+      let open = 0
+      const offZone = headerZone(el, () => (open > 0.85 ? 'light' : 'dark'))
+
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (!still) {
+        const tl = gsap
           .timeline({
             defaults: { ease: 'none' },
             scrollTrigger: {
-              trigger: root.current,
+              trigger: el,
               start: 'top top',
-              end: 'bottom top',
+              end: () => `+=${window.innerHeight * 1.2}`,
               scrub: 0.8,
-              onUpdate: (self) => setHeroGone(self.progress > 0.55),
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                open = self.progress
+                refreshHeader()
+              },
             },
           })
-          .to(heading, { y: () => window.innerHeight * 0.3, autoAlpha: 0, duration: 0.7 }, 0)
-          .fromTo(q(`${cls(s.media)}`), { y: 0 }, { y: () => window.innerHeight * 0.35, duration: 1 }, 0)
+          .fromTo(
+            q(`${cls(s.band)}`),
+            { clipPath: 'inset(41% 10px 10px 10px)' },
+            { clipPath: 'inset(0% 0px 0px 0px)', duration: 0.7, ease: 'power1.inOut' },
+            0,
+          )
+          .to(
+            q(SHOW_CARD ? `${cls(s.split)}, ${cls(s.birds)}` : cls(s.birds)),
+            { autoAlpha: 0, y: () => -window.innerHeight * 0.08, duration: 0.35 },
+            0,
+          )
+          .fromTo(q(`${cls(s.shade)}`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.08)
+          .to({}, { duration: 0.1 })
+        // Without the card, the title and the buttons stay, laid out as they are, and settle in the middle of the open
+        // film. There are two copies moving as one: the dark one lies under the film, the light one inside it (cut by
+        // the same clip), so the letters change colour exactly along the film's edge.
+        const rows = q(cls(s.row)) as HTMLElement[]
+        const band = q(cls(s.band))[0] as HTMLElement | undefined
+        const row = rows[0]
+        if (row && band) {
+          tl.fromTo(
+            rows,
+            { y: 0 },
+            {
+              y: () => window.innerHeight / 2 - (row.offsetTop + row.offsetHeight / 2),
+              duration: 0.6,
+              ease: 'power1.inOut',
+              immediateRender: false,
+            },
+            0.1,
+          )
+          // From the nav's 20px line to 30px in on the full screen (phones keep their own margin).
+          if (window.innerWidth > 700)
+            tl.fromTo(
+              rows,
+              { left: 20, right: 20 },
+              { left: 30, right: 30, duration: 0.6, ease: 'power1.inOut', immediateRender: false },
+              0.1,
+            )
+          // Only the copy that mostly shows can be clicked and tabbed to.
+          const [under, over] = rows.map((r) => r.querySelector(cls(s.actions)))
+          let onFilm = false
+          tl.eventCallback('onUpdate', () => {
+            const edge = (parseFloat(getComputedStyle(band).clipPath.slice(6)) / 100) * band.offsetHeight
+            const r = (over ?? row).getBoundingClientRect()
+            const now = edge < r.top - band.getBoundingClientRect().top + r.height / 2
+            if (now === onFilm) return
+            onFilm = now
+            under?.toggleAttribute('inert', now)
+            over?.toggleAttribute('inert', !now)
+          })
+        }
+        if (SHOW_CARD)
+          tl.to(
+            q(`${cls(s.paneText)}`),
+            { autoAlpha: 0, y: -12, duration: 0.14, ease: 'power1.in' },
+            0.02,
+          ).to(q(`${cls(s.pane)}`), { autoAlpha: 0, duration: 0.35 }, 0.1)
       }
 
       // The film plays and the sound toggle shows only while the hero is on screen.
       gsap.timeline({
         scrollTrigger: {
-          trigger: root.current,
+          trigger: el,
           start: 'top top',
           end: 'bottom top',
+          onUpdate: (self) => setHeroGone(self.progress > 0.9),
           onLeave: () => {
             video.current?.pause()
             gsap.to(soundBtn.current, { autoAlpha: 0, duration: 0.3 })
@@ -93,11 +175,10 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
       })
 
       const enter = () => {
-        // The hero rises over the loader with a clean edge (Intro exit="rise"); its picture and name start
-        // lower and settle with it, slower than the edge, as between the hero and the next section.
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // The hero rises over the loader (Intro exit="rise"); its band and titles start lower and settle with it.
+        if (!still) {
           gsap.fromTo(
-            q(`${cls(s.media)}, ${cls(s.heading)}`),
+            q(`${cls(s.band)}, ${SHOW_CARD ? cls(s.split) : `${cls(s.row)}:not([data-on-film])`}`),
             { y: () => window.innerHeight * 0.22 },
             { y: 0, duration: 1.3, ease: 'power3.inOut', clearProps: 'transform' },
           )
@@ -105,10 +186,14 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
         gsap.fromTo(cue, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, delay: 0.8, ease: 'power1.out' })
       }
 
+      const cleanup = () => {
+        window.removeEventListener('resize', draw)
+        offZone()
+      }
       const phase = useExperience.getState().intro
       if (phase !== 'loading') {
         gsap.set(cue, { autoAlpha: 1 })
-        return
+        return cleanup
       }
       const unsub = useExperience.subscribe((st, prevSt) => {
         if (st.intro === 'reveal' && prevSt.intro === 'loading') {
@@ -116,7 +201,10 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
           unsub()
         }
       })
-      return unsub
+      return () => {
+        unsub()
+        cleanup()
+      }
     },
     { scope: root, dependencies: [motion] },
   )
@@ -181,58 +269,129 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
   )
 
   const media = hero.media
+  const film = (
+    <div className={s.media}>
+      {media?.type === 'video' && (
+        <video
+          ref={video}
+          src={media.src}
+          poster={media.poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          data-intro-wait
+        />
+      )}
+      {media?.type === 'image' && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={media.src} alt="" data-intro-wait />
+      )}
+      {!media && <div className={s.placeholder} aria-hidden />}
+    </div>
+  )
+  const words = (
+    <>
+      <span className={s.lead}>{calm.hero.lead}</span>{' '}
+      {calm.hero.title.map((line, i) => (
+        <span key={line} className={s.line}>
+          {i > 0 && ' '}
+          {line}
+        </span>
+      ))}
+    </>
+  )
+  const actions = (tone: 'light' | 'dark', inert = false) => (
+    <div className={s.actions} inert={inert}>
+      <CalmButton href={calm.hero.actions.primary.href} label={calm.hero.actions.primary.label} tone={tone} />
+      <CalmButton
+        href={motion === 'v2' ? '#welcome' : calm.hero.actions.secondary.href}
+        label={calm.hero.actions.secondary.label}
+        tone={tone}
+        variant="outline"
+      />
+    </div>
+  )
   return (
     <>
-      <section data-layer data-tone="dark" ref={root} id="top" className={s.hero}>
-        <div className={s.card}>
-          <div className={s.media}>
-            {media?.type === 'video' && (
-              <video
-                ref={video}
-                src={media.src}
-                poster={media.poster}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                data-intro-wait
-              />
+      {motion === 'v1' ? (
+        <section data-layer ref={root} id="top" className={`${s.hero} ${s.v1}`}>
+          <div className={s.sticky}>
+            <canvas ref={topo} className={s.topo} aria-hidden />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={s.birds} src="/images/calm/birds-dark.svg" alt="" aria-hidden />
+            {/* Title and buttons, dark, under the film; the light copy inside the film shows where the film covers it. */}
+            {!SHOW_CARD && (
+              <div className={s.row}>
+                <h1 className={s.title}>{words}</h1>
+                {actions('light')}
+              </div>
             )}
-            {media?.type === 'image' && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={media.src} alt="" data-intro-wait />
-            )}
-            {!media && <div className={s.placeholder} aria-hidden />}
+            {/* The film: full screen, clipped to a wide band at first; it opens to fill the screen on scroll. */}
+            <div className={s.band}>
+              {film}
+              <div className={s.shade} aria-hidden />
+              {!SHOW_CARD && (
+                <div className={s.row} data-on-film>
+                  <div className={s.title} aria-hidden>
+                    {words}
+                  </div>
+                  {actions('dark', true)}
+                </div>
+              )}
+            </div>
+            {/* The only H1. Card hidden (user, 20 Dec 2026): the title whole at the left, the buttons at the right.
+                With the card: the first line at the left, the second at the right, the buttons in the card. */}
+            {SHOW_CARD ? (
+              <>
+                <h1 className={s.split}>
+                  <span className={s.left}>
+                    <span className={s.lead}>{calm.hero.lead}</span> {calm.hero.title[0]}
+                  </span>{' '}
+                  <span className={s.right}>{calm.hero.title.slice(1).join(' ')}</span>
+                </h1>
+                {/* The burgundy card in the middle, as in the masterplan: one full-screen layer cut to the card, with
+                the light topo lines and the birds turning white as they cross it. It dissolves as the film opens;
+                the buttons stay in the middle, on the film. */}
+                <div className={s.pane} aria-hidden>
+                  <canvas ref={paneTopo} className={s.paneTopo} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className={s.birds} src="/images/calm/birds-white.svg" alt="" />
+                </div>
+                <div className={s.paneInner}>
+                  <p className={s.paneText}>{calm.hero.card}</p>
+                  {actions('dark')}
+                </div>
+              </>
+            ) : null}
           </div>
-          {/* Shades the top, middle and bottom so header, title and cue stay readable on any footage. */}
-          <div className={s.shade} aria-hidden />
+        </section>
+      ) : (
+        <section data-layer data-tone="dark" ref={root} id="top" className={s.hero}>
+          <div className={s.card}>
+            {film}
+            {/* Shades the top, middle and bottom so header, title and cue stay readable on any footage. */}
+            <div className={s.shade} aria-hidden />
 
-          {/* The words (feedback by section, 02 Hero, 17 Dec 2026): "Welcome to" in the script, the H1 in Lora
+            {/* The words (feedback by section, 02 Hero, 17 Dec 2026): "Welcome to" in the script, the H1 in Lora
               capitals on exactly two lines, then two buttons side by side. The only H1 on the page. */}
-          <div className={s.heading}>
-            <h1 className={s.h1}>
-              <span className={s.lead}>{calm.hero.lead}</span>{' '}
-              {/* a space between the lines, so the heading reads "…Bhutan weaves…" to screen readers and search */}
-              {calm.hero.title.map((line, i) => (
-                <span key={line} className={s.line}>
-                  {i > 0 && ' '}
-                  {line}
-                </span>
-              ))}
-            </h1>
-            <div className={s.actions}>
-              <CalmButton href={calm.hero.actions.primary.href} label={calm.hero.actions.primary.label} tone="dark" />
-              <CalmButton
-                href={calm.hero.actions.secondary.href}
-                label={calm.hero.actions.secondary.label}
-                tone="dark"
-                variant="outline"
-              />
+            <div className={s.heading}>
+              <h1 className={s.h1}>
+                <span className={s.lead}>{calm.hero.lead}</span>{' '}
+                {/* a space between the lines, so the heading reads "…Bhutan weaves…" to screen readers and search */}
+                {calm.hero.title.map((line, i) => (
+                  <span key={line} className={s.line}>
+                    {i > 0 && ' '}
+                    {line}
+                  </span>
+                ))}
+              </h1>
+              {actions('dark')}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Sound toggle, bottom left: only a speaker icon, with waves when the sound is on, a cross when off. */}
       {media?.type === 'video' && (

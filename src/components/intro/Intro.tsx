@@ -184,7 +184,11 @@ export function Intro({
           { opacity: 0, duration: 0.9, ease: 'power1.in' },
           t0 + 0.35,
         )
-        await b.tweenTo(exit === 'rise' ? t0 + 0.35 : t0 + 0.8)
+        // A pause on the timeline, not tweenTo: when a frame takes half a second or more (slow device, hidden tab)
+        // tweenTo never reports back and the loader stays at 100 for good.
+        await new Promise<void>((resolve) => {
+          b.addPause(exit === 'rise' ? t0 + 0.35 : t0 + 0.8, () => resolve())
+        })
         const d = await dissolvePromise
         if (cancelled) return
 

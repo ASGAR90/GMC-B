@@ -8,7 +8,9 @@ import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 
 import { drawTopo } from '../intro/topo'
 import { CalmButton } from './CalmButton'
+import { CalmProjects, projectTop } from './CalmProjects'
 import { cls } from './cls'
+import { LINES, SAMPLE_DATES, SAMPLE_PCT } from './projects'
 import { darkWhile, setTone } from './tone'
 import s from './CalmAct2.module.css'
 
@@ -30,19 +32,10 @@ import s from './CalmAct2.module.css'
  *
  * Phones and reduced motion: no sideways strip; the same panels stack down the page, without the bar.
  */
-/** One line per landmark on its vision panel (feedback 07, "Copy to use", 17 Dec 2026). */
-const LINES: Record<string, string> = {
-  'project-108': '108 chortens, raised by volunteers before the first street.',
-  'civic-spine': 'The first avenue, rising in four phases.',
-  airport: 'Bhutan’s new gateway, under one woven roof.',
-  maokhola: 'Two banks, one city.',
-  'gateway-terminal': 'Where trade enters the city.',
-}
-
-/** PLACEHOLDER (user, 17 Dec 2026: "if there is no date, put a random date there for now"): a start date and a
- *  progress for each of today's pictures that has none yet. Replace with the real ones. */
-const SAMPLE_DATES = ['12 Mar 2025', '04 Aug 2025', '19 Jan 2026', '27 Jun 2026']
-const SAMPLE_PCT = ['10%', '35%', '60%', '85%']
+/** The strip that moves sideways with its progress bar and its close: hidden 20 Dec 2026, when the river timeline
+ *  (CalmProjects) took its place at the user's request. Its code and styles stay; true brings it back instead of the
+ *  timeline. */
+const SHOW_STRIP: boolean = false
 
 const SIDEWAYS = '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
 
@@ -62,6 +55,13 @@ export function CalmAct2() {
   // Scrolls to a landmark's card. Sideways, scrolling down moves the strip left one pixel for one pixel, so a
   // card's place along the strip is its place down the slider.
   const go = (i: number) => {
+    if (!SHOW_STRIP) {
+      const project = root.current?.querySelectorAll<HTMLElement>('[data-project]')[i]
+      if (!project) return
+      if (lenisRef.current) lenisRef.current.scrollTo(projectTop(project), { duration: 1.6 })
+      else window.scrollTo({ top: projectTop(project), behavior: 'auto' })
+      return
+    }
     const box = story.current
     const strip = track.current
     const card = strip?.querySelector<HTMLElement>(`[data-landmark="${i}"]`)
@@ -75,6 +75,54 @@ export function CalmAct2() {
     if (lenisRef.current) lenisRef.current.scrollTo(y, { duration: 1.6 })
     else window.scrollTo({ top: y, behavior: 'auto' })
   }
+
+  // The opening, on its own so it plays with or without the strip.
+  useGSAP(
+    () => {
+      const section = root.current
+      if (!section) return
+      const q = gsap.utils.selector(root)
+      if (!SHOW_STRIP) {
+        // all on cream: the nav and the line mark stay dark
+        darkWhile(section, 'calmNav', 'top top+=40', 'bottom top+=40')
+        darkWhile(section, 'calmMark', 'top bottom-=60', 'bottom bottom-=60')
+      }
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      // The opening: the picture settles slower than the section rises; the card and the words come up once
+      // it lands.
+      gsap.fromTo(
+        q(`${cls(s.photo)} > img`),
+        { yPercent: -10 },
+        {
+          yPercent: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true },
+        },
+      )
+      gsap
+        .timeline({
+          paused: true,
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 40%',
+            toggleActions: 'play none none reverse',
+          },
+        })
+        .fromTo(
+          q(`${cls(s.copy)} > *`),
+          { y: 28, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 1, ease: 'power2.out', stagger: 0.1 },
+          0,
+        )
+        .fromTo(
+          q(`${cls(s.card)}`),
+          { y: 60, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 1.2, ease: 'power3.out' },
+          0.15,
+        )
+    },
+    { scope: root },
+  )
 
   useGSAP(
     () => {
@@ -274,39 +322,6 @@ export function CalmAct2() {
           ),
         )
         q(`${cls(s.end)}`).forEach((panel) => enter(panel, kids(panel, `${cls(s.endSide)} > *`)))
-
-        // The opening: the picture settles slower than the section rises; the card and the words come up once
-        // it lands.
-        gsap.fromTo(
-          q(`${cls(s.photo)} > img`),
-          { yPercent: -10 },
-          {
-            yPercent: 0,
-            ease: 'none',
-            scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true },
-          },
-        )
-        gsap
-          .timeline({
-            paused: true,
-            scrollTrigger: {
-              trigger: section,
-              start: 'top 40%',
-              toggleActions: 'play none none reverse',
-            },
-          })
-          .fromTo(
-            q(`${cls(s.copy)} > *`),
-            { y: 28, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 1, ease: 'power2.out', stagger: 0.1 },
-            0,
-          )
-          .fromTo(
-            q(`${cls(s.card)}`),
-            { y: 60, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 1.2, ease: 'power3.out' },
-            0.15,
-          )
       }
 
       // The topo map the white sections use, drawn once in light lines and laid behind the dark grounds as a
@@ -395,117 +410,126 @@ export function CalmAct2() {
         </div>
       </div>
 
+      {!SHOW_STRIP && <CalmProjects />}
+
       {/* The slider: the progress bar along the top, and the strip that moves sideways under it. */}
-      <div ref={story} className={s.story}>
-        <div className={s.sticky}>
-          <nav ref={prog} className={s.prog} data-tone="light" aria-label="Landmarks">
-            <div className={s.rail}>
-              <span className={s.railBase} aria-hidden />
-              <span className={s.railFill} data-fill aria-hidden />
-              <ol className={s.railStops}>
-                {act2.landmarks.map((l, i) => (
-                  <li
-                    key={l.id}
-                    className={s.railStop}
-                    style={{ left: `${(i / Math.max(1, count - 1)) * 100}%` }}
-                    data-edge={i === 0 ? 'first' : i === count - 1 ? 'last' : undefined}
-                  >
-                    <span className={s.railMark} data-mark aria-hidden />
-                    <button type="button" className={s.railName} data-name onClick={() => go(i)}>
-                      {l.num}
-                      <span className={s.railNameText}>&nbsp; {l.name}</span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </nav>
-          <div ref={track} className={s.track}>
-            {/* Each landmark's two panels (its card with today's pictures, and the vision), as they were. */}
-            {act2.landmarks.map((l, i) => (
-              <div key={l.id} className={s.group} data-group={i}>
-                {/* The landmark: its name, today's pictures (level with the render beside it), the way to the project. */}
-                <article
-                  id={`gmc-${l.id}`}
-                  className={s.landmark}
-                  data-landmark={i}
-                  data-tone="light"
-                  aria-labelledby={`gmc-${l.id}-name`}
-                >
-                  <div className={s.sheet}>
-                    <div className={s.cardHead}>
-                      <p className={s.kicker}>
+      {SHOW_STRIP && (
+        <div ref={story} className={s.story}>
+          <div className={s.sticky}>
+            <nav ref={prog} className={s.prog} data-tone="light" aria-label="Landmarks">
+              <div className={s.rail}>
+                <span className={s.railBase} aria-hidden />
+                <span className={s.railFill} data-fill aria-hidden />
+                <ol className={s.railStops}>
+                  {act2.landmarks.map((l, i) => (
+                    <li
+                      key={l.id}
+                      className={s.railStop}
+                      style={{ left: `${(i / Math.max(1, count - 1)) * 100}%` }}
+                      data-edge={i === 0 ? 'first' : i === count - 1 ? 'last' : undefined}
+                    >
+                      <span className={s.railMark} data-mark aria-hidden />
+                      <button type="button" className={s.railName} data-name onClick={() => go(i)}>
                         {l.num}
-                        {l.status && ` · ${l.status}`}
-                      </p>
-                      <h3 id={`gmc-${l.id}-name`} className={s.name}>
-                        {l.full ?? l.name}
-                      </h3>
-                      <p className={`${s.side} ${s.todayLabel}`}>
-                        Today
-                        {l.stage && <span className={s.stage}>{l.stage}</span>}
-                      </p>
-                    </div>
-                    <ol className={s.frames} data-count={l.today.length} aria-label="Today">
-                      {l.today.map((c, k) => (
-                        <li key={c.src + k} className={s.frame}>
-                          <span className={s.pic}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img className={s.shot} src={c.src} alt="" loading="lazy" />
-                          </span>
-                          {/* Under the picture: only its start date and its progress (user, 17 Dec 2026). */}
-                          <span className={s.cap}>
-                            <span>{c.date ?? SAMPLE_DATES[k % SAMPLE_DATES.length]}</span>
-                            <span className={s.pct}>{c.pct ?? SAMPLE_PCT[k % SAMPLE_PCT.length]}</span>
-                          </span>
-                        </li>
-                      ))}
-                    </ol>
-                    <div className={s.cardFoot}>
-                      <CalmButton
-                        href={act2.end.link.href}
-                        label="View the project"
-                        variant="outline"
-                        className={s.inkButton}
-                      />
-                    </div>
-                  </div>
-                </article>
-
-                {/* The vision, as in the feedback's demo (user, 17 Dec 2026): on maroon with the topo pattern, the number,
-    the render inside the stepped cross, then the name and its line as one centred group. */}
-                <figure className={s.vision} data-tone="dark">
-                  <p className={s.vNum}>
-                    {l.num} <i aria-hidden /> {String(act2.landmarks.length).padStart(2, '0')}
-                  </p>
-                  <span className={s.vCross}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className={s.render} src={l.render.src} alt={l.render.alt} loading="lazy" />
-                  </span>
-                  <figcaption className={s.vText}>
-                    <span className={s.vName}>{l.name}</span>
-                    {LINES[l.id] && <span className={s.vLine}>{LINES[l.id]}</span>}
-                    <span className={s.credit}>{l.render.credit || 'The vision · render'}</span>
-                  </figcaption>
-                </figure>
+                        <span className={s.railNameText}>&nbsp; {l.name}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
               </div>
-            ))}
+            </nav>
+            <div ref={track} className={s.track}>
+              {/* Each landmark's two panels (its card with today's pictures, and the vision), as they were. */}
+              {act2.landmarks.map((l, i) => (
+                <div key={l.id} className={s.group} data-group={i}>
+                  {/* The landmark: its name, today's pictures (level with the render beside it), the way to the project. */}
+                  <article
+                    id={`gmc-${l.id}`}
+                    className={s.landmark}
+                    data-landmark={i}
+                    data-tone="light"
+                    aria-labelledby={`gmc-${l.id}-name`}
+                  >
+                    <div className={s.sheet}>
+                      <div className={s.cardHead}>
+                        <p className={s.kicker}>
+                          {l.num}
+                          {l.status && ` · ${l.status}`}
+                        </p>
+                        <h3 id={`gmc-${l.id}-name`} className={s.name}>
+                          {l.full ?? l.name}
+                        </h3>
+                        <p className={`${s.side} ${s.todayLabel}`}>
+                          Today
+                          {l.stage && <span className={s.stage}>{l.stage}</span>}
+                        </p>
+                      </div>
+                      <ol className={s.frames} data-count={l.today.length} aria-label="Today">
+                        {l.today.map((c, k) => (
+                          <li key={c.src + k} className={s.frame}>
+                            <span className={s.pic}>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img className={s.shot} src={c.src} alt="" loading="lazy" />
+                            </span>
+                            {/* Under the picture: only its start date and its progress (user, 17 Dec 2026). */}
+                            <span className={s.cap}>
+                              <span>{c.date ?? SAMPLE_DATES[k % SAMPLE_DATES.length]}</span>
+                              <span className={s.pct}>{c.pct ?? SAMPLE_PCT[k % SAMPLE_PCT.length]}</span>
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+                      <div className={s.cardFoot}>
+                        <CalmButton
+                          href={act2.end.link.href}
+                          label="View the project"
+                          variant="outline"
+                          className={s.inkButton}
+                        />
+                      </div>
+                    </div>
+                  </article>
 
-            {/* The close: a calm picture inset from the screen's edges, and over it, centred in white, the dragon,
+                  {/* The vision, as in the feedback's demo (user, 17 Dec 2026): on maroon with the topo pattern, the number,
+    the render inside the stepped cross, then the name and its line as one centred group. */}
+                  <figure className={s.vision} data-tone="dark">
+                    <p className={s.vNum}>
+                      {l.num} <i aria-hidden /> {String(act2.landmarks.length).padStart(2, '0')}
+                    </p>
+                    <span className={s.vCross}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className={s.render} src={l.render.src} alt={l.render.alt} loading="lazy" />
+                    </span>
+                    <figcaption className={s.vText}>
+                      <span className={s.vName}>{l.name}</span>
+                      {LINES[l.id] && <span className={s.vLine}>{LINES[l.id]}</span>}
+                      <span className={s.credit}>{l.render.credit || 'The vision · render'}</span>
+                    </figcaption>
+                  </figure>
+                </div>
+              ))}
+
+              {/* The close: a calm picture inset from the screen's edges, and over it, centred in white, the dragon,
               the draft's own words and the way to the full dossier. */}
-            <div className={s.end} data-tone="light">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className={s.endImage} src={act2.end.image.src} alt={act2.end.image.alt} loading="lazy" />
-              <p className={s.endCredit}>{act2.end.image.credit}</p>
-              <div className={s.endSide}>
-                <span className={s.endMark} aria-hidden />
-                <p className={s.endText}>{act2.end.text}</p>
-                <CalmButton href={act2.end.link.href} label={act2.end.link.label} tone="dark" />
+              <div className={s.end} data-tone="light">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  className={s.endImage}
+                  src={act2.end.image.src}
+                  alt={act2.end.image.alt}
+                  loading="lazy"
+                />
+                <p className={s.endCredit}>{act2.end.image.credit}</p>
+                <div className={s.endSide}>
+                  <span className={s.endMark} aria-hidden />
+                  <p className={s.endText}>{act2.end.text}</p>
+                  <CalmButton href={act2.end.link.href} label={act2.end.link.label} tone="dark" />
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
     </section>
   )
 }

@@ -110,15 +110,8 @@
   object-fit: cover;
 }
 
-/* Motion v1: hidden until the scroll brings them in (only when JS will animate them). */
-@media (prefers-reduced-motion: no-preference) {
-  :global(html.js) :global([data-motion='v1']) .piece {
-    visibility: hidden;
-  }
-  :global(html.js) :global([data-motion='v1']) .ch {
-    color: #a69f92;
-  }
-}
+/* (Motion v1 hides the words from the script, not here: if the script never gets to run, the statement simply
+   stands there, readable. Until 20 Dec 2026 they were hidden here and could stay that way, a blank white section.) */
 
 /* ── Motion v2 (the stepped deck, 17 Dec 2026) ──
    Once the deck marks the section `on`: each line comes in from the right (60px), the lines 0.12 s apart (--i,

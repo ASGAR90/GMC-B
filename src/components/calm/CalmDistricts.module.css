@@ -32,7 +32,8 @@
 
 .rail {
   position: absolute;
-  left: clamp(16px, 1.7vw, 40px);
+  /* the same room at the left edge as the title has at the right (user, 20 Dec 2026) */
+  left: clamp(28px, 4.5vw, 110px);
   top: 50%;
   translate: 0 -50%;
   max-width: 16%;
@@ -67,7 +68,7 @@
   font-size: var(--fs-label);
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  opacity: 0.38;
+  opacity: 0.5;
   transition: opacity 0.35s;
 }
 
@@ -98,11 +99,6 @@
   outline: 2px solid var(--c-yellow);
   outline-offset: 4px;
   border-radius: 4px;
-}
-
-/* sectors already passed stay a little brighter than those ahead */
-.stop[data-reached] {
-  opacity: 0.55;
 }
 
 /* Focus on the active sector: full brightness, bigger name, and a yellow marker with a soft halo.
@@ -216,7 +212,7 @@
 
 .map {
   position: absolute;
-  left: 18.5%;
+  left: 25%;
   top: 50%;
   width: 36%;
   translate: 0 -50%;
@@ -229,26 +225,30 @@
   overflow: visible;
 }
 
-.base,
-.progress {
+.base {
+  stroke: rgb(246 237 211 / 0.4);
+  stroke-width: 4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.base {
-  stroke: rgb(246 237 211 / 0.45);
-  stroke-width: 5;
-}
-
-.progress {
-  stroke: var(--c-yellow);
-  stroke-width: 9;
-}
-
-.ring {
-  fill: var(--c-terra);
+/* Only the current district's own edge is yellow; it dissolves from one district to the next. */
+.edge {
   stroke: var(--c-yellow);
   stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.edge > polygon {
+  stroke-width: 4;
+}
+
+.edge[data-current] {
+  opacity: 1;
 }
 
 /* The six districts (17 Dec 2026): no fill until reached, hovered or open, then a soft cream shade and a fine
@@ -266,8 +266,7 @@
 }
 
 .area[data-current] {
-  fill: rgb(246 237 211 / 0.1);
-  stroke: rgb(246 237 211 / 0.35);
+  fill: rgb(246 237 211 / 0.16);
 }
 
 .area:hover,
@@ -318,74 +317,63 @@
   fill: var(--c-terra);
 }
 
-/* Tag floating above the current stop. Outer box is placed and faded by the script; inner one bobs. */
+/* The pin on the current district: its tip stands on the point (set by the script), the name above it in plain text,
+   with a soft halo of the ground's colour so the map's lines do not run through the letters. */
 .tag {
-  /* Hidden (17 Dec 2026): with the six numbers on the map, the districts sit too close for a label above the
-     current one; it always covered a neighbour's number. The numbers, the shading and the list show it now.
-     Remove this line to bring the label back. */
-  display: none;
   position: absolute;
   z-index: 2;
-  /* centred over its point and lifted above it by the script (CalmDistricts.tsx) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   pointer-events: none;
 }
 
+.map .mapPin {
+  flex: none;
+  width: clamp(16px, 1.3vw, 24px);
+  height: auto;
+  /* the text may be nudged to stay on screen (CalmDistricts.tsx); the pin stays on its point */
+  translate: calc(-1 * var(--nudge, 0px)) 0;
+}
+
+.mapPin path {
+  fill: var(--c-yellow);
+}
+
+.mapPin circle {
+  fill: var(--c-terra);
+}
+
 .tagBody {
-  position: relative;
   margin: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0.55em 0.95em 0.65em;
-  border-radius: 6px;
-  background: var(--c-hero-text);
-  color: var(--c-brown);
-  box-shadow: 0 10px 26px rgb(0 0 0 / 0.22);
+  color: var(--c-hero-text);
+  text-shadow:
+    0 0 3px var(--c-terra),
+    0 0 6px var(--c-terra),
+    0 0 12px var(--c-terra);
   white-space: nowrap;
-  animation: float 3.2s ease-in-out infinite;
-}
-
-/* little pointer down to the stop */
-.tagBody::after {
-  content: '';
-  position: absolute;
-  /* the tag may be nudged to stay on screen (About.tsx); the pointer stays over the stop */
-  left: calc(50% - var(--nudge, 0px));
-  bottom: -6px;
-  width: 12px;
-  height: 12px;
-  translate: -50% 0;
-  rotate: 45deg;
-  background: inherit;
-  border-radius: 2px;
 }
 
 .tagScript {
   font-family: var(--font-script);
   -webkit-text-stroke: var(--script-weight);
-  font-size: clamp(15px, 1.15vw, 24px);
+  font-size: clamp(13px, 1vw, 20px);
   line-height: 1;
 }
 
-.tagNum {
-  font-variant-numeric: tabular-nums;
-}
-
 .tagName {
-  font-weight: 800;
-  font-size: var(--fs-label);
-  letter-spacing: 0.02em;
+  margin-top: 0.4em;
+  text-align: center;
+  white-space: pre;
+  font-weight: 500;
+  font-size: clamp(11px, 0.85vw, 16px);
+  line-height: 1.25;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
 }
 
 /* ── Right: about copy ──────────────────────────────────── */
@@ -393,9 +381,9 @@
 .text {
   position: absolute;
   /* clear of the tag over the map's east-most stops */
-  left: 63.5%;
+  left: 70%;
   top: 50%;
-  width: min(28.5%, 520px);
+  width: min(25.5%, 520px);
   translate: 0 -46%;
 }
 
@@ -469,6 +457,9 @@
   }
   .text {
     order: 1;
+    /* room for the name above the northern-most pin (not a margin on the map: the masterplan's entrance animates
+       that one inline, CalmMasterplan) */
+    margin-bottom: 36px;
   }
   .kicker {
     font-size: 28px;
@@ -478,13 +469,13 @@
     font-size: clamp(28px, 8.4vw, 40px);
   }
   .body {
+    /* always three lines' room, so the map stays put from one district to the next */
+    min-height: 4.5em;
     font-size: var(--fs-body-sm);
   }
   .map {
     order: 2;
     width: 100%;
-    /* room for the tag that floats above the top-most stop */
-    margin-top: 56px;
   }
   .rail {
     order: 3;
@@ -516,7 +507,7 @@
   .heading {
     font-size: clamp(26px, 7.4vw, 34px);
   }
-  .map {
-    margin-top: 48px;
+  .text {
+    margin-bottom: 52px;
   }
 }

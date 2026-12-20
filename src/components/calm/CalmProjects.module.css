@@ -1,0 +1,364 @@
+/* The five projects down a river (CalmProjects.tsx), on the cream of the opening before it. */
+
+.projects {
+  --mid: clamp(112px, 9vw, 168px);
+  --side: clamp(40px, 5.5vw, 120px);
+  position: relative;
+  padding: clamp(90px, 15vh, 160px) var(--side) clamp(90px, 15vh, 160px);
+  background: var(--cream);
+  color: var(--ink);
+}
+
+/* room for the tabs */
+.projects[data-tabs] {
+  --side: clamp(104px, 9vw, 190px);
+}
+
+/* The faint topo map: it holds on the screen while the projects scroll over it. */
+.ground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ground canvas {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100svh;
+  opacity: 0.5;
+}
+
+/* ── The river ── */
+.river {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--mid);
+  margin-left: calc(var(--mid) / -2);
+  pointer-events: none;
+}
+
+.river canvas,
+.flow {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Light running down the water, all the time. */
+.flow path {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.75);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 22 58 10 70;
+  animation: flow 5s linear infinite;
+}
+
+.flow path:last-child {
+  stroke: rgb(255 255 255 / 0.5);
+  stroke-width: 1;
+  stroke-dasharray: 12 44 30 74;
+  translate: 3px 0;
+  animation-duration: 7s;
+}
+
+@keyframes flow {
+  from {
+    stroke-dashoffset: 160;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── The projects ── */
+.list {
+  position: relative;
+  display: grid;
+  gap: clamp(120px, 21vh, 220px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project {
+  display: grid;
+  gap: clamp(30px, 5vh, 52px);
+}
+
+/* The name and its line, either side of the dot. */
+.head {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--mid);
+  align-items: end;
+}
+
+.title {
+  display: grid;
+  gap: 10px;
+}
+
+.num {
+  composes: h3 from './type.module.css';
+  color: var(--maroon);
+}
+
+.name {
+  composes: h2 from './type.module.css';
+  text-wrap: balance;
+}
+
+.line {
+  composes: script from './type.module.css';
+  max-width: 19em;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* On the river, level with the foot of the name; a cream ring parts it from the water. */
+.dot {
+  position: absolute;
+  bottom: 10px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--maroon);
+  box-shadow: 0 0 0 6px var(--cream);
+}
+
+/* Today and the concept: the same box on both sides. */
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--mid);
+  align-items: start;
+}
+
+.half {
+  display: grid;
+  gap: 14px;
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.kind {
+  composes: h3 from './type.module.css';
+}
+
+.when {
+  composes: meta from './type.module.css';
+  color: rgb(79 72 57 / 0.75);
+}
+
+.shots,
+.render {
+  aspect-ratio: 4 / 3;
+}
+
+/* Two to four pictures filling that box: two stacked, three as a tall one beside two, four in a square. */
+.shots {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shots[data-count='3'],
+.shots[data-count='4'] {
+  grid-template-columns: 1fr 1fr;
+}
+
+.shots[data-count='1'] {
+  grid-template-rows: 1fr;
+}
+
+.shots[data-count='3'] > li:first-child {
+  grid-row: span 2;
+}
+
+.shots > li {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.shots img,
+.render img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.button {
+  justify-self: start;
+  margin-top: 8px;
+}
+
+/* ── The tabs: a small winding river at the left of the screen ──
+   Its colours are the old progress bar's: burgundy, low for what is still ahead. */
+.hold {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.tabs {
+  position: sticky;
+  /* its own middle in the middle of the screen */
+  top: calc(50svh - var(--tall) / 2);
+  --tall: min(52svh, 442px);
+  height: var(--tall);
+  aspect-ratio: 84 / 442;
+  margin-left: clamp(10px, 1.6vw, 34px);
+  pointer-events: auto;
+}
+
+.tabs svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ahead,
+.behind {
+  fill: none;
+  stroke: rgb(130 48 60 / 0.4);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 4 5;
+}
+
+.behind {
+  stroke: var(--maroon);
+  stroke-width: 2;
+  stroke-linecap: butt;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.stop {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* the stop itself */
+.stop::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1.5px solid rgb(130 48 60 / 0.5);
+  border-radius: 50%;
+  background: var(--cream);
+  transition:
+    background 0.4s ease,
+    border-color 0.4s ease;
+}
+
+/* the ring around the current one */
+.stop::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 1px solid rgb(130 48 60 / 0.45);
+  border-radius: 50%;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 0.4s ease,
+    scale 0.5s ease;
+}
+
+.stop[data-state='passed']::before,
+.stop:hover::before {
+  border-color: var(--maroon);
+}
+
+.stop[data-state='current']::before {
+  border-color: var(--maroon);
+  background: var(--maroon);
+}
+
+.stop[data-state='current']::after {
+  opacity: 1;
+  scale: 1;
+}
+
+.stop:focus-visible {
+  outline: 1px solid var(--maroon);
+  outline-offset: 2px;
+}
+
+/* Its name, when pointed at. */
+.stopName {
+  composes: label from './type.module.css';
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 4px);
+  padding: 9px 12px;
+  background: var(--maroon);
+  color: var(--cream);
+  white-space: nowrap;
+  opacity: 0;
+  translate: -6px -50%;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    translate 0.3s ease;
+}
+
+.stop:hover .stopName,
+.stop:focus-visible .stopName {
+  opacity: 1;
+  translate: 0 -50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow path {
+    animation: none;
+  }
+}
+
+/* Phones: one column, the river and the tabs to come. */
+@media (max-width: 900px) {
+  .projects {
+    padding: 72px 20px;
+  }
+  .river,
+  .hold,
+  .dot {
+    display: none;
+  }
+  .head,
+  .compare {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .compare {
+    gap: 32px;
+  }
+}

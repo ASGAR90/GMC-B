@@ -7,7 +7,9 @@ import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 
 import { drawTopo } from '../intro/topo'
 import { cls } from './cls'
+import { CalmWord } from './CalmWord'
 import type { Motion } from './motion'
+import { animateStatement } from './statementMotion'
 import { control } from './steps/deck'
 import s from './CalmWelcome.module.css'
 import { darkWhile } from './tone'
@@ -32,29 +34,6 @@ import { darkWhile } from './tone'
  * apart), each word still trailing as it moves; then the same colour wave runs through the letters on its own
  * (CalmWelcome.module.css). It leaves with the deck's fade.
  */
-// The three colours of the wave: grey and red-orange from the recording's frames; it settles on the olive of
-// the King's Vision that follows, so the two sections read as one.
-// (#cfcdc9 → #a69f92, 17 Dec 2026: the words read clearly before the wave reaches them)
-const GREY = '#a69f92'
-const RED = '#ba2e06'
-const INK = '#6b624f'
-
-/** One word: its letters (for the colour wave; numbered from `from` across the statement for v2) inside an inner
- *  box (for the leaving), inside the piece. */
-function Word({ text, from }: { text: string; from: number }) {
-  return (
-    <span className={`${s.piece} ${s.word}`} aria-hidden>
-      <span className={s.inner}>
-        {Array.from(text).map((c, k) => (
-          <span key={k} className={s.ch} style={{ ['--c' as string]: from + k }}>
-            {c}
-          </span>
-        ))}
-      </span>
-    </span>
-  )
-}
-
 function Pill({ src }: { src: string }) {
   return (
     <span className={`${s.piece} ${s.pill}`} aria-hidden>
@@ -114,7 +93,6 @@ export function CalmWelcome({ motion = 'v1' }: { motion?: Motion }) {
   useGSAP(
     (_ctx, contextSafe) => {
       if (motion !== 'v1') return
-      const q = gsap.utils.selector(root)
 
       // The faint topo map, as in the other white sections.
       const draw = () => {
@@ -143,76 +121,8 @@ export function CalmWelcome({ motion = 'v1' }: { motion?: Motion }) {
       const build = contextSafe!(() => {
         tl?.scrollTrigger?.kill()
         tl?.kill()
-        const pieces = q(`${cls(s.piece)}`) as HTMLElement[]
-        const inners = pieces.map((el) => el.firstElementChild as HTMLElement)
-        const chars = q(`${cls(s.ch)}`) as HTMLElement[]
-        gsap.set([...pieces, ...inners, ...chars], { clearProps: 'all' })
-
-        // The statement's lines as laid out now (pieces grouped by where their middles sit).
-        const rows: { items: HTMLElement[]; y: number }[] = []
-        for (const el of pieces) {
-          const r = el.getBoundingClientRect()
-          const y = r.top + r.height / 2
-          const row = rows.find((w) => Math.abs(w.y - y) < r.height * 0.5)
-          if (row) row.items.push(el)
-          else rows.push({ y, items: [el] })
-        }
-        // each line's words come from (and go back to) the right, the ones further along from further out
-        const off = (i: number) => window.innerWidth * (0.05 + i * 0.035)
-        const screens = root.current!.offsetHeight / window.innerHeight
-
-        tl = gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: {
-            trigger: root.current,
-            start: 'top bottom',
-            end: 'bottom bottom',
-            scrub: 0.4,
-            invalidateOnRefresh: true,
-          },
-        })
-
-        // In (0.35 → 1 screen, while the section rises over the hero): line by line, the words slide in from
-        // the right and gather, their trails fading as they settle. All in place as the section reaches the top.
-        rows.forEach(({ items }, k) => {
-          tl!.fromTo(
-            items,
-            { x: off, autoAlpha: 0, '--t': 1, '--d': 1 },
-            { x: 0, autoAlpha: 1, '--t': 0, ease: 'power3.out', duration: 0.45, stagger: 0.03 },
-            0.35 + k * 0.05,
-          )
-        })
-
-        // Landed (1.05 → 2 screens): the colour wave, letter by letter in reading order: grey -> red-orange,
-        // then the olive following half a wave behind.
-        const each = 0.47 / (chars.length + 6)
-        tl.fromTo(chars, { color: GREY }, { color: RED, duration: each * 6, stagger: each }, 1.05)
-        tl.to(chars, { color: INK, duration: each * 6, stagger: each, immediateRender: false }, 1.53)
-
-        // Out (2.05 → 2.8 screens): the coming in backwards, from the bottom line up, each line's words sliding
-        // back out to the right and fading, trails falling to the left. Done before the King's Vision's white
-        // reaches them (CalmVision.module.css pulls it up 60svh).
-        rows
-          .slice()
-          .reverse()
-          .forEach(({ items }, k) => {
-            tl!.fromTo(
-              items.map((el) => el.firstElementChild as HTMLElement),
-              { x: 0, autoAlpha: 1, '--u': 0, '--e': -1 },
-              {
-                immediateRender: false,
-                x: off,
-                autoAlpha: 0,
-                '--u': 1,
-                ease: 'power2.in',
-                duration: 0.33,
-                stagger: { each: 0.03, from: 'end' },
-              },
-              2.05 + k * 0.14,
-            )
-          })
-        // the timeline spans the whole section, so its units stay screens of scroll
-        tl.set({}, {}, screens)
+        // Out before the King's Vision's white reaches the words (CalmVision.module.css pulls it up 60svh).
+        tl = root.current ? animateStatement(root.current, { leave: 2.05 }) : undefined
       })
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         let alive = true
@@ -238,7 +148,7 @@ export function CalmWelcome({ motion = 'v1' }: { motion?: Motion }) {
 
       return () => window.removeEventListener('resize', draw)
     },
-    { scope: root, dependencies: [motion] },
+    { scope: root, dependencies: [motion], revertOnUpdate: true },
   )
 
   return (
@@ -260,7 +170,7 @@ export function CalmWelcome({ motion = 'v1' }: { motion?: Motion }) {
                 {group.map((it, k) => (
                   <Fragment key={k}>
                     {k > 0 && ' '}
-                    {'word' in it ? <Word text={it.word} from={it.from} /> : <Pill src={it.pill} />}
+                    {'word' in it ? <CalmWord text={it.word} from={it.from} /> : <Pill src={it.pill} />}
                   </Fragment>
                 ))}
               </Fragment>

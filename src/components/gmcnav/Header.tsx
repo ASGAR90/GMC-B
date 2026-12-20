@@ -22,6 +22,7 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 import { Icon } from "./Icon";
 import { MapOverlay } from "./MapOverlay";
+import { AskGmc } from "@/components/askGmc/AskGmc";
 import { AboutMenu, GlobalMenu } from "./NavMenus";
 
 // Menus only. Inter and Lora come from GMC-B's own fonts (src/styles/fonts.ts).
@@ -301,6 +302,8 @@ export function Header() {
         <GlobalMenu id="menu-menu" open={menu === "menu"} onClose={() => setMenu(null)} full={full} onFull={setFull} />
       </div>
       <MapOverlay open={map} onClose={closeMap} />
+      {/* "Ask the City" chatbot pill, bottom right (user, 17 Dec 2026); hidden over the 3D map */}
+      <AskGmc hidden={map} />
     </div>
   );
 }

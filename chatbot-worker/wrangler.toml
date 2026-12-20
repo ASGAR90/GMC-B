@@ -1,0 +1,23 @@
+# "Ask the City": the GMC chatbot's server (a Cloudflare Worker). See README.md.
+name = "gmc-ask-the-city"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# The knowledge base is bundled into the Worker as text.
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true
+
+[vars]
+# Pages allowed to call this Worker (comma-separated). Add the final domain when it changes.
+ALLOWED_ORIGINS = "https://dbbdqr-eumio.slsblx.com,http://localhost:3220"
+
+# 10 questions a minute per visitor (by IP), to keep the API bill in check.
+[[ratelimits]]
+name = "ASK_LIMIT"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+# The Claude API key is a secret, never in this file: `npx wrangler secret put ANTHROPIC_API_KEY`

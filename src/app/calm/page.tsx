@@ -14,7 +14,7 @@ import { CalmRivers } from '@/components/calm/CalmRivers'
 import { CalmThread } from '@/components/calm/CalmThread'
 import { CalmVision } from '@/components/calm/CalmVision'
 import { CalmWelcome } from '@/components/calm/CalmWelcome'
-import { motionFrom } from '@/components/calm/motion'
+import { MOTION, motionFrom } from '@/components/calm/motion'
 import { Intro } from '@/components/intro/Intro'
 import { readOutline } from '@/lib/outline'
 
@@ -55,7 +55,8 @@ export default async function Calm({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const outline = readOutline()
-  const motion = motionFrom((await searchParams).motion)
+  // The static build (the deployed site, see next.config.ts) cannot read the address: it has the default motion.
+  const motion = process.env.NEXT_OUTPUT === 'export' ? MOTION : motionFrom((await searchParams).motion)
   return (
     <>
       <Intro outline={outline} exit="rise" motion={motion} />

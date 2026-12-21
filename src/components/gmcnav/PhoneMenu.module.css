@@ -206,32 +206,46 @@
   line-height: 1.4;
 }
 
-/* The switch between the two menus, at the top of the sheet: two halves of one pill. */
+/* The switch between the two menus, at the top of the sheet: two quiet labels in the header's own style (small
+   capitals, spaced, the logo's navy), a hairline between them; the other one is greyed (user, 21 Dec 2026: the pill
+   was too big for the site's style). Each is still a 44px-tall target. */
 .switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  margin: 6px 0 4px;
-  padding: 4px;
-  border-radius: 999px;
-  background: #f1efef;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 2px;
 }
 
 .switch button {
   height: 44px;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
   background: none;
-  color: #656565;
-  font: 600 14px / 1 var(--font-sans);
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+  color: #a3a3a3;
+  font: 500 12px / 1 var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: color 0.3s ease;
+}
+
+.switch button + button {
+  position: relative;
+  padding-left: 15px;
+}
+
+.switch button + button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1px;
+  height: 12px;
+  margin-top: -6px;
+  background: #d5d5d5;
 }
 
 .switch button[aria-pressed='true'] {
-  background: #111;
-  color: #fff;
+  color: #424a71;
 }
 
 /* The way to the 3D map: the first row of the main menu. */

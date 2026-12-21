@@ -111,7 +111,9 @@ export function CalmVision({ motion = 'v1', river = false }: { motion?: Motion; 
           .timeline({
             scrollTrigger: {
               trigger: root.current,
-              start: 'top 6%',
+              // on a phone the section is not held: its words come in while it is still coming up, so no screen of
+              // it stands empty
+              start: window.matchMedia('(max-width: 900px)').matches ? 'top 45%' : 'top 6%',
               toggleActions: 'play none none reverse',
             },
           })

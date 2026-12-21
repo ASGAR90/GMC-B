@@ -25,7 +25,7 @@ import { holdTopo } from './topoGround'
  *     the right. (The same day, second pass: before that each picture had its words across the river.)
  *   The tabs: a small winding river at the left of the screen with a stop for each project; the way behind you is
  *     drawn solid, the way ahead dotted, the current one is filled with a ring around it. Hidden for now.
- * Phones: the same in one column, without the river and the tabs, for now.
+ * Phones: the same in one column, the river a pale background winding behind it, no dots or tabs.
  */
 
 /** The winding tabs at the left of the screen: hidden 20 Dec 2026 at the user's request; true brings them back. */
@@ -103,7 +103,9 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
     const sec = river.current
     const cv = canvas.current
     const svg = flow.current
-    if (!track || !sec || !cv || !svg || !window.matchMedia('(min-width: 901px)').matches) return
+    if (!track || !sec || !cv || !svg) return
+    // Phones: no dots; the river is a background that passes between the projects and swings wide behind them.
+    const phone = !window.matchMedia('(min-width: 901px)').matches
     // Each project's dot shows once the river has reached it (CSS: hidden until then, only where the river runs).
     const dots = Array.from(track.querySelectorAll<HTMLElement>('[data-dot]'))
     let dotYs: number[] = []
@@ -125,13 +127,16 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
       width: 15,
       course: (w, h) => {
         const top = sec.getBoundingClientRect().top
-        const mid = w / 2
+        // phones: it keeps to the right of the middle, clear of where most of the words (set from the left) are
+        const mid = phone ? w * 0.66 : w / 2
         // the river's own band down the middle (the CSS --mid), which its bends keep to
-        const band = source ? Math.min(168, Math.max(112, window.innerWidth * 0.09)) : w
-        const dots = Array.from(track.querySelectorAll('[data-dot]')).map((d) => {
-          const r = d.getBoundingClientRect()
-          return r.top + r.height / 2 - top
-        })
+        const band = phone ? w * 1.25 : source ? Math.min(168, Math.max(112, window.innerWidth * 0.09)) : w
+        const dots = phone
+          ? Array.from(track.querySelectorAll('[data-project]')).map((d) => d.getBoundingClientRect().top - 44 - top)
+          : Array.from(track.querySelectorAll('[data-dot]')).map((d) => {
+              const r = d.getBoundingClientRect()
+              return r.top + r.height / 2 - top
+            })
         const ys = [-30, ...dots, h + 10]
         const points: [number, number][] = [[mid, ys[0]!]]
         let from = 1
@@ -168,6 +173,8 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
           const swing = band * 0.17 * (i % 2 ? 1 : -1)
           points.push([mid + swing, a + (b - a) * 0.34], [mid - swing * 0.8, a + (b - a) * 0.7], [mid, b])
         }
+        // it leaves through the middle of the foot, where the masterplan's card takes it up
+        points[points.length - 1]![0] = w / 2
         return points
       },
       // the brush keeps to a line two thirds down the screen. From a picture it sets off sooner: the water runs out of

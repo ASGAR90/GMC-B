@@ -9,7 +9,7 @@
   margin-top: -1px;
   /* straight on from the King's Vision: a short step down, room for the line mark below */
   padding: clamp(8px, 2vh, 24px) clamp(24px, 4vw, 72px) clamp(140px, 20vh, 220px);
-  background: #ffffff;
+  background: var(--c-paper);
   color: #4f4839;
 }
 

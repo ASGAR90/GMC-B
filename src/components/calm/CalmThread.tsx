@@ -17,12 +17,23 @@ import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 import { QUALITY, useExperience } from '@/lib/store'
 
 import s from './CalmThread.module.css'
+import { CalmThreadPicture } from './CalmThreadPicture'
 import { setTone } from './tone'
 
 const thread = calm.thread
 
 /** The rising bubble rings from version 1: hidden (user, 17 Dec 2026); set true to bring them back. */
 const SHOW_BUBBLES = false
+/** The blue poppies behind the cards: hidden (user, 21 Dec 2026). `true` brings them back; three.js loads only then. */
+const SHOW_FLOWERS = false as boolean
+
+/** Which "Your thread starts here" is on the page: the previous version's, a full-screen picture with six cards
+ *  (user, 21 Dec 2026; CalmThreadPicture.tsx), or the joined grid of five on the white ground, below. */
+const THREAD = 'picture' as 'picture' | 'grid'
+
+export function CalmThread() {
+  return THREAD === 'picture' ? <CalmThreadPicture /> : <CalmThreadGrid />
+}
 
 /** Small bubble rings rising at their own pace; deterministic so server and client agree. */
 const BUBBLES = Array.from({ length: 16 }, (_, i) => ({
@@ -32,7 +43,7 @@ const BUBBLES = Array.from({ length: 16 }, (_, i) => ({
   delay: `${-((i * 13) % 20)}s`,
 }))
 
-export function CalmThread() {
+function CalmThreadGrid() {
   const root = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const tier = useExperience((st) => st.tier)
@@ -133,7 +144,7 @@ export function CalmThread() {
       // The entrance, tied to the scroll as the section comes up: the heading lines, then the cards, rise in;
       // the poppies float in once the section has appeared (user, 17 Dec 2026).
       const q = gsap.utils.selector(root)
-      gsap
+      const tl = gsap
         .timeline({
           defaults: { ease: 'power1.out' },
           scrollTrigger: {
@@ -156,8 +167,16 @@ export function CalmThread() {
           { y: 0, autoAlpha: 1, duration: 1, stagger: 0.12 },
           0.35,
         )
-        // the poppies after the words and cards
-        .fromTo(q(`.${s.poppies}, .${s.bubbles}`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 1.3)
+        // the poppies after the words and cards (without them, the same stretch of scroll, so the pace is kept)
+        .addLabel('flowers', 1.3)
+        .to({}, { duration: 1 }, 'flowers')
+      if (SHOW_FLOWERS || SHOW_BUBBLES)
+        tl.fromTo(
+          q(`.${s.poppies}, .${s.bubbles}`),
+          { autoAlpha: 0 },
+          { autoAlpha: 1, duration: 1 },
+          'flowers',
+        )
     },
     { scope: root },
   )
@@ -174,7 +193,7 @@ export function CalmThread() {
       {/* held on screen for a rest once it has landed, before the next section takes over */}
       <div className={s.stage}>
         {/* Bhutan's national flower, the blue poppy, floating behind the cards (three.js) */}
-        <canvas ref={canvas} className={s.poppies} aria-hidden />
+        {SHOW_FLOWERS && <canvas ref={canvas} className={s.poppies} aria-hidden />}
         {SHOW_BUBBLES && (
           <div className={s.bubbles} aria-hidden>
             {BUBBLES.map((b, i) => (

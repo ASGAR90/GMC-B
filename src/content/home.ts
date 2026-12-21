@@ -13,6 +13,25 @@ export const intro = {
   },
 }
 
+/** The calm version's preloader (the user's artifact "GMC preloader, counter", 21 Dec 2026): what passes through its
+ *  window while it counts. */
+export const calmIntro = {
+  pictures: [
+    { label: 'The rivers', src: '/images/calm/preload/valley.webp' },
+    { label: 'The wild', src: '/images/calm/preload/elephants.webp' },
+    { label: 'The chortens', src: '/images/calm/preload/chorten.webp' },
+    { label: 'The people', src: '/images/calm/preload/zhabtog.webp' },
+    { label: 'Gelephu', src: '/images/calm/preload/hills.webp' },
+  ],
+  foot: 'Gelephu Mindfulness City',
+}
+
+/** The film preloader (the user's reference recording, 21 Dec 2026): the words that rise first, letter by letter. */
+export const calmIntroFilm = {
+  /** One for each corner, in order: top left, top right, bottom left, bottom right. */
+  words: ['The rivers', 'the chortens', 'the people', 'the city'],
+}
+
 export const header = {
   /** GMC logo in the middle of the header. White version over the hero; colour version is /images/gmc-logo-color.png. */
   logo: '/images/gmc-logo-white.png',
@@ -171,8 +190,19 @@ export const calm = {
       title: 'Gelephu',
       foot: 'gmc.bt \u00b7 as of November 2026',
     },
-    /** The same picture twice: blurred behind the card, sharp in its window. */
+    /** The same picture twice: blurred behind the card, sharp in its window (with the cream panel; see full). */
     background: '/images/gmc/district-aerial.jpg',
+    /**
+     * The opening without the cream panel (user, 21 Dec 2026): the city from the air over the whole screen, still and
+     * sharp, the maroon card in the middle carrying the title. Its credit is still to come. `riverAt` is where the
+     * river on the right leaves the picture's bottom edge (part of its width): the next section's river starts there.
+     */
+    full: {
+      src: '/images/calm/city-aerial.webp',
+      alt: 'Gelephu Mindfulness City from the air: the city among forest between two braided rivers, the mountains beyond.',
+      aspect: 2000 / 1392,
+      riverAt: 0.8225,
+    },
     window: {
       src: '/images/gmc/district-aerial.jpg',
       alt: 'Aerial view of a new campus rising in Gelephu Mindfulness City.',
@@ -508,6 +538,154 @@ export const calm = {
     /** One line under the grid, so every figure keeps its source and date (CLAUDE.md), off the cards. */
     source: 'Figures: gmc.bt, as of 23 Nov 2026',
   },
+  /**
+   * Gelephu, at a glance as a sheet (user, 21 Dec 2026, after their reference): four columns by two rows of thin-
+   * ruled cells, a number and a label at the top of each, the figure at its foot; two photos run under several
+   * cells. The same confirmed figures and sources as `glance` (gmc.bt, checked 23 Nov 2026; the districts as on
+   * the masterplan map; 108 Jangchub Chortens: Project 108). Each cell's `area` is its CSS grid-area
+   * (row / column / row end / column end); a photo lies under the cells that share its area.
+   */
+  glanceSheet: {
+    kicker: 'In figures',
+    title: ['Gelephu,', 'at a glance'],
+    photos: [
+      {
+        src: '/images/gmc/misty-valley.jpg',
+        alt: 'Mist over the forested valleys of southern Bhutan.',
+        area: '1 / 2 / 2 / 4',
+      },
+      {
+        src: '/images/site/p108-raising.webp',
+        alt: 'Volunteers raising one of the 108 Jangchub Chortens.',
+        area: '2 / 1 / 3 / 3',
+      },
+      {
+        src: '/images/gmc/dam-pattern.jpg',
+        alt: 'The woven pattern of the dam by the river.',
+        area: '2 / 4 / 3 / 5',
+      },
+    ],
+    cells: [
+      { label: 'The land', value: '4,046', line: 'km², a Special Administrative Region', area: '1 / 1' },
+      {
+        label: 'Share of Bhutan',
+        value: '1/10',
+        line: 'of the kingdom, on its southern plains',
+        area: '1 / 2',
+        photo: true,
+      },
+      {
+        label: 'The wild',
+        value: '2',
+        line: 'protected forests at its edges, Royal Manas and Phibsoo',
+        area: '1 / 3',
+        photo: true,
+      },
+      { label: 'Announced', value: '17.12.23', line: 'by His Majesty on National Day', area: '1 / 4' },
+      {
+        label: 'The chortens',
+        value: '108',
+        line: 'Jangchub Chortens, raised by volunteers',
+        area: '2 / 1 / 3 / 3',
+        photo: true,
+      },
+      {
+        label: 'The districts',
+        value: '6',
+        line: 'districts, laid north to south along the rivers',
+        area: '2 / 3',
+      },
+      {
+        label: 'The sectors',
+        value: '8',
+        line: 'priority sectors open to investors',
+        area: '2 / 4',
+        photo: true,
+      },
+    ] as { label: string; value: string; line: string; area: string; photo?: boolean }[],
+    source: 'Figures: gmc.bt, as of 23 Nov 2026',
+  },
+  /**
+   * Gelephu, at a glance in two steps (user, 21 Dec 2026, after their "Types of Rest" and "Made for the pause"
+   * references): the title in the middle among four scattered photos, then, a scroll on, the title to the left and
+   * four cards: the land first, then the rivers, the sites and the acts.
+   * Sources: 4,046 km² and the share of Bhutan, gmc.bt (checked 23 Nov 2026). The 35 rivers and streams, 14 sites
+   * and 17 acts are the user's figures (21 Dec 2026), TO CONFIRM with GMCA, with a source and date, before launch.
+   * The photos are from our library.
+   */
+  glancePause: {
+    title: ['Gelephu,', 'at a glance'],
+    /** Placed around the title (CSS, by index): top left, top right, right, bottom left. */
+    photos: [
+      { src: '/images/gmc/misty-valley.jpg', label: 'The land' },
+      { src: '/images/gmc/campus-stream.jpg', label: 'The rivers' },
+      { src: '/images/gmc/stupa.jpg', label: 'The sites' },
+      { src: '/images/gmc/district-aerial.jpg', label: 'The city' },
+    ],
+    /** the line set upright beside the last photo */
+    aside: 'Gelephu Mindfulness City',
+    cards: [
+      {
+        value: '4,046',
+        word: 'km² of land',
+        note: 'A Special Administrative Region, about a tenth of Bhutan.',
+        edge: 'The land',
+      },
+      {
+        value: '35',
+        word: 'rivers and streams',
+        note: 'The rivers were here first, and the city follows them.',
+        edge: 'The rivers',
+      },
+      {
+        value: '14',
+        word: 'sites',
+        note: 'Between Royal Manas and Phibsoo, on the southern plains.',
+        edge: 'The sites',
+      },
+      {
+        value: '17',
+        word: 'acts',
+        note: 'Under the Royal Charter of February 2024, its own laws.',
+        edge: 'The acts',
+      },
+    ],
+    source: 'Land: gmc.bt, as of 23 Nov 2026 · rivers, sites and acts: to be confirmed by GMCA',
+  },
+  /**
+   * Gelephu, at a glance as one picture (user, 21 Dec 2026, after the "Nature doesn't waste attention" reference,
+   * laid out as it is): one photo across the screen, edge to edge, on the reference's grid (three columns, five
+   * rows, fine lines along them); white only where a cell has a large rounded corner. The title in the top cell,
+   * the four figures in the shapes (number and word only; the land first), the source and one link in the bottom
+   * bar. Figures and sources as `glancePause`.
+   */
+  glanceShapes: {
+    photo: '/images/gmc/misty-valley.jpg',
+    alt: 'Mist over the forested valleys of southern Bhutan.',
+    title: ['Gelephu,', 'at a glance'],
+    link: { label: 'See the city today', href: '#act-2' },
+  },
+  /**
+   * Gelephu, at a glance as a split page (user, 21 Dec 2026, after their "Creative Fashion Design" reference, laid
+   * out as it is): on the left, on the white, a row of small links over a hairline, the title in terracotta with a
+   * small photo over its last line, a portrait photo at the foot beside a short line and a link; on the right, one
+   * photo the full height with the figures set on it (no cards): `invest.stats`, each with its source and date.
+   * The line: gmc.bt facts (Royal Charter, February 2024; between Royal Manas and Phibsoo), checked 23 Nov 2026.
+   */
+  glanceSplit: {
+    title: ['Gelephu,', 'At a', 'glance'],
+    line: 'A Special Administrative Region by Royal Charter, February 2024, on the southern plains between Royal Manas National Park and Phibsoo Wildlife Sanctuary.',
+    photos: {
+      portrait: {
+        src: '/images/site/p108-raising.webp',
+        alt: 'Volunteers raising one of the 108 Jangchub Chortens.',
+      },
+      main: {
+        src: '/images/gmc/district-aerial.jpg',
+        alt: 'A district of Gelephu Mindfulness City among forest.',
+      },
+    },
+  },
   /** The second section, the ink river (user's artifact, 20 Dec 2026). Its place names are drawn in inkRiver.js. */
   rivers: {
     /** Three lines, each with one picture in a stepped shape, at an uneven place in each so it reads naturally
@@ -610,27 +788,24 @@ export const calm = {
   peopleCta: { label: 'See all members', href: '/leadership' },
   /**
    * The Authority (feedback by section, 12, 17 Dec 2026): the calm page's copy for the leadership section, over the
-   * shared `people` (the main site keeps its own words). The quotes are the co-chief executives' public words, as
-   * the feedback gives them; GMC can swap in others it prefers.
+   * shared `people` (the main site keeps its own words).
    */
   authority: {
     script: 'The Authority',
     title: ['Held in trust', 'for Bhutan'],
     chair: 'GMCA Board of Directors · Chaired by His Majesty The King',
     body: 'Bhutanese and global minds, guiding the city across aviation, infrastructure, law, education and green finance.',
-    executives: {
-      'Seow Hiang Lee': {
-        role: 'Co-Chief Executive Officer and Board Member',
-        quote:
-          'We are deeply honoured to continue advancing His Majesty\u2019s vision for the Gelephu Mindfulness City.',
-        source: 'Joint Co-CEO statement, November 2025',
+    /** Shown beside the heading, in this order (user, 21 Dec 2026: Siddharth Shah joins the two co-chief executives,
+     *  and the quotes under them are taken out). `portrait` replaces the shared one, framed to match the others. */
+    featured: [
+      { name: 'Seow Hiang Lee', role: 'Co-Chief Executive Officer and Board Member' },
+      { name: 'Yee Ean Pang', role: 'Co-Chief Executive Officer and Board Member' },
+      {
+        name: 'Siddharth Shah',
+        role: 'Board Director',
+        portrait: '/images/board/siddharth-shah-portrait.webp',
       },
-      'Yee Ean Pang': {
-        role: 'Co-Chief Executive Officer and Board Member',
-        quote: 'This is a 100-year project.',
-        source: 'On the city\u2019s funding model, Kuensel',
-      },
-    } as Record<string, { role: string; quote: string; source: string }>,
+    ] as { name: string; role: string; portrait?: string }[],
   },
   /** The calm footer's landscape (the user's picture, 16 Dec 2026): misty forested hills over the valley. The main
    *  site's footer keeps its rice fields. */
@@ -648,6 +823,18 @@ export const calm = {
   },
   /** The sectors heading on /calm (the user's wording, 16 Dec 2026); the main site keeps "The eight priority sectors". */
   sectorsTitle: ['Mindful Prosperity', 'sectors'],
+  /** One short line for each sector card on /calm, in the order of `invest.sectors.items` (21 Dec 2026): shortened from
+   *  the invest page's sector texts (content/investPage.ts, gmc.bt, checked 23 Nov 2026). For GMCA to confirm. */
+  sectorLines: [
+    'Organic farming, forestry and cold-chain processing.',
+    'Sowa Rigpa healing and modern care, side by side.',
+    'Schools, universities and research in the northern foothills.',
+    'Regulated finance and digital assets.',
+    'River trails, festivals and mindful places to stay.',
+    'The international airport, with road and rail to Assam.',
+    'Hydropower, solar and battery storage.',
+    'High-performance computing in hydro-cooled data centres.',
+  ],
   thread: {
     /** The lead-in, in Lora Italic (from the user's reference, 16 Dec 2026, as on the main site's Take part) */
     script: 'Take part',
@@ -696,6 +883,47 @@ export const calm = {
         image: '/images/gmc/stupa.jpg',
       },
     ],
+  },
+  /** "Your thread starts here" as the previous version had it (user, 21 Dec 2026): its picture and six cards. The words
+   *  are that version's (`thread` below), a little shorter, without its two figures that had no source ("14" sacred
+   *  sites, "100%" online); the links go to this version's pages. */
+  threadPicture: {
+    script: 'Take part',
+    title: ['Your thread', 'starts here'],
+    image: '/images/gmc/campus-stream.jpg',
+    doors: [
+      {
+        title: 'Invest',
+        text: 'Find your sector, read the rules, and talk to the Economic Development Group.',
+        href: '/invest',
+      },
+      {
+        title: 'Live',
+        text: 'Housing, schools and health care as the first quarters open.',
+        href: '/live-work',
+      },
+      {
+        title: 'Work',
+        text: 'Roles at the Authority and across the companies building the city.',
+        href: '/careers',
+      },
+      {
+        title: 'Visit',
+        text: 'Plan a trip: the Experience Centre, the sacred sites, the river trails.',
+        href: '/visit',
+      },
+      {
+        title: 'Participate',
+        text: 'Open consultations, Zhabtog volunteering, and Project 108.',
+        href: '/participate',
+      },
+      {
+        title: 'Immigration',
+        text: 'Online E-Visas, work and special passes, Indian e\u2011Permits.',
+        href: 'https://immigration.gmc.bt',
+        site: 'immigration.gmc.bt',
+      },
+    ] as { title: string; text: string; href: string; site?: string }[],
   },
 }
 

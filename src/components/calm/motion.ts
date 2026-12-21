@@ -9,6 +9,13 @@
  *
  * MOTION is the default; `/calm?motion=v1` or `?motion=v2` overrides it for one visit.
  */
+/**
+ * From the districts to Gelephu, at a glance (user, 21 Dec 2026): 'scroll' = the districts scroll away as a page
+ * does, and at a glance comes up under them, its title, pictures and words rising in as in the other sections;
+ * 'dissolve' = the districts fade to white over one more held screen while the numbers rise over them (before).
+ */
+export const DISTRICTS_HANDOFF = 'scroll' as 'scroll' | 'dissolve'
+
 export type Motion = 'v1' | 'v2'
 
 export const MOTION: Motion = 'v1'

@@ -37,6 +37,15 @@ import s from './CalmAct2.module.css'
  *  timeline. */
 const SHOW_STRIP: boolean = false
 
+/** The cream statement panel beside the picture: hidden 21 Dec 2026, when the user put the city from the air over the
+ *  whole screen with the title on the maroon card. true brings the panel (and the blurred picture) back. */
+const SHOW_PANEL: boolean = false
+
+/** Where the projects' river comes in: from the picture's river, when the picture covers the screen. */
+const RIVER_SOURCE = SHOW_PANEL
+  ? undefined
+  : { at: calm.act2.full.riverAt, aspect: calm.act2.full.aspect, gap: 0 }
+
 const SIDEWAYS = '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
 
 export function CalmAct2() {
@@ -83,11 +92,41 @@ export function CalmAct2() {
       if (!section) return
       const q = gsap.utils.selector(root)
       if (!SHOW_STRIP) {
-        // all on cream: the nav and the line mark stay dark
-        darkWhile(section, 'calmNav', 'top top+=40', 'bottom top+=40')
-        darkWhile(section, 'calmMark', 'top bottom-=60', 'bottom bottom-=60')
+        // on cream the nav and the line mark stay dark (without the panel, only once past the picture)
+        const cream = SHOW_PANEL ? section : section.querySelector(`${cls(s.intro)} + *`)
+        darkWhile(cream, 'calmNav', 'top top+=40', 'bottom top+=40')
+        darkWhile(cream, 'calmMark', 'top bottom-=60', 'bottom bottom-=60')
       }
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      // Without the panel (21 Dec 2026): as the section comes in, the picture is revealed from its foot up, 20px in
+      // from every side (the picture itself does not move), then the card rises onto it; as the section lands, the
+      // picture opens to the whole screen.
+      if (!SHOW_PANEL) {
+        // The picture is there as it scrolls up (no blank ground before it), 20px in from every side, and opens to
+        // the whole screen as the section lands; the card rises once the picture is well in view.
+        const photo = q(`${cls(s.photo)}`)
+        gsap.fromTo(
+          photo,
+          { '--g': '20px' },
+          {
+            '--g': '0px',
+            ease: 'none',
+            scrollTrigger: { trigger: section, start: 'top 40%', end: 'top top', scrub: 0.6 },
+          },
+        )
+        gsap.fromTo(
+          q(`${cls(s.card)}`),
+          { y: 60, autoAlpha: 0 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 1.1,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: section, start: 'top 45%', toggleActions: 'play none none reverse' },
+          },
+        )
+        return
+      }
       // The opening: the picture settles slower than the section rises; the card and the words come up once
       // it lands.
       gsap.fromTo(
@@ -349,41 +388,47 @@ export function CalmAct2() {
   return (
     <section data-step ref={root} id="act-2" className={s.act} aria-labelledby="calm-act2-title">
       {/* The opening: one screen, scrolling up like any other. */}
-      <div className={s.intro}>
+      <div className={s.intro} data-full={!SHOW_PANEL || undefined}>
         {/* The opening. */}
-        <div className={s.panel} data-tone="light">
-          <span className={`${s.corner} ${s.tl}`} aria-hidden />
-          <span className={`${s.corner} ${s.tr}`} aria-hidden />
-          <span className={`${s.corner} ${s.bl}`} aria-hidden />
-          <span className={`${s.corner} ${s.br}`} aria-hidden />
-          <div className={s.copy}>
-            <h2 id="calm-act2-title" className={s.heading}>
-              <span className={s.headingLead}>{act2.lead}</span>
-              {act2.heading.map((line, i) => (
-                <span key={line} className={s.headingLine}>
-                  {i > 0 && ' '}
-                  {line}
-                </span>
-              ))}
-            </h2>
-            <p className={s.body}>{act2.line}</p>
-            <CalmButton
-              href={`#gmc-${act2.landmarks[0]?.id ?? ''}`}
-              label={act2.cta}
-              variant="outline"
-              className={`${s.openCta} ${s.inkButton}`}
-              onClick={(e) => {
-                e.preventDefault()
-                go(0)
-              }}
-            />
+        {SHOW_PANEL && (
+          <div className={s.panel} data-tone="light">
+            <span className={`${s.corner} ${s.tl}`} aria-hidden />
+            <span className={`${s.corner} ${s.tr}`} aria-hidden />
+            <span className={`${s.corner} ${s.bl}`} aria-hidden />
+            <span className={`${s.corner} ${s.br}`} aria-hidden />
+            <div className={s.copy}>
+              <h2 id="calm-act2-title" className={s.heading}>
+                <span className={s.headingLead}>{act2.lead}</span>
+                {act2.heading.map((line, i) => (
+                  <span key={line} className={s.headingLine}>
+                    {i > 0 && ' '}
+                    {line}
+                  </span>
+                ))}
+              </h2>
+              <p className={s.body}>{act2.line}</p>
+              <CalmButton
+                href={`#gmc-${act2.landmarks[0]?.id ?? ''}`}
+                label={act2.cta}
+                variant="outline"
+                className={`${s.openCta} ${s.inkButton}`}
+                onClick={(e) => {
+                  e.preventDefault()
+                  go(0)
+                }}
+              />
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Still part of the opening, so the nav keeps the tone it has over the statement. */}
-        <div className={s.photo} data-tone="light">
+        <div
+          className={s.photo}
+          data-tone={SHOW_PANEL ? 'light' : 'dark'}
+          data-full={!SHOW_PANEL || undefined}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={act2.background} alt="" />
+          <img src={SHOW_PANEL ? act2.background : act2.full.src} alt={SHOW_PANEL ? '' : act2.full.alt} />
           <div className={s.card}>
             <div className={s.cardTop}>
               <p className={s.note}>
@@ -402,15 +447,22 @@ export function CalmAct2() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={act2.window.src} alt={act2.window.alt} />
             </div>
-            <p className={s.title}>
-              <span className={s.titleScript}>{act2.card.script}</span> {act2.card.title}
-            </p>
+            {SHOW_PANEL ? (
+              <p className={s.title}>
+                <span className={s.titleScript}>{act2.card.script}</span> {act2.card.title}
+              </p>
+            ) : (
+              // the section's title, on the card: "Thread by thread," in the script, "a city rises" in capitals
+              <h2 id="calm-act2-title" className={s.title}>
+                <span className={s.titleScript}>{act2.heading[0]}</span> {act2.heading.slice(1).join(' ')}
+              </h2>
+            )}
             <p className={s.foot}>{act2.card.foot}</p>
           </div>
         </div>
       </div>
 
-      {!SHOW_STRIP && <CalmProjects />}
+      {!SHOW_STRIP && <CalmProjects source={RIVER_SOURCE} />}
 
       {/* The slider: the progress bar along the top, and the strip that moves sideways under it. */}
       {SHOW_STRIP && (

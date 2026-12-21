@@ -50,6 +50,21 @@
   height: 100%;
 }
 
+/* Coming in from the picture above, the river starts where the picture's river leaves it: its canvas takes the whole
+   width (its bends still keep to the band in the middle). */
+.river[data-wide] {
+  /* a little up over the picture's foot, so it starts on the picture's own river, with no seam */
+  top: -8px;
+  left: 0;
+  width: 100%;
+  margin-left: 0;
+}
+
+/* and the first project sits lower, so the river has room to bend over to the middle above its words */
+.projects:has(.river[data-wide]) {
+  padding-top: clamp(170px, 26vh, 260px);
+}
+
 /* Light running down the water, all the time. */
 .flow path {
   fill: none;
@@ -124,15 +139,27 @@
 }
 
 /* On the river, level with the foot of the name; a cream ring parts it from the water. */
+/* Each project's stop on the river: small, in the terracotta red with a fine cream ring (user, 21 Dec 2026; it was
+   14px). Where the river runs, it shows once the river reaches it (CalmProjects.tsx). */
 .dot {
   position: absolute;
-  bottom: 10px;
-  left: calc(50% - 7px);
-  width: 14px;
-  height: 14px;
+  bottom: 13px;
+  left: calc(50% - 4.5px);
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--maroon);
-  box-shadow: 0 0 0 6px var(--cream);
+  box-shadow:
+    0 0 0 2.5px var(--cream),
+    0 0 0 6px rgb(130 48 60 / 0.14);
+  transition:
+    opacity 0.5s ease-out,
+    scale 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.projects[data-inked] .dot:not([data-reached]) {
+  opacity: 0;
+  scale: 0.3;
 }
 
 /* Today and the concept: the same box on both sides. */

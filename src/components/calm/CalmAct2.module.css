@@ -309,6 +309,45 @@
   scale: 1.06;
 }
 
+/* Without the panel (21 Dec 2026): the city from the air, still and sharp (never blurred or moved), under a faint
+   warm shade; the card in the middle. It is cut 20px in from every side (--g) as it comes up, and opens to the whole
+   screen as the section lands (the user, the same day; set by CalmAct2.tsx). It is in view as soon as it scrolls up,
+   never hidden behind a reveal. The ground around it runs from the white above to the cream below. */
+.intro[data-full] {
+  background: linear-gradient(var(--c-paper), var(--cream));
+}
+
+.photo[data-full] {
+  --g: 20px;
+  width: 100%;
+  padding: clamp(24px, 4vw, 64px);
+  background: #2c2a24;
+  clip-path: inset(var(--g));
+}
+
+.photo[data-full] > img {
+  inset: 0;
+  height: 100%;
+  filter: none;
+  scale: none;
+}
+
+/* The mindful shade: very faint, a warm veil (cream above, a breath of the maroon lower down) and the edges settling
+   a little darker, so the card and the city sit calm together. */
+.photo[data-full]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(130% 95% at 50% 45%, rgb(36 28 22 / 0) 55%, rgb(36 28 22 / 0.26) 100%),
+    linear-gradient(180deg, rgb(246 237 211 / 0.14) 0%, rgb(246 237 211 / 0) 45%, rgb(130 48 60 / 0.1) 100%);
+}
+
+.photo[data-full] .card {
+  z-index: 1;
+}
+
 /* A square card in maroon, cream type, a soft shadow lifting it off the picture. */
 .card {
   position: relative;
@@ -433,7 +472,7 @@
      pictures stay centred where the render is */
   padding: calc(clamp(84px, 11vh, 112px) - var(--lift)) var(--vpad) calc(var(--clear) - var(--lift));
   --lift: clamp(8px, 1.4vh, 16px);
-  background: #fff;
+  background: var(--c-paper);
   color: var(--ink);
 }
 
@@ -1002,7 +1041,7 @@
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: #fff;
+  background: var(--c-paper);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;

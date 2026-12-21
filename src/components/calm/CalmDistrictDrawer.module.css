@@ -3,7 +3,7 @@
    CalmDistrictDrawer.tsx. */
 
 .root {
-  --white: #fff;
+  --white: var(--c-paper);
   --ink: #4f4839;
   --line: rgb(79 72 57 / 0.14);
   --pad: clamp(26px, 3vw, 44px);

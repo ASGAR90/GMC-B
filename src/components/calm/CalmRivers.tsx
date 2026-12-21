@@ -8,6 +8,7 @@ import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 import s from './CalmRivers.module.css'
 import w from './CalmWelcome.module.css'
 import { CalmWord } from './CalmWord'
+import { cls } from './cls'
 import { startInkRiver } from './inkRiver'
 import { animateStatement } from './statementMotion'
 import { darkWhile } from './tone'
@@ -51,14 +52,55 @@ export function CalmRivers({ flowsOn = false }: { flowsOn?: boolean }) {
 
       // Built once the web fonts are in and again when the width changes, like the statement.
       let tl: gsap.core.Timeline | undefined
+      let intro: gsap.core.Timeline | undefined
       let alive = true
       let wait = 0
       const build = contextSafe!(() => {
         if (!alive || !track.current) return
         tl?.scrollTrigger?.kill()
         tl?.kill()
+        intro?.scrollTrigger?.kill()
+        intro?.kill()
         // the wave fills the words with the other white sections' title colour (user, 20 Dec 2026)
-        tl = animateStatement(track.current, { leave: 2.55, color: '#4f4839' })
+        tl = animateStatement(track.current, { leave: 2.55, color: '#4f4839', enter: false })
+        // Coming in (user, 21 Dec 2026): as the section lands, the title comes in like the hero's: letter by letter,
+        // each rising out of its word (the hero's own time, ease and step), the three lines close behind one another;
+        // each picture fades in as its line reaches it. The colour wave and the leaving stay on the scroll.
+        intro = gsap.timeline({
+          scrollTrigger: {
+            trigger: track.current,
+            start: 'top 40%',
+            toggleActions: 'play none none reverse',
+          },
+        })
+        const STEP = 0.026
+        track.current.querySelectorAll(cls(s.line)).forEach((line, i) => {
+          const at = i * 0.4
+          let n = 0
+          line.querySelectorAll(cls(w.piece)).forEach((piece) => {
+            const letters = piece.querySelectorAll(cls(w.ch))
+            if (!letters.length) {
+              intro!.fromTo(
+                piece,
+                { autoAlpha: 0, '--t': 1 },
+                { autoAlpha: 1, '--t': 0, duration: 0.75, ease: 'sine.out' },
+                at + n * STEP,
+              )
+              n += 4
+              return
+            }
+            // the word is the mask; it stays open at the sides, for the trails the words leave with
+            gsap.set(piece.firstElementChild, { clipPath: 'inset(0 -2em)' })
+            gsap.set(letters, { display: 'inline-block' })
+            intro!.fromTo(
+              letters,
+              { yPercent: 105 },
+              { yPercent: 0, duration: 0.68, ease: 'power2.out', stagger: STEP },
+              at + n * STEP,
+            )
+            n += letters.length
+          })
+        })
         // The river and the clouds dissolve with the words, so nothing of them is left behind the King's Vision
         // as it rises in (unless the river flows on into it).
         const scene = [canvas.current, sky.current].filter(Boolean)

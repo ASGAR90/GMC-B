@@ -8,7 +8,7 @@
   /* white before the scene, so the headline comes in as far below the hero as the statement did (user,
      20 Dec 2026) */
   padding-top: 26svh;
-  background: #fff;
+  background: var(--c-paper);
 }
 
 .sticky {
@@ -111,7 +111,9 @@
   height: 100%;
 }
 
+/* `--words`: the letters' own colour, as it stays when there is no motion. */
 .heading {
+  --words: #4f4839;
   position: absolute;
   top: 11%;
   left: 0;

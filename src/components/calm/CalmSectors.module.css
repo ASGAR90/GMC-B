@@ -1,0 +1,145 @@
+/* Mindful Prosperity sectors as a row of cards (user, 21 Dec 2026, after their reference: three tall cards, each half
+   words and half picture, every second one turned over). The outer edge is plain, and the line between words and
+   picture is our own ridge (.cardImage in CalmInvest.module.css). The sizes are the reference's own proportions: a
+   card 0.605 as wide as it is tall, the gap 0.235 of its width. Three show at a time with the next one looking in; the
+   row passes sideways on scroll until all eight have been seen. Used by CalmInvest.tsx (SECTORS = 'cards'). */
+.block {
+  --side: 8vw;
+  --cw: min(24.2vw, 35svh, 460px);
+  --cg: calc(var(--cw) * 0.235);
+}
+
+/* The heading at the left in the calm title format, the link at the right on the title's last line. */
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 0 var(--side);
+}
+
+.script {
+  composes: script from './type.module.css';
+}
+
+.title {
+  composes: h2 from './type.module.css';
+  display: grid;
+  margin-top: clamp(8px, 1.4vh, 16px);
+}
+
+.window {
+  margin-top: clamp(24px, 4.5vh, 56px);
+}
+
+.row {
+  display: flex;
+  gap: var(--cg);
+  width: max-content;
+  margin: 0;
+  padding: 0 var(--side);
+  list-style: none;
+  will-change: transform;
+}
+
+.card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--cw);
+  aspect-ratio: 0.605;
+  overflow: hidden;
+  background: #f4efe1;
+  color: var(--c-brown);
+}
+
+/* every second card is turned over: the picture on top, the words under it, the mark and number at its foot */
+.card:nth-child(even) {
+  flex-direction: column-reverse;
+}
+
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  padding: calc(var(--cw) * 0.085);
+}
+
+.card:nth-child(even) .words {
+  flex-direction: column-reverse;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mark {
+  display: block;
+  width: calc(var(--cw) * 0.115);
+  height: auto;
+}
+
+.number {
+  margin: 0;
+  font-family: var(--font-big);
+  font-size: calc(var(--cw) * 0.095);
+  line-height: 1;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-big);
+  font-weight: 400;
+  font-size: clamp(20px, calc(var(--cw) * 0.082), 36px);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.line {
+  composes: body from './type.module.css';
+  margin-top: 0.6em;
+  font-size: clamp(13px, calc(var(--cw) * 0.05), 19px);
+  line-height: 1.45;
+  text-wrap: pretty;
+  opacity: 0.85;
+}
+
+.card .image {
+  height: 51%;
+}
+
+/* turned over: the ridge runs along the picture's foot, the picture itself stays upright */
+.card:nth-child(even) .image,
+.card:nth-child(even) .image img {
+  transform: scaleY(-1);
+}
+
+/* Small screens and reduced motion: nothing is pinned, the row is swiped or scrolled sideways. */
+@media (max-width: 1000px), (prefers-reduced-motion: reduce) {
+  .window {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-left: var(--side);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .card {
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 1000px) {
+  .block {
+    --cw: min(68vw, 300px);
+    --cg: 20px;
+  }
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+}

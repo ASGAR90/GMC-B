@@ -9,6 +9,7 @@ import { gsap, useGSAP } from '@/lib/gsap'
 import { CalmButton } from './CalmButton'
 import s from './CalmProjects.module.css'
 import { cls } from './cls'
+import { BAND, FROM_LETTER, FROM_SMALL, letters, OPEN, RISE, SMALL } from './heroEntrance'
 import { startInkRiver } from './inkRiver'
 import { LINES, SAMPLE_DATES } from './projects'
 import { holdTopo } from './topoGround'
@@ -50,13 +51,20 @@ export function projectTop(el: HTMLElement) {
   return r.top + window.scrollY - Math.max(84, (window.innerHeight - r.height) / 2)
 }
 
-export function CalmProjects() {
+/** Where the river comes in from the picture above: `at`, the part of the picture's width where its river leaves the
+ *  bottom edge, the picture's width over its height, and `gap`, how far in from the screen's sides and the section's
+ *  foot the picture sits (it covers one screen, at least 560px tall, less the gap all round). */
+type Source = { at: number; aspect: number; gap: number }
+
+export function CalmProjects({ source }: { source?: Source } = {}) {
   const root = useRef<HTMLDivElement>(null)
   const topo = useRef<HTMLCanvasElement>(null)
   const river = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const flow = useRef<SVGSVGElement>(null)
   const tabs = useRef<HTMLElement>(null)
+  // each project's words and pictures follow the river: called with how far its tip is past the project's dot, in px
+  const follow = useRef<((past: number) => void)[]>([])
   const lenis = useLenis()
   const { landmarks } = calm.act2
 
@@ -77,24 +85,56 @@ export function CalmProjects() {
     const cv = canvas.current
     const svg = flow.current
     if (!track || !sec || !cv || !svg || !window.matchMedia('(min-width: 901px)').matches) return
-    return startInkRiver({
+    // Each project's dot shows once the river has reached it (CSS: hidden until then, only where the river runs).
+    const dots = Array.from(track.querySelectorAll<HTMLElement>('[data-dot]'))
+    let dotYs: number[] = []
+    track.dataset.inked = 'true'
+    const stop = startInkRiver({
       track,
       sec,
       cv,
-      width: 25,
+      // a thin river (user, 21 Dec 2026; it was 25)
+      width: 15,
       course: (w, h) => {
         const top = sec.getBoundingClientRect().top
         const mid = w / 2
+        // the river's own band down the middle (the CSS --mid), which its bends keep to
+        const band = source ? Math.min(168, Math.max(112, window.innerWidth * 0.09)) : w
         const dots = Array.from(track.querySelectorAll('[data-dot]')).map((d) => {
           const r = d.getBoundingClientRect()
           return r.top + r.height / 2 - top
         })
         const ys = [-30, ...dots, h + 10]
         const points: [number, number][] = [[mid, ys[0]!]]
-        for (let i = 1; i < ys.length; i++) {
+        let from = 1
+        if (source) {
+          // From the picture (the river's box reaches a little up over it, CSS): it starts at the bottom edge where
+          // the picture's river leaves it (the picture covers
+          // its box, so it is scaled and cut to it), runs on down, bends over to the middle well above the first
+          // project's words and comes down into its dot.
+          const g = source.gap
+          const W = window.innerWidth - g * 2
+          const H = Math.max(window.innerHeight, 560) - g * 2
+          const shown = Math.max(W, H * source.aspect)
+          const x = g + (W - shown) / 2 + source.at * shown
+          const b = ys[1]!
+          const d = x - mid
+          points.splice(
+            0,
+            1,
+            [x, -2],
+            [x - d * 0.04, b * 0.2],
+            [mid + d * 0.45, b * 0.42],
+            [mid + d * 0.08, b * 0.66],
+            [mid, b * 0.84],
+            [mid, b],
+          )
+          from = 2
+        }
+        for (let i = from; i < ys.length; i++) {
           const a = ys[i - 1]!
           const b = ys[i]!
-          const swing = w * 0.17 * (i % 2 ? 1 : -1)
+          const swing = band * 0.17 * (i % 2 ? 1 : -1)
           points.push([mid + swing, a + (b - a) * 0.34], [mid - swing * 0.8, a + (b - a) * 0.7], [mid, b])
         }
         return points
@@ -110,12 +150,26 @@ export function CalmProjects() {
           .map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`)
           .join('L')}`
         svg.querySelectorAll('path').forEach((p) => p.setAttribute('d', d))
+        const top = sec.getBoundingClientRect().top
+        dotYs = dots.map((dot) => {
+          const r = dot.getBoundingClientRect()
+          return r.top + r.height / 2 - top
+        })
       },
       onPaint: (p, [, y]) => {
         svg.style.clipPath = p >= 1 ? 'none' : `inset(0 0 calc(100% - ${Math.max(0, y - 14).toFixed(0)}px) 0)`
+        dots.forEach((dot, i) => {
+          const past = p >= 1 ? Infinity : y - (dotYs[i] ?? 0)
+          dot.toggleAttribute('data-reached', past >= -4)
+          follow.current[i]?.(past)
+        })
       },
     })
-  }, [])
+    return () => {
+      stop()
+      delete track.dataset.inked
+    }
+  }, [source])
 
   // The tabs: which project is on screen.
   useGSAP(
@@ -163,40 +217,94 @@ export function CalmProjects() {
     { scope: root },
   )
 
-  // Coming in: the name and its line rise a little and fade in with the dot; then the pictures only fade, today's one
-  // after another and the concept last.
+  // Coming in as the hero does (user, 21 Dec 2026): the name and its line letter by letter, each rising out of its
+  // word; every picture opens from the hero film's band, 41% down and 10px in, to its whole frame. On desktop both
+  // are tied to the river (same day: "match the scroll behaviour and follow the scrolling river"): the letters rise
+  // as its tip comes down to the project's dot, the pictures open as it runs on beside them, and both go back as it
+  // draws back; so they also wait for it on a fast scroll. The small labels and the button come in on their own once
+  // the dot is reached. Without the river it all plays by itself as the project scrolls in.
   useGSAP(
     () => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
       const q = gsap.utils.selector(root)
-      ;(q('[data-project]') as HTMLElement[]).forEach((project) => {
+      const byRiver = window.matchMedia('(min-width: 901px)').matches
+      const seen: MutationObserver[] = []
+      ;(q('[data-project]') as HTMLElement[]).forEach((project, i) => {
         const find = (sel: string) => project.querySelectorAll(sel)
-        gsap
-          .timeline({
+        const dot = project.querySelector('[data-dot]')
+        const name = letters(find(cls(s.name))[0])
+        const line = letters(find(cls(s.line))[0])
+        const frames = find(`${cls(s.shots)} > li, ${cls(s.render)}`)
+        const pictures = find(`${cls(s.shots)} img, ${cls(s.render)} img`)
+        const small = (tl: gsap.core.Timeline, button: number) =>
+          tl
+            .fromTo(find(cls(s.label)), FROM_SMALL, SMALL, 0.15)
+            .fromTo(find(cls(s.button)), FROM_SMALL, SMALL, button)
+
+        if (!byRiver || !dot) {
+          const tl = gsap.timeline({
             scrollTrigger: { trigger: project, start: 'top 72%', toggleActions: 'play none none reverse' },
           })
-          .fromTo(find('[data-dot]'), { scale: 0 }, { scale: 1, duration: 0.7, ease: 'power3.out' }, 0)
+          small(tl, 1.15)
+            .fromTo(find(cls(s.num)), FROM_SMALL, SMALL, 0)
+            .fromTo(name, FROM_LETTER, RISE, 0)
+            .fromTo(line, FROM_LETTER, RISE, 0.25)
+            .fromTo(frames, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: 'sine.out' }, 0.2)
+            .fromTo(pictures, BAND, { ...OPEN, duration: 1.3, stagger: 0.12 }, 0.2)
+          if (dot) tl.fromTo(dot, { scale: 0 }, { scale: 1, duration: 0.7, ease: 'power3.out' }, 0)
+          return
+        }
+
+        // with the river: two timelines, each moved along by where its tip is
+        const words = gsap
+          .timeline({ paused: true })
+          .fromTo(find(cls(s.num)), FROM_SMALL, SMALL, 0)
           .fromTo(
-            find(`${cls(s.title)}, ${cls(s.line)}`),
-            { y: 22, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 1, ease: 'power2.out', stagger: 0.12 },
-            0.1,
-          )
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: find(cls(s.compare))[0],
-              start: 'top 76%',
-              toggleActions: 'play none none reverse',
-            },
-          })
-          .fromTo(
-            find(`${cls(s.label)}, ${cls(s.shots)} > li, ${cls(s.render)}, ${cls(s.button)}`),
-            { autoAlpha: 0 },
-            { autoAlpha: 1, duration: 1.1, ease: 'power2.out', stagger: 0.1 },
+            name,
+            FROM_LETTER,
+            { yPercent: 0, ease: 'power2.out', duration: 1, stagger: { amount: 1 } },
             0,
           )
+          .fromTo(
+            line,
+            FROM_LETTER,
+            { yPercent: 0, ease: 'power2.out', duration: 1, stagger: { amount: 1 } },
+            0.35,
+          )
+        const opening = gsap
+          .timeline({ paused: true })
+          .fromTo(frames, { autoAlpha: 0 }, { autoAlpha: 1, ease: 'none', duration: 0.25, stagger: 0.08 }, 0)
+          .fromTo(pictures, BAND, { ...OPEN, duration: 1, stagger: 0.08 }, 0)
+        const clamp = gsap.utils.clamp(0, 1)
+        // the pictures' top and height below the dot, measured again when the window changes
+        let width = 0
+        let top = 0
+        let tall = 0
+        follow.current[i] = (past) => {
+          if (width !== window.innerWidth) {
+            width = window.innerWidth
+            const d = dot.getBoundingClientRect()
+            const box = find(cls(s.render))[0]!.getBoundingClientRect()
+            top = box.top - (d.top + d.height / 2)
+            tall = box.height
+          }
+          // the words: from 150px above the dot to just past it; the pictures: from a little later to well down beside them
+          words.progress(clamp((past + 150) / 200))
+          opening.progress(clamp((past + 90) / (top + tall * 0.4 + 90)))
+        }
+
+        const labels = small(gsap.timeline({ paused: true }), 0.5)
+        const sync = () =>
+          dot.hasAttribute('data-reached') ? labels.timeScale(1).play() : labels.timeScale(2).reverse()
+        sync()
+        const watch = new MutationObserver(sync)
+        watch.observe(dot, { attributes: true, attributeFilter: ['data-reached'] })
+        seen.push(watch)
       })
+      return () => {
+        follow.current = []
+        seen.forEach((w) => w.disconnect())
+      }
     },
     { scope: root },
   )
@@ -237,7 +345,7 @@ export function CalmProjects() {
         </div>
       )}
 
-      <div ref={river} className={s.river} aria-hidden>
+      <div ref={river} className={s.river} data-wide={source ? true : undefined} aria-hidden>
         <canvas ref={canvas} />
         <svg ref={flow} className={s.flow}>
           <path />

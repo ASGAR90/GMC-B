@@ -141,10 +141,13 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
           // its box, so it is scaled and cut to it), runs on down, bends over to the middle well above the first
           // project's words and comes down into its dot.
           const g = source.gap
-          const W = window.innerWidth - g * 2
+          const W = track.clientWidth - g * 2
           const H = Math.max(window.innerHeight, 560) - g * 2
           const shown = Math.max(W, H * source.aspect)
-          const x = g + (W - shown) / 2 + source.at * shown
+          // which part of a picture wider than its box is shown: its own object-position (CalmAct2.module.css)
+          const picture = track.previousElementSibling?.querySelector('img')
+          const part = picture ? parseFloat(getComputedStyle(picture).objectPosition) / 100 : 0.5
+          const x = g + (W - shown) * part + source.at * shown
           const b = ys[1]!
           const d = x - mid
           points.splice(
@@ -167,10 +170,13 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
         }
         return points
       },
-      // the brush keeps to a line two thirds down the screen
+      // the brush keeps to a line two thirds down the screen. From a picture it sets off sooner: the water runs out of
+      // the picture's river as soon as the picture's foot comes up into view, and meets that line on the way.
       progress: () => {
         const r = sec.getBoundingClientRect()
-        return (window.innerHeight * 0.68 - r.top) / r.height
+        const vh = window.innerHeight
+        const down = vh * 0.68 - r.top
+        return (source ? Math.max(down, (vh - r.top) * 0.543) : down) / r.height
       },
       onBuild: (points) => {
         const d = `M${points

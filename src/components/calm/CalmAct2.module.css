@@ -329,8 +329,18 @@
 .photo[data-full] > img {
   inset: 0;
   height: 100%;
+  /* Always down to its own bottom edge (a wide screen takes from the sky only): its river on the right leaves the picture
+     there, and the projects' river runs on from that point (user, 21 Dec 2026). */
+  object-position: 50% 100%;
   filter: none;
   scale: none;
+}
+
+/* On an upright screen the sides are cut instead: keep the part with that river. */
+@media (max-aspect-ratio: 1 / 1) {
+  .photo[data-full] > img {
+    object-position: 82% 100%;
+  }
 }
 
 /* The mindful shade: very faint, a warm veil (cream above, a breath of the maroon lower down) and the edges settling
@@ -440,7 +450,8 @@
 
 .title {
   composes: h2 from './type.module.css';
-  font-size: clamp(22px, 1.9vw, 32px);
+  /* no larger than one line of the card (460px) holds */
+  font-size: clamp(22px, 1.9vw, 25px);
   text-align: center;
 }
 

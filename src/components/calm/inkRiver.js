@@ -919,9 +919,11 @@ export function startInkRiver({ track, sec, cv, h, course, progress, width = 42,
     const r = track.getBoundingClientRect(),
       // the white above the scene (CalmRivers.module.css) scrolls by first
       lead = parseFloat(getComputedStyle(track).paddingTop) || 0,
-      span = r.height - lead - innerHeight
+      span = r.height - lead - innerHeight,
+      // on phones it starts while the section is still rising, so there is river under the words as it lands
+      early = W < 760 ? innerHeight * 0.6 : 0
     // painted by the time the headline starts to leave (CalmRivers), then held whole
-    return span > 0 ? Math.min(1, Math.max(0, -(r.top + lead) / (span * 0.62))) : 1
+    return span > 0 ? Math.min(1, Math.max(0, (early - r.top - lead) / (span * 0.62 + early))) : 1
   }
   function draw(p) {
     const n = Math.round(p * (N - 1)) + 1

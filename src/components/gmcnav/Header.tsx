@@ -24,6 +24,8 @@ import { Icon } from "./Icon";
 import { MapOverlay } from "./MapOverlay";
 import { AskGmc } from "@/components/askGmc/AskGmc";
 import { AboutMenu, GlobalMenu } from "./NavMenus";
+import { PhoneAbout } from "./PhoneAbout";
+import { PhoneMenu } from "./PhoneMenu";
 
 // Menus only. Inter and Lora come from GMC-B's own fonts (src/styles/fonts.ts).
 const roboto = Roboto({ variable: "--font-roboto-face", subsets: ["latin"], weight: ["500", "700"] });
@@ -189,6 +191,8 @@ export function Header({ steady = false }: { steady?: boolean }) {
       const link = (e.target as Element | null)?.closest?.<HTMLElement>('a[href="#experience-map"]');
       if (!link) return;
       e.preventDefault();
+      // the 3D map is for desktop only for now (user, 22 Dec 2026)
+      if (!window.matchMedia("(min-width: 1024px)").matches) return;
       mapOpener.current = link;
       setMenu(null);
       setMap(true);
@@ -424,7 +428,9 @@ export function Header({ steady = false }: { steady?: boolean }) {
       {/* Following a link inside a menu closes it. */}
       <div onClick={(e) => (e.target as Element).closest("a") && setMenu(null)}>
         <AboutMenu id="menu-about" open={menu === "about"} onClose={() => setMenu(null)} full={full} onFull={setFull} />
+        <PhoneAbout menu={menu} onPick={setMenu} />
         <GlobalMenu id="menu-menu" open={menu === "menu"} onClose={() => setMenu(null)} full={full} onFull={setFull} />
+        <PhoneMenu menu={menu} onPick={setMenu} />
       </div>
       <MapOverlay open={map} onClose={closeMap} />
       {/* "Ask the City" chatbot pill, bottom right (user, 17 Dec 2026); hidden over the 3D map */}
@@ -459,7 +465,7 @@ function Logo({ priority = false, small = false }: { priority?: boolean; small?:
 
 function About({ className, menu, toggle }: { className: string; menu: Menu; toggle: Toggle }) {
   return (
-    // shortcut: no mobile design yet, hidden below 640px where it collides with the centred logo; revisit with the mobile frames
+    // hidden below 640px: there it is in the menu, beside Explore (PhoneMenu)
     <button
       data-nav
       data-side
@@ -515,7 +521,9 @@ function Links({
         type="button"
         aria-expanded={menu === "menu"}
         aria-controls="menu-menu"
-        onClick={(e) => toggle("menu", e)}
+        // where the menus are full-screen sheets, this is the cross that closes whichever is open
+        data-any={menu !== null}
+        onClick={(e) => toggle(menu === "about" && matchMedia("(max-width: 1023.98px)").matches ? "about" : "menu", e)}
         className={`flex items-center gap-2.5 font-medium ${s.menu}`}
         style={stroke}
       >

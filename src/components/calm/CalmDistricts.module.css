@@ -251,6 +251,12 @@
   opacity: 1;
 }
 
+/* The phones' sliding highlight (below, max-width 900px). */
+.slide {
+  display: none;
+  pointer-events: none;
+}
+
 /* The six districts (17 Dec 2026): no fill until reached, hovered or open, then a soft cream shade and a fine
    edge, kept inside the outline. */
 .area {
@@ -437,7 +443,7 @@
     justify-content: center;
     gap: clamp(20px, 4svh, 40px);
     /* bottom: clears the floating sound and Project 108 buttons */
-    padding: 72px 20px 96px;
+    padding: var(--nav-clear) 20px 96px;
   }
   .rail,
   .map,
@@ -468,10 +474,32 @@
     margin-bottom: 0.6em;
     font-size: clamp(28px, 8.4vw, 40px);
   }
+  /* the map moves on every two seconds, too soon to read a line: it is in the pop-up a tap opens */
   .body {
-    /* always three lines' room, so the map stays put from one district to the next */
-    min-height: 4.5em;
-    font-size: var(--fs-body-sm);
+    display: none;
+  }
+  /* every district shows; the highlight slides over them */
+  .area,
+  .area[data-current] {
+    fill: rgb(246 237 211 / 0.07);
+    stroke: rgb(246 237 211 / 0.45);
+  }
+  .base {
+    stroke: rgb(246 237 211 / 0.6);
+  }
+  .edge {
+    display: none;
+  }
+  .slide {
+    display: block;
+    stroke: var(--c-yellow);
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .slide > polygon {
+    fill: rgb(246 237 211 / 0.2);
+    stroke-width: 5;
   }
   .map {
     order: 2;

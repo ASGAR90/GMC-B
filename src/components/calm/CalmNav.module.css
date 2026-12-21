@@ -50,6 +50,11 @@
   -webkit-text-stroke: 0 !important;
 }
 
+/* Open, "About GMCA" takes the menus' burgundy. */
+.calm :global([data-bar] > button[aria-expanded='true']) {
+  color: #82303c;
+}
+
 /* The search and menu icons, sized to the smaller words (user, 20 Dec 2026; 24px in the shared nav). The search
    icon's size is inline, hence !important. */
 .calm :global(nav[aria-label='Primary'] button[aria-label='Search'] .icon) {
@@ -58,6 +63,7 @@
 }
 
 .calm :global(nav[aria-label='Primary'] button[aria-controls='menu-menu'] > span[aria-hidden]) {
+  --bars-gap: 5px;
   gap: 5px;
   width: 18px;
 }
@@ -88,6 +94,25 @@
   .calm :global([data-bar] > button:first-child) {
     padding: 0;
     border: 0;
+  }
+}
+
+/* Phones: the logo at the left, a little smaller, the icons at the right, both on the page's outer line. About GMCA is
+   not in the bar here: it is in the menu, beside Explore (user, 22 Dec 2026). */
+@media (max-width: 639.98px) {
+  .calm :global([data-bar]) {
+    padding-inline: var(--edge);
+  }
+  .calm :global([data-bar] > a[data-nav]) {
+    /* its middle: the nav's entrance (GSAP) keeps the logo's -50% shift, so only this may change with the width */
+    left: calc(var(--edge) + 24px);
+    width: 48px;
+    height: 48px;
+  }
+  .calm :global([data-bar] > a[data-nav] > img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 }
 

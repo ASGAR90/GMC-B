@@ -125,6 +125,9 @@
 }
 
 @media (max-width: 900px) {
+  .pillars {
+    padding-top: var(--nav-clear);
+  }
   .list {
     grid-template-columns: 1fr;
     justify-content: center;

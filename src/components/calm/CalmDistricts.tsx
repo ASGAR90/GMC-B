@@ -9,8 +9,15 @@ import type { Outline } from '@/lib/outline'
 
 import { drawTopo } from '../intro/topo'
 import { CalmDistrictDrawer } from './CalmDistrictDrawer'
+import { between } from './districtSlide'
 import { DISTRICTS_HANDOFF } from './motion'
 import s from './CalmDistricts.module.css'
+
+/** Phones: the map goes round the districts by itself; how long the highlight slides, and how long it rests on each
+ *  (user, 22 Dec 2026), in seconds. */
+const PHONE = '(max-width: 900px)'
+const SLIDE = 0.9
+const REST = 1
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -41,6 +48,9 @@ function twoLines(name: string): [string, string] {
  * Choosing a district (the list or the map) moves to it; scrolling goes on from there. Choosing the current one again
  * opens its drawer on the right (CalmDistrictDrawer).
  *
+ * On phones the map slides by itself from one district to the next while the section is held, and a tap opens the
+ * district's pop-up (the same drawer) at once; it rests while that is open (user, 22 Dec 2026).
+ *
  * Its contents (data-enter) are brought in by the masterplan before it, once the card fills the screen.
  *   left: district list + area · centre: topo and the districts map · right: script, title, the district's line
  */
@@ -59,10 +69,20 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
   /** The district shown now, and the way to move to another (both set by the scroll script below). */
   const current = useRef(0)
   const goTo = useRef<(i: number) => void>(() => undefined)
+  /** Phones: starts and stops the map going round by itself. */
+  const auto = useRef<(on: boolean) => void>(() => undefined)
   const pick = (i: number) => {
-    if (i === current.current) setOpen(i)
+    if (window.matchMedia(PHONE).matches) setOpen(i)
+    else if (i === current.current) setOpen(i)
     else goTo.current(i)
   }
+
+  // Phones: the map rests on the district whose pop-up is open.
+  useEffect(() => {
+    if (!window.matchMedia(PHONE).matches) return
+    if (open !== null) goTo.current(open)
+    auto.current(open === null)
+  }, [open])
 
   useGSAP(
     () => {
@@ -84,6 +104,7 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
       const tagName = el.querySelector<HTMLElement>('[data-tag-name]')
       const body = el.querySelector<HTMLElement>(`.${s.body}`)
       let shown = -1
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       // The tag sits centred over its point and a little above it. Set here, not with the CSS translate property,
       // which GSAP's y tween below would take over (the tag then hung off to the right of its point).
       gsap.set(tag, { xPercent: -50, yPercent: -100 })
@@ -105,9 +126,28 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
         tag.style.marginLeft = `${shift}px`
         tag.style.setProperty('--nudge', `${shift}px`)
       }
+      const phone = window.matchMedia(PHONE)
+      const slides = el.querySelectorAll('[data-slide]')
+      let slideTween: gsap.core.Tween | undefined
+      const slideTo = (from: number, i: number) => {
+        slideTween?.kill()
+        const to = copy.areas[i]?.points ?? ''
+        const put = (points: string) => slides.forEach((p) => p.setAttribute('points', points))
+        if (!phone.matches || from < 0 || still) return put(to)
+        const way = between(copy.areas[from]?.points ?? to, to)
+        const at = { t: 0 }
+        slideTween = gsap.to(at, {
+          t: 1,
+          duration: SLIDE,
+          ease: 'power2.inOut',
+          onUpdate: () => put(way(at.t)),
+        })
+      }
       const showStop = (i: number) => {
         if (i === shown) return
+        const before = shown
         shown = i
+        slideTo(before, i)
         current.current = i
         items.forEach((it, j) => {
           it.toggleAttribute('data-current', j === i)
@@ -117,11 +157,37 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
           a.toggleAttribute('data-current', Number(a.dataset.area ?? a.dataset.pin ?? a.dataset.edge) === i),
         )
         const [x, y] = copy.areas[i]?.at ?? [0, 0]
+        const was = { left: tag.style.left, top: tag.style.top, marginLeft: tag.style.marginLeft || '0px' }
+        const wasNudge = tag.style.getPropertyValue('--nudge') || '0px'
         if (tagNum) tagNum.textContent = pad(i + 1)
         if (tagName) tagName.textContent = twoLines(copy.stops[i] ?? '').join('\n')
         tag.style.left = pct(x, vbW)
         tag.style.top = pct(y, vbH)
         nudgeTag()
+        if (phone.matches && before >= 0 && !still) {
+          // the pin travels with the highlight, its new name fading in on the way
+          gsap.fromTo(
+            tag,
+            { ...was, '--nudge': wasNudge },
+            {
+              left: tag.style.left,
+              top: tag.style.top,
+              marginLeft: tag.style.marginLeft,
+              '--nudge': tag.style.getPropertyValue('--nudge'),
+              autoAlpha: 1,
+              y: 0,
+              duration: SLIDE,
+              ease: 'power2.inOut',
+              overwrite: true,
+            },
+          )
+          gsap.fromTo(
+            tag.firstElementChild,
+            { opacity: 0 },
+            { opacity: 1, duration: SLIDE * 0.6, delay: SLIDE * 0.4, ease: 'sine.out', overwrite: true },
+          )
+          return
+        }
         gsap.fromTo(
           tag,
           { autoAlpha: 0, y: -8 },
@@ -142,6 +208,7 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
       // on the way are not shown.
       let target = -1
       const update = (p: number) => {
+        if (phone.matches && shown >= 0) return // it goes round by itself
         const k = Math.min(n - 1, Math.floor(p * n))
         if (target >= 0 && k !== target) return
         target = -1
@@ -167,14 +234,29 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
         lastD = d
       }
 
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (reduced) {
+      // Phones: round and round while the section is held, one second on each, from the first.
+      let next: gsap.core.Tween | undefined
+      let held = false
+      const go = (on: boolean) => {
+        next?.kill()
+        next = undefined
+        if (!on || !held || still || !phone.matches) return
+        const step = () => {
+          showStop((shown + 1) % n)
+          next = gsap.delayedCall(SLIDE + REST, step)
+        }
+        next = gsap.delayedCall(REST, step)
+      }
+      auto.current = go
+
+      if (still) {
         // no pin: the first district shows; the list and the map change it
         goTo.current = showStop
       } else {
         // One pin: the districts take n × 55% of a screen of scrolling, the fade one more screen (the numbers
         // rising over it).
-        const stopsLen = () => n * 0.55 * window.innerHeight
+        // (phones: the map does not wait for the scroll, so it holds for one screen)
+        const stopsLen = () => (phone.matches ? 1 : n * 0.55) * window.innerHeight
         // (with the plain scroll hand-off there is no fade screen: the pin ends on the last district)
         const fadeLen = () => (DISTRICTS_HANDOFF === 'dissolve' ? window.innerHeight : 0)
         const total = () => stopsLen() + fadeLen()
@@ -196,6 +278,11 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
               scrub: 0.6,
               pin: true,
               invalidateOnRefresh: true,
+              onToggle: (self) => {
+                held = self.isActive
+                if (held && phone.matches) showStop(0)
+                go(held)
+              },
             },
           },
         )
@@ -205,6 +292,7 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
           const st = tween.scrollTrigger
           if (!st) return
           showStop(i)
+          if (phone.matches) return
           target = i
           // if the visitor scrolls away before it arrives, the scroll decides again
           window.clearTimeout(release)
@@ -217,6 +305,8 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
 
       return () => {
         window.removeEventListener('resize', draw)
+        next?.kill()
+        slideTween?.kill()
       }
     },
     { scope: root },
@@ -291,6 +381,14 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
               <path d={outline.boundary} clipPath={`url(#calm-district-${i})`} />
             </g>
           ))}
+          {/* Phones: the one highlight that slides from district to district (its points are set by the script) */}
+          <clipPath id="calm-district-slide">
+            <polygon points={copy.areas[0]?.points} data-slide />
+          </clipPath>
+          <g className={s.slide} aria-hidden>
+            <polygon points={copy.areas[0]?.points} clipPath="url(#calm-districts-clip)" data-slide />
+            <path d={outline.boundary} clipPath="url(#calm-district-slide)" />
+          </g>
           {/* each district's number, as in the reference plan */}
           {copy.areas.map((a, i) => (
             <g

@@ -1,0 +1,228 @@
+/* The menu on phones and small tablets (PhoneMenu.tsx). From 1024px up the desktop drop-down shows instead. */
+
+.sheet {
+  position: fixed;
+  z-index: 50;
+  inset: var(--nav-h) 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px var(--edge) calc(20px + env(safe-area-inset-bottom));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--c-paper);
+  color: #4f4839;
+  outline: none;
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+    visibility 0s 0.45s;
+}
+
+.sheet[data-open='true'] {
+  visibility: visible;
+  clip-path: inset(0 0 0 0);
+  transition:
+    clip-path 0.7s var(--ease-settle),
+    visibility 0s;
+}
+
+/* Going from one sheet to the other: this one stays put until the new one has rolled down over it. */
+.sheet[data-covered='true'] {
+  z-index: 49;
+  transition:
+    clip-path 0s 0.7s,
+    visibility 0s 0.7s;
+}
+
+.sheet[data-covered='true'] :is(.main li, .more, .actions) {
+  transition: none;
+  transition-delay: 0.7s;
+}
+
+/* The nav's own pattern, whole and faint in the middle. */
+.pattern {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100%, 560px);
+  height: auto;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.sheet > :not(.pattern) {
+  position: relative;
+}
+
+/* Explore | About GMCA: the one shown in full colour, a fine upright line between them. */
+.heads {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.head {
+  composes: script from '../calm/type.module.css';
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(79 72 57 / 0.6);
+  transition: color 0.3s;
+}
+
+.head[aria-pressed='true'] {
+  color: #82303c;
+}
+
+.head + .head {
+  display: flex;
+  align-items: center;
+}
+
+.head + .head::before {
+  content: '';
+  width: 1px;
+  height: 18px;
+  margin: 0 16px;
+  background: rgb(79 72 57 / 0.3);
+}
+
+.head:focus-visible {
+  outline: 2px solid #82303c;
+  outline-offset: 2px;
+}
+
+.main,
+.more {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.main a {
+  display: flex;
+  align-items: center;
+  min-height: 54px;
+  border-bottom: 1px solid rgb(79 72 57 / 0.16);
+  color: inherit;
+  font-family: var(--font-big);
+  font-size: clamp(21px, 6.15vw, 28px);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.more {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  margin-top: 16px;
+}
+
+.more a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.sheet a:active {
+  color: #82303c;
+}
+
+.sheet li a:focus-visible {
+  outline: 2px solid #82303c;
+  outline-offset: -2px;
+}
+
+/* The two buttons at the foot of the screen, side by side. */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.actions > a {
+  padding-inline: 8px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* The rows come up one after another as the sheet rolls down. */
+@media (prefers-reduced-motion: no-preference) {
+  .main li,
+  .more,
+  .actions {
+    opacity: 0;
+    translate: 0 14px;
+    transition:
+      opacity 0.3s,
+      translate 0s 0.45s;
+  }
+
+  .sheet[data-open='true'] :is(.main li, .more, .actions) {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.55s ease-out,
+      translate 0.7s var(--ease-settle);
+    transition-delay: calc(0.1s + var(--i, 0) * 0.04s);
+  }
+
+  .main li:nth-child(1) {
+    --i: 1;
+  }
+  .main li:nth-child(2) {
+    --i: 2;
+  }
+  .main li:nth-child(3) {
+    --i: 3;
+  }
+  .main li:nth-child(4) {
+    --i: 4;
+  }
+  .main li:nth-child(5) {
+    --i: 5;
+  }
+  .main li:nth-child(6) {
+    --i: 6;
+  }
+  .more {
+    --i: 7;
+  }
+  .actions {
+    --i: 8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet[data-open='true'],
+  .sheet[data-covered='true'] {
+    transition: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sheet {
+    display: none;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  /* the desktop drop-downs, each just before its sheet (Header.tsx) */
+  :global(#menu-menu):has(+ .sheet),
+  :global(#menu-about):has(+ .sheet) {
+    display: none;
+  }
+}

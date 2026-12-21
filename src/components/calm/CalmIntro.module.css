@@ -47,6 +47,23 @@
   margin-left: 0.32em;
 }
 
+/* Phones: two lines of two, whole on the screen. */
+@media (max-width: 700px) {
+  .words {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    /* each only as wide as its words, so the right-hand ones reach the edge */
+    justify-items: start;
+    gap: 0.35em 0.32em;
+    font-size: min(20px, 5.2vw);
+    text-align: left;
+  }
+  .part + .part {
+    margin-left: 0;
+  }
+}
+
 /* Each letter rises out of its word's line. */
 .mask {
   display: inline-block;

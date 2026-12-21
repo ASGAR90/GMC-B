@@ -1,0 +1,130 @@
+/* About GMCA on phones (PhoneAbout.tsx), inside the phone menu's sheet. */
+
+/* The desktop menu's tabs in one row that slides sideways, out to both edges of the screen. */
+.tabs {
+  flex: none;
+  display: flex;
+  gap: 24px;
+  margin: 0 calc(-1 * var(--edge));
+  padding: 0 var(--edge);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-bottom: 1px solid rgb(79 72 57 / 0.16);
+}
+
+.tabs button {
+  flex: none;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: rgb(79 72 57 / 0.75);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tabs button[aria-selected='true'] {
+  border-bottom-color: #82303c;
+  color: #82303c;
+}
+
+.tabs button:focus-visible {
+  outline: 2px solid #82303c;
+  outline-offset: -2px;
+}
+
+.panel {
+  padding: 24px 0 28px;
+}
+
+.title {
+  composes: h2 from '../calm/type.module.css';
+  font-size: clamp(22px, 6.4vw, 32px);
+  text-wrap: balance;
+}
+
+.text {
+  margin: 12px 0 0;
+  max-width: 34em;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.text strong {
+  font-weight: 600;
+}
+
+/* Whole, in its own frame. */
+.king {
+  display: block;
+  width: min(74vw, 320px);
+  height: auto;
+  margin: 24px auto 28px;
+}
+
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people li {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  align-items: center;
+  column-gap: 16px;
+  padding: 20px 0;
+  border-top: 1px solid rgb(79 72 57 / 0.16);
+}
+
+.people img {
+  width: 88px;
+  height: 88px;
+}
+
+.people h3 {
+  margin: 0;
+  font-family: var(--font-big);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.role {
+  margin: 4px 0 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.people .text {
+  grid-column: 1 / -1;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid rgb(79 72 57 / 0.16);
+}
+
+.foot p {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.foot > a {
+  flex: none;
+  white-space: nowrap;
+}

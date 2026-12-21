@@ -113,6 +113,27 @@
   width: 100%;
 }
 
+/* Where the menu is the full-screen sheet (PhoneMenu), the open icon is a cross: tapping it closes. */
+.bars > span {
+  transition:
+    width 0.3s var(--ease-settle),
+    translate 0.3s var(--ease-settle),
+    rotate 0.3s var(--ease-settle);
+}
+
+@media (max-width: 1023.98px) {
+  .menu[data-any='true'] .bars > span {
+    translate: 0 calc(50% + var(--bars-gap, 6px) / 2);
+    rotate: 45deg;
+  }
+
+  .menu[data-any='true'] .bars > span:last-child {
+    width: 100%;
+    translate: 0 calc(-50% - var(--bars-gap, 6px) / 2);
+    rotate: -45deg;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bars > span {
     transition: none;

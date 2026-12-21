@@ -270,7 +270,7 @@
   .stage {
     position: relative;
     height: auto;
-    padding: 120px 20px 72px;
+    padding: 120px var(--edge) 72px;
   }
   .head {
     position: relative;
@@ -291,7 +291,8 @@
     padding: 18px;
   }
   .name {
-    font-size: clamp(19px, 5vw, 30px);
+    /* the longest, IMMIGRATION, stays on one line */
+    font-size: clamp(15px, 4.4vw, 30px);
   }
   .text {
     font-size: 14px;

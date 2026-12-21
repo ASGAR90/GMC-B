@@ -138,6 +138,10 @@
   line-height: 1.55;
 }
 
+.sLine[data-short] {
+  display: none;
+}
+
 .sRight {
   position: relative;
   min-width: 0;
@@ -208,6 +212,81 @@
   composes: meta from './type.module.css';
   margin-top: 6px;
   opacity: 0.7;
+}
+
+/* Phones and small tablets: one column (user, 21 Dec 2026): the title, the line with the small photo beside it, then
+   the big photo across the screen with the four figures on it, a row each. All on one screen where it fits. */
+@media (max-width: 900px) {
+  .stats:has(> .split) {
+    height: auto;
+    min-height: 100svh;
+  }
+  .split {
+    --side: var(--edge);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    min-height: 100svh;
+  }
+  .sLeft {
+    /* smaller, with a shorter line under it (user, 22 Dec 2026) */
+    --ts: min(8.2vw, 52px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(88px, 26vw, 200px);
+    align-items: center;
+    gap: clamp(14px, 2.4svh, 24px) 20px;
+    padding: var(--nav-clear) var(--side) clamp(18px, 3svh, 32px);
+  }
+  .sTitle,
+  .sPortrait,
+  .sLine {
+    position: relative;
+    inset: auto;
+  }
+  .sTitle {
+    grid-column: 1 / -1;
+  }
+  .sLead {
+    font-size: 20px;
+  }
+  .sLine:not([data-short]) {
+    display: none;
+  }
+  .sLine[data-short] {
+    display: block;
+  }
+  .sLine {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: 26em;
+  }
+  .sPortrait {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+  }
+  .sRight {
+    display: flex;
+    align-items: flex-end;
+  }
+  .sRight::after {
+    background: linear-gradient(to top, rgb(20 17 12 / 0.84), rgb(20 17 12 / 0.6) 60%, rgb(20 17 12 / 0.36));
+  }
+  /* the foot keeps clear of the Ask GMC icon */
+  .sFigures {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    padding: 24px var(--side) 84px;
+  }
+  .sFigure {
+    grid-template-columns: 38% minmax(0, 1fr);
+    gap: 16px;
+    padding: clamp(9px, 1.4svh, 16px) 0;
+  }
+  .sSource {
+    margin-top: 3px;
+  }
 }
 
 /* ── 1 · The previous version's figures, brought back (user, 21 Dec 2026; a copy of components/invest's styles):
@@ -1262,7 +1341,7 @@
   justify-content: center;
   min-height: 100vh;
   min-height: 100svh;
-  padding: max(clamp(72px, 10vh, 120px), calc(var(--nav-bar) + 8px)) 0 clamp(26px, 4.4vh, 90px);
+  padding: max(clamp(72px, 10vh, 120px), var(--nav-clear)) 0 clamp(16px, 3vh, 60px);
   /* on the shared white ground (no terracotta, 17 Dec 2026), in the white sections' ink */
   color: var(--c-brown);
 }

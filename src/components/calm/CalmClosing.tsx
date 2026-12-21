@@ -259,6 +259,15 @@ function CalmPeople() {
             </ul>
           </div>
         ))}
+      {/* where the photos stand under the heading, the link comes after them (user, 22 Dec 2026) */}
+      <div className={s.pAfter}>
+        <CalmButton
+          href={calm.peopleCta.href}
+          label={calm.peopleCta.label}
+          variant="outline"
+          className={s.inkButton}
+        />
+      </div>
     </section>
   )
 }

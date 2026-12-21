@@ -205,8 +205,6 @@
 .shots,
 .render {
   aspect-ratio: 4 / 3;
-  /* they grow with the scroll: drawn once and scaled, so they move between pixels without trembling */
-  will-change: transform;
 }
 
 /* Two to four pictures filling that box: two stacked, three as a tall one beside two, four in a square. */
@@ -403,20 +401,27 @@
   }
 }
 
-/* Phones: one column, the river and the tabs to come. */
+/* Phones: one column, without the line under the name (user, 21 Dec 2026); the river and the tabs to come. */
 @media (max-width: 900px) {
   .projects {
-    padding: 72px 20px;
+    padding: var(--nav-clear) 20px 72px;
   }
   .river,
   .hold,
-  .dot {
+  .dot,
+  .line {
     display: none;
   }
   .head,
   .compare {
     grid-template-columns: 1fr;
     gap: 14px;
+  }
+  .projects:has(.river[data-wide]) {
+    padding-top: 104px;
+  }
+  .list {
+    gap: 104px;
   }
   .compare {
     gap: 32px;

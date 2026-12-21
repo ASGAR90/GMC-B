@@ -1240,3 +1240,10 @@
   align-self: start;
   margin-top: clamp(16px, 3vh, 32px);
 }
+
+/* phones: the card's title on two whole lines, "Thread by thread," over "a city rises" */
+@media (max-width: 700px) {
+  .title .titleScript {
+    display: block;
+  }
+}

@@ -232,7 +232,7 @@
     --cw: 76vw;
   }
   .title {
-    inset: 12svh 16px auto;
+    inset: max(12svh, var(--nav-clear)) 16px auto;
     flex-direction: column;
     gap: 0.3em;
     font-size: 22px;
@@ -264,5 +264,12 @@
   }
   .sticky {
     position: relative;
+  }
+}
+
+/* phones and tablets: the card carries its words only, the 3D map is for desktop for now (user, 22 Dec 2026) */
+@media (max-width: 1023px) {
+  .cardInner > a {
+    display: none;
   }
 }

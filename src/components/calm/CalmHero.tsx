@@ -45,7 +45,9 @@ const CLOUDS = [
  * Motion v2: it is the deck's first state (CalmDeck): stepping on, the next section slides up over it while it
  * fades and grows a little.
  */
-export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
+/** filmIntro: the film preloader (CalmIntro) plays the same film first and starts this one when it hands over, so
+ *  the file is fetched once, not twice at the same time. */
+export function CalmHero({ motion = 'v1', filmIntro = false }: { motion?: Motion; filmIntro?: boolean }) {
   const root = useRef<HTMLElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const soundBtn = useRef<HTMLButtonElement>(null)
@@ -64,10 +66,10 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
   // Server HTML can't carry React's `muted`, so some browsers block the autoplay; start it here.
   useEffect(() => {
     const v = video.current
-    if (!v) return
+    if (!v || filmIntro) return
     v.muted = true
     v.play().catch(() => undefined)
-  }, [])
+  }, [filmIntro])
 
   // ── Motion v1: scroll-driven ──
   // Opening after the user's reference (17 Dec 2026, the masterplan's first frame): a white ground with the faint
@@ -320,12 +322,12 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
           ref={video}
           src={media.src}
           poster={media.poster}
-          autoPlay
+          autoPlay={!filmIntro}
           muted
           loop
           playsInline
-          preload="auto"
-          data-intro-wait
+          preload={filmIntro ? 'none' : 'auto'}
+          data-intro-wait={filmIntro ? undefined : ''}
         />
       )}
       {media?.type === 'image' && (

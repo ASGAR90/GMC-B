@@ -108,7 +108,10 @@ export function CalmIntro({ motion = 'v1', outline }: { motion?: Motion; outline
     const media = box?.firstElementChild as HTMLElement | null
     if (!el || !line || !box || !media) return
     const { setIntro, intro } = useExperience.getState()
-    if (intro === 'done') return
+    if (intro === 'done') {
+      document.querySelector<HTMLVideoElement>('#top video')?.play().catch(() => undefined)
+      return
+    }
     landing.film = true
     setIntro('loading')
 
@@ -293,7 +296,7 @@ export function CalmIntro({ motion = 'v1', outline }: { motion?: Motion; outline
       </p>
       <div ref={film} className={s.film} aria-hidden>
         {media?.type === 'video' ? (
-          <video src={media.src} poster={media.poster} muted loop playsInline preload="auto" />
+          <video src={media.src} poster={media.poster} muted loop playsInline preload="auto" data-intro-wait />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={media?.src} alt="" />

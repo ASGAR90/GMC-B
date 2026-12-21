@@ -178,12 +178,12 @@ export function CalmVision({ motion = 'v1', river = false }: { motion?: Motion; 
           <p className={s.who}>{calm.vision.who}</p>
           <figure className={s.portrait}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={s.sideL} src={calm.vision.inset.src} alt={calm.vision.inset.alt} />
+            <img fetchPriority="low" className={s.sideL} src={calm.vision.inset.src} alt={calm.vision.inset.alt} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={s.sideR} src={calm.vision.work.src} alt={calm.vision.work.alt} />
+            <img fetchPriority="low" className={s.sideR} src={calm.vision.work.src} alt={calm.vision.work.alt} />
             <div className={s.frame}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <img fetchPriority="low"
                 src={vision.image.src}
                 alt={vision.image.alt}
                 width={vision.image.width}

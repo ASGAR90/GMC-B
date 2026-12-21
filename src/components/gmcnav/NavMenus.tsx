@@ -452,7 +452,7 @@ function AboutBody({ full }: { full: boolean }) {
       <div style={{ ...p([715, 1313], [333, 415]), width: 1, height: u(full ? 431 : 347), background: rule }} />
       {!full && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img data-m src="/menu/leaf.svg" alt="" style={at(406, 266, 128, 66.5)} />
+        <img fetchPriority="low" data-m src="/menu/leaf.svg" alt="" style={at(406, 266, 128, 66.5)} />
       )}
 
       <div data-m style={p([800.2, 797.5], [88.2, 103.5], [225.6, 295], [225.6, 295])}>
@@ -599,7 +599,7 @@ function GlobalBody({ full }: { full: boolean }) {
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <img fetchPriority="low"
         src="/menu/pattern.svg"
         alt=""
         className="pointer-events-none max-w-none"
@@ -648,7 +648,7 @@ function GlobalBody({ full }: { full: boolean }) {
           Everything you need to know about GMC Opportunity
         </p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <img fetchPriority="low"
           src="/menu/card-shape.svg"
           alt=""
           className={`max-w-none transition-transform duration-500 group-hover:-translate-y-1 ${s.shape}`}

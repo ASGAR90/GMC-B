@@ -39,7 +39,7 @@ function Pill({ src }: { src: string }) {
     <span className={`${s.piece} ${s.pill}`} aria-hidden>
       <span className={s.inner}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt="" />
+        <img fetchPriority="low" src={src} alt="" />
       </span>
     </span>
   )

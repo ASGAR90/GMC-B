@@ -133,7 +133,7 @@ export function CalmRivers({ flowsOn = false }: { flowsOn?: boolean }) {
             {[0, 1, 2].map((i) => (
               <span key={i} className={s.cloud}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/calm/cloud.webp" alt="" />
+                <img fetchPriority="low" src="/images/calm/cloud.webp" alt="" />
               </span>
             ))}
           </div>
@@ -158,7 +158,7 @@ export function CalmRivers({ flowsOn = false }: { flowsOn?: boolean }) {
                     <span className={`${w.piece} ${s.shape}`} data-shape={i} aria-hidden>
                       <span className={w.inner}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={part.picture} alt="" />
+                        <img fetchPriority="low" src={part.picture} alt="" />
                       </span>
                     </span>
                   )}

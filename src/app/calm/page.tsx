@@ -73,14 +73,14 @@ export default async function Calm({
         // Motion v2: the stepped deck. Only the sections converted so far (17 Dec 2026); the rest stay in v1 until
         // each is moved over.
         <CalmDeck>
-          <CalmHero motion="v2" />
+          <CalmHero motion="v2" filmIntro={PRELOADER === 'film'} />
           <CalmWelcome motion="v2" />
           <CalmVision motion="v2" />
           <CalmPillars motion="v2" />
         </CalmDeck>
       ) : (
         <main data-motion="v1">
-          <CalmHero />
+          <CalmHero filmIntro={PRELOADER === 'film'} />
           <CalmRivers flowsOn={RIVER_FLOWS_ON} />
           {SHOW_OLD_SECOND_SECTION && <CalmWelcome />}
           <CalmVision river={RIVER_FLOWS_ON} />

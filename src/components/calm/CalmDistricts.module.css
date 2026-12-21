@@ -434,10 +434,12 @@
   .about {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    /* the words at the top, just under the header, the map in the middle, the figure at the foot (user, 21 Dec
+       2026: less space above) */
+    justify-content: space-between;
     gap: clamp(20px, 4svh, 40px);
     /* bottom: clears the floating sound and Project 108 buttons */
-    padding: 72px 20px 96px;
+    padding: 88px 20px 96px;
   }
   .rail,
   .map,
@@ -454,6 +456,9 @@
     width: 100%;
     height: 100%;
     opacity: 0.35;
+    /* 60% lighter than it showed here (user, 21 Dec 2026), so the words and the map read first. As a filter: the
+       masterplan's entrance fades this canvas in to full opacity inline, which no `opacity` here can temper. */
+    filter: opacity(0.4);
   }
   .text {
     order: 1;

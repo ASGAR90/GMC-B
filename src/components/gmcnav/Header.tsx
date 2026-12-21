@@ -24,6 +24,7 @@ import { Icon } from "./Icon";
 import { MapOverlay } from "./MapOverlay";
 import { AskGmc } from "@/components/askGmc/AskGmc";
 import { AboutMenu, GlobalMenu } from "./NavMenus";
+import { PhoneMenu } from "./PhoneMenu";
 
 // Menus only. Inter and Lora come from GMC-B's own fonts (src/styles/fonts.ts).
 const roboto = Roboto({ variable: "--font-roboto-face", subsets: ["latin"], weight: ["500", "700"] });
@@ -423,6 +424,10 @@ export function Header({ steady = false }: { steady?: boolean }) {
       />
       {/* Following a link inside a menu closes it. */}
       <div onClick={(e) => (e.target as Element).closest("a") && setMenu(null)}>
+        {/* Phones: one sheet in a single column (the two desktop menus are hidden there: .desk) */}
+        <PhoneMenu id="menu-phone" open={menu === "menu"} />
+      </div>
+      <div className={s.desk} onClick={(e) => (e.target as Element).closest("a") && setMenu(null)}>
         <AboutMenu id="menu-about" open={menu === "about"} onClose={() => setMenu(null)} full={full} onFull={setFull} />
         <GlobalMenu id="menu-menu" open={menu === "menu"} onClose={() => setMenu(null)} full={full} onFull={setFull} />
       </div>

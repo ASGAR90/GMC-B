@@ -249,9 +249,7 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
             <span className={s.count}>{copy.area.value.toLocaleString('en')}</span> {copy.area.unit}
           </span>
         </p>
-        <p className={s.source}>
-          Source: {copy.area.source} · as of {copy.area.asOf}
-        </p>
+        {/* no source line (user, 21 Dec 2026: no source text anywhere on the site); the copy stays in content */}
       </div>
 
       {/* Centre: topo map, the six districts, and the GMC boundary (assets/svg/gmc-outline.svg) */}

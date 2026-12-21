@@ -490,6 +490,60 @@
   }
 }
 
+/* Phones (user, 21 Dec 2026: the bottom part's spacing looked broken): every block gets the same clear step from
+   the one before it. The links keep two columns with rows tall enough for a thumb; the small links stand in three
+   rows of their own; the mark and the name follow at a distance instead of sitting right under the policies; the
+   last two lines stack. */
+@media (max-width: 700px) {
+  .mTop {
+    gap: 36px;
+    padding-top: calc(var(--rise) + 72px);
+  }
+  .mCols {
+    gap: 32px 20px;
+  }
+  .mCols a {
+    padding: 11px 0;
+    font-size: 15px;
+  }
+  .mRule {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px 16px;
+    margin-top: 44px;
+    padding-top: 20px;
+    font-size: 14px;
+  }
+  .mRule ul:last-child {
+    grid-column: 1 / -1;
+  }
+  .mRule a {
+    display: inline-block;
+    padding: 6px 0;
+  }
+  .mName {
+    gap: 14px;
+    margin-top: 48px;
+    padding-bottom: 18px;
+  }
+  .mName .fMark {
+    margin-bottom: 0;
+  }
+  .mName .fMark img {
+    width: 60px;
+  }
+  .mWord {
+    font-size: clamp(26px, 7.4vw, 34px);
+    line-height: 1.1;
+  }
+  .mBottom {
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 0;
+    letter-spacing: 0.04em;
+  }
+}
+
 /* ——— Footer: a white card standing behind the mountains (the user's reference, 16 Dec 2026) ———
    The picture spans the width at the footer's foot (--h is its height); the card rises from the page above it and
    runs down behind the mountains, which the front copy of the picture (cut along the ridge) lays over it. The

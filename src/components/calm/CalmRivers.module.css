@@ -260,6 +260,11 @@
 }
 
 @media (max-width: 760px) {
+  /* far less white before the scene than on desktop: the statement follows the hero closely (user, 21 Dec 2026) */
+  .track {
+    height: calc(340vh + 6svh);
+    padding-top: 6svh;
+  }
   .heading {
     top: 9%;
     font-size: clamp(18px, 5.6vw, 28px);
@@ -268,5 +273,9 @@
   .line {
     display: inline;
     white-space: normal;
+  }
+  /* the lines run on as one sentence here, so each needs its space back */
+  .line::after {
+    content: ' ';
   }
 }

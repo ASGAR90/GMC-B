@@ -548,7 +548,10 @@ export function AboutMenu({ open, id, onClose, full, onFull }: MenuProps) {
 }
 
 // Three columns on the shared left margin; a rule splits the two groups.
-const LINKS = [
+/** The main menu's sections (its tabs), shared with the phone menu. */
+export const GLOBAL_TABS = ["Explore", "Progress", "Invest", "Live & Work", "Visit", "Take Part"];
+
+export const LINKS = [
   { col: 0, row: 0, icon: "vision", title: "The Vision & Story", text: "Hire anyone and onboard in minutes" },
   {
     col: 1,
@@ -682,7 +685,7 @@ export function GlobalMenu({ open, id, onClose, full, onFull }: MenuProps) {
       fullCardH={640}
       center
       search
-      labels={["Explore", "Progress", "Invest", "Live & Work", "Visit", "Take Part"]}
+      labels={GLOBAL_TABS}
     >
       {(full) => <GlobalBody full={full} />}
     </Shell>

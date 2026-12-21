@@ -298,6 +298,28 @@
   }
 }
 
+/* Phones: two narrow cards a row, so the longest names ("Immigration", "Participate") are sized to stay on one line */
+@media (max-width: 520px) {
+  .stage {
+    padding: 104px 16px 64px;
+  }
+  .cards {
+    gap: 10px;
+  }
+  .front,
+  .reverse {
+    padding: 14px;
+  }
+  .name {
+    font-size: min(4.1vw, 19px);
+    letter-spacing: 0;
+  }
+  .text {
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* the back simply takes the front's place */
   .turn {

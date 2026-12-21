@@ -67,6 +67,9 @@
   @media (min-width: 640px) {
     --nav-bar: calc(var(--nav-top) + 66px + 14px);
   }
+  /* the least a section's first line keeps from the top of the screen, clear of the nav; full-screen pictures are free
+     of it (user, 21 Dec 2026) */
+  --nav-clear: calc(var(--nav-bar) + 24px);
   --ease-breath: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
 

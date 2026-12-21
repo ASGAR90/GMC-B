@@ -13,6 +13,8 @@
   background: linear-gradient(rgb(255 255 255 / 0), var(--stone) 26svh);
   color: var(--olive);
   container-type: inline-size;
+  /* the least height the words and the pictures fit in */
+  --least: 680px;
 }
 
 .stage {
@@ -27,18 +29,19 @@
   justify-content: center;
   height: 100vh;
   height: 100svh;
-  min-height: 680px;
+  min-height: var(--least);
   /* clear of the nav */
   padding: calc(var(--nav-bar) + 8px) 0 20px;
   overflow: hidden;
   text-align: center;
 }
 
-/* Motion v1: it holds for half a screen once landed, while the portrait opens. */
-@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+/* Motion v1: landed, it locks in place while the portrait opens, on every screen; the scroll after that moves the page
+   on (60 → 90svh, and on phones too: user, 21 Dec 2026). */
+@media (prefers-reduced-motion: no-preference) {
   :global([data-motion='v1']) .vision {
-    height: 160vh;
-    height: 160svh;
+    height: 190vh;
+    height: calc(max(100svh, var(--least)) + 90svh);
   }
 }
 
@@ -300,13 +303,21 @@
 
 /* ── Phones and narrow screens: the same order, who and when under the pictures ── */
 @media (max-width: 900px) {
+  .vision {
+    --least: 700px;
+  }
   .stage {
-    --ph: min(70cqw, 480px);
+    /* the three pictures together stay inside the page's margins (they are 1.5 portrait heights wide, turned), and
+       the whole section on one screen */
+    --ph: min((100cqw - 2 * var(--edge)) / 1.5, max(100svh, var(--least)) - 500px, 480px);
     --size: clamp(34px, 10cqw, 72px);
-    position: relative;
-    height: auto;
-    min-height: 0;
-    padding: 112px 0 88px;
+    /* on a screen shorter than the section it locks at its foot */
+    top: min(0px, 100svh - var(--least));
+    padding: var(--nav-clear) 0 24px;
+  }
+  .sideL,
+  .sideR {
+    width: calc(var(--ph) * 0.57);
   }
   .row {
     grid-template-columns: 1fr;
@@ -314,15 +325,15 @@
   }
   .portrait {
     order: -1;
-    margin: 0 0 44px;
+    margin: 0 0 clamp(16px, 3svh, 32px);
   }
   .who,
   .when {
     max-width: none;
   }
   .copy {
-    margin-top: 28px;
-    gap: 14px;
+    margin-top: clamp(14px, 2.6svh, 28px);
+    gap: 12px;
   }
 }
 
@@ -332,18 +343,5 @@
     --ph: 30svh;
     height: 100%;
     padding: 76px 0 28px;
-  }
-}
-
-/* Phones: less white above and below (user, 21 Dec 2026). */
-@media (max-width: 700px) {
-  .stage {
-    padding: 56px 0 48px;
-  }
-  .portrait {
-    margin-bottom: 28px;
-  }
-  .copy {
-    margin-top: 20px;
   }
 }

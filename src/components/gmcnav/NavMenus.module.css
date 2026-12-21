@@ -1,0 +1,116 @@
+/* The two desktop menus (NavMenus.tsx) in the calm version's design: its olive ink, burgundy accent and paper white,
+   Lora for titles and names, square panels, 8px corners on controls only (user, 22 Dec 2026). CSS Modules are
+   unlayered, so these win over nav.css's utilities. Sizes stay with the layout, in its --u unit. */
+
+.title {
+  color: #4f4839;
+  font-family: var(--font-big);
+  font-weight: 400;
+}
+
+.heading {
+  composes: title;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.tab {
+  color: rgb(79 72 57 / 0.75);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tab:hover,
+.tab[aria-selected='true'] {
+  color: #82303c;
+}
+
+.link {
+  color: #82303c;
+}
+
+.link .title {
+  transition: color 0.3s;
+}
+
+.link:hover .title,
+.link:focus-visible .title {
+  color: #82303c;
+}
+
+.link:hover {
+  background: rgb(130 48 60 / 0.05);
+}
+
+/* The quiet round button (expand) and the solid one (close), as the calm buttons: 8px corners. */
+.quiet,
+.solid {
+  border-radius: 8px;
+}
+
+.quiet {
+  border: 1px solid rgb(130 48 60 / 0.4);
+  background: transparent;
+  color: #82303c;
+}
+
+.quiet:hover {
+  border-color: #82303c;
+  background: rgb(130 48 60 / 0.12);
+  color: #82303c;
+}
+
+.solid {
+  outline-color: #82303c;
+  background: #82303c;
+  color: #f6edd3;
+}
+
+.solid:hover {
+  background: #6b2631;
+  color: #f6edd3;
+}
+
+.search {
+  border: 1px solid rgb(79 72 57 / 0.25);
+  border-radius: 8px;
+  background: transparent;
+  color: #4f4839;
+}
+
+.search:focus-within {
+  border-color: #82303c;
+}
+
+.search input::placeholder {
+  color: rgb(79 72 57 / 0.75);
+}
+
+/* The burgundy card. */
+.promo {
+  background: #82303c;
+  color: #f6edd3;
+}
+
+.promo .title,
+.promo .heading {
+  color: inherit;
+}
+
+.lead {
+  font-family: var(--font-lora-italic), Georgia, serif;
+}
+
+.shape {
+  opacity: 0.55;
+}
+
+.cta {
+  border-radius: 8px;
+  background: #f6edd3;
+  color: #2a241c;
+  font-family: var(--font-sans);
+  font-weight: 500;
+}

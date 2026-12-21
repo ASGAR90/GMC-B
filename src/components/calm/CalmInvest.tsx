@@ -1,7 +1,7 @@
 'use client'
 
 import { useLenis } from 'lenis/react'
-import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react'
+import { type CSSProperties, type ReactNode, type UIEvent, useEffect, useRef } from 'react'
 
 import { calm, invest } from '@/content/home'
 import { gsap, ScrollTrigger, SplitText, useGSAP } from '@/lib/gsap'
@@ -87,6 +87,16 @@ function Arrow({ dir }: { dir: 'prev' | 'next' }) {
 export function CalmInvest({ children, backdrop }: { children?: ReactNode; backdrop?: ReactNode }) {
   const root = useRef<HTMLElement>(null)
   const groundTopo = useRef<HTMLCanvasElement>(null)
+  /** Where the sector cards are swiped: how far along they are, on the line under them. */
+  const seen = useRef<HTMLDivElement>(null)
+  const onSwipe = (e: UIEvent<HTMLDivElement>) => {
+    const { scrollLeft, scrollWidth, clientWidth } = e.currentTarget
+    const last = sectors.items.length - 1
+    const at = Math.min(1, Math.max(0, scrollLeft / Math.max(1, scrollWidth - clientWidth))) * last
+    seen.current?.style.setProperty('--seen', String((at + 1) / (last + 1)))
+    const count = seen.current?.querySelector('b')
+    if (count) count.textContent = String(Math.round(at) + 1)
+  }
   // the faint topo map on the white half of the split at-a-glance, placed as in the masterplan (whole, centred)
   const splitTopo = useRef<HTMLCanvasElement>(null)
   useEffect(() => holdTopo(splitTopo.current), [])
@@ -117,6 +127,7 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
       }
       draw()
       window.addEventListener('resize', draw)
+      let recut: (() => void) | undefined
 
       // ── 1 · Numbers ──
       const statsBlock = q(`.${s.stats}`)[0] as HTMLElement
@@ -234,18 +245,39 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
           )
           const titles = q(`.${(s.sTitle ?? '').split(' ')[0]}`) as HTMLElement[]
           const splits = titles.map((t) => letters(t))
-          const line = q(`.${(s.sLine ?? '').split(' ')[0]}`)[0] as HTMLElement
-          const lineSplit = SplitText.create(line, { type: 'lines', mask: 'lines' })
+          const texts = q(`.${(s.sLine ?? '').split(' ')[0]}`) as HTMLElement[]
           const tl = gsap.timeline({
             scrollTrigger: { trigger: statsBlock, start: 'top 45%', toggleActions: 'play none none reverse' },
           })
           splits.forEach((sp) => tl.fromTo(sp, FROM_LETTER, RISE, 0))
-          tl.fromTo(
-            lineSplit.lines,
-            { yPercent: 105 },
-            { yPercent: 0, duration: 0.75, ease: 'sine.out', stagger: 0.08 },
-            0.6,
-          )
+          // The paragraph's lines are cut for the width they are in, and cut again when it changes: kept from a phone, they
+          // left the desktop with a narrow column of broken lines (user, 21 Dec 2026).
+          let lineSplit: SplitText | undefined
+          let lineIn: gsap.core.Tween | undefined
+          const cutLines = () => {
+            lineIn?.kill()
+            lineSplit?.revert()
+            // the one this width shows
+            const line = texts.find((t) => t.offsetParent) ?? texts[0]!
+            lineSplit = SplitText.create(line, { type: 'lines', mask: 'lines' })
+            lineIn = gsap.fromTo(
+              lineSplit.lines,
+              { yPercent: 105 },
+              { yPercent: 0, duration: 0.75, ease: 'sine.out', stagger: 0.08 },
+            )
+            const at = tl.time()
+            tl.add(lineIn, 0.6).time(0, true).time(at, true)
+          }
+          cutLines()
+          // after ScrollTrigger's refresh, not on the resize itself: until then the pinned block keeps its old width
+          const half = texts[0]!.parentElement as HTMLElement
+          let cutAt = half.offsetWidth
+          recut = () => {
+            if (half.offsetWidth === cutAt) return
+            cutAt = half.offsetWidth
+            cutLines()
+          }
+          ScrollTrigger.addEventListener('refresh', recut)
         } else {
           gsap.fromTo(
             grid,
@@ -304,7 +336,8 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
         let lastL = 0
         ScrollTrigger.create({
           trigger: statsBlock,
-          start: 'top top',
+          // taller than the screen (a very short phone): it holds once its foot is in view, so nothing is cut off
+          start: () => (statsBlock.offsetHeight > window.innerHeight + 1 ? 'bottom bottom' : 'top top'),
           end: () => `+=${window.innerHeight * (LANDING.hold + OUT)}`,
           pin: true,
           invalidateOnRefresh: true,
@@ -568,6 +601,7 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
 
       return () => {
         window.removeEventListener('resize', draw)
+        if (recut) ScrollTrigger.removeEventListener('refresh', recut)
         leaveSectors()
       }
     },
@@ -608,7 +642,11 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
                 alt={calm.glanceSplit.photos.portrait.alt}
                 loading="lazy"
               />
+              {/* the full line, and the short one phones show in its place */}
               <p className={s.sLine}>{calm.glanceSplit.line}</p>
+              <p className={s.sLine} data-short>
+                {calm.glanceSplit.lineShort}
+              </p>
             </div>
             <div className={s.sRight} data-tone="dark">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -842,7 +880,7 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
       {/* 2 · The eight sectors */}
       {/* data-thread-leave: the section after fades these out as it arrives (the calm hand-off) */}
       {SECTORS === 'cards' ? (
-        <div className={`${s.sectors} ${c.block}`} data-thread-leave>
+        <div id="sectors" className={`${s.sectors} ${c.block}`} data-thread-leave>
           <header className={c.head}>
             <div>
               <p className={c.script} data-sector-head>
@@ -860,7 +898,7 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
               <CalmButton href={sectors.cta.href} label={sectors.cta.label} />
             </div>
           </header>
-          <div className={c.window}>
+          <div className={c.window} onScroll={onSwipe}>
             <ul className={c.row}>
               {sectors.items.map((it, i) => (
                 <li
@@ -892,6 +930,18 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
                 </li>
               ))}
             </ul>
+          </div>
+          {/* phones: a line that fills as the cards are swiped, and which of the eight shows (user, 22 Dec 2026) */}
+          <div
+            ref={seen}
+            className={c.seen}
+            style={{ '--seen': 1 / sectors.items.length } as CSSProperties}
+            aria-hidden
+          >
+            <span className={c.seenLine} />
+            <p className={c.seenCount}>
+              <b>1</b>/{sectors.items.length}
+            </p>
           </div>
         </div>
       ) : (

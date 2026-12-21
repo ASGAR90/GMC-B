@@ -115,7 +115,7 @@
 .heading {
   --words: #4f4839;
   position: absolute;
-  top: max(11%, calc(var(--nav-bar) + 12px));
+  top: max(11%, var(--nav-clear));
   left: 0;
   right: 0;
   margin: 0 auto;
@@ -260,22 +260,19 @@
 }
 
 @media (max-width: 760px) {
-  /* far less white before the scene than on desktop: the statement follows the hero closely (user, 21 Dec 2026) */
+  /* no white held above the words here: they follow the film at once (user, 21 Dec 2026) */
   .track {
-    height: calc(340vh + 6svh);
-    padding-top: 6svh;
+    height: 340vh;
+    padding-top: 0;
   }
+
   .heading {
-    top: 9%;
+    top: var(--nav-clear);
     font-size: clamp(18px, 5.6vw, 28px);
   }
 
   .line {
     display: inline;
     white-space: normal;
-  }
-  /* the lines run on as one sentence here, so each needs its space back */
-  .line::after {
-    content: ' ';
   }
 }

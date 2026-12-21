@@ -69,7 +69,8 @@ export function CalmRivers({ flowsOn = false }: { flowsOn?: boolean }) {
         intro = gsap.timeline({
           scrollTrigger: {
             trigger: track.current,
-            start: 'top 40%',
+            // on phones the words sit right under the film, so they come in sooner
+            start: () => (window.innerWidth <= 760 ? 'top 82%' : 'top 40%'),
             toggleActions: 'play none none reverse',
           },
         })
@@ -141,6 +142,8 @@ export function CalmRivers({ flowsOn = false }: { flowsOn?: boolean }) {
         <h2 ref={heading} id="calm-rivers-title" className={s.heading} aria-label={label}>
           {rivers.heading.map((line, i) => (
             <span key={i} className={s.line}>
+              {/* the lines run on into one another on phones */}
+              {i > 0 && ' '}
               {line.map((part, k) => (
                 <Fragment key={k}>
                   {k > 0 && ' '}

@@ -137,7 +137,11 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
             rows,
             { y: 0 },
             {
-              y: () => window.innerHeight / 2 - (row.offsetTop + row.offsetHeight / 2),
+              // in the middle; on a phone a bit below it (user, 22 Dec 2026)
+              y: () =>
+                window.matchMedia('(max-width: 700px)').matches
+                  ? band.offsetHeight * 0.6 - (row.offsetTop + row.offsetHeight / 2)
+                  : window.innerHeight / 2 - (row.offsetTop + row.offsetHeight / 2),
               duration: 0.6,
               ease: 'power1.inOut',
               immediateRender: false,

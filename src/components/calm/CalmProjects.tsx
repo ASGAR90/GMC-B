@@ -4,13 +4,12 @@ import { useLenis } from 'lenis/react'
 import { useEffect, useRef } from 'react'
 
 import { calm } from '@/content/home'
-import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
+import { gsap, useGSAP } from '@/lib/gsap'
 
 import { CalmButton } from './CalmButton'
 import s from './CalmProjects.module.css'
 import { cls } from './cls'
-import { glide, SEED } from './glide'
-import { FROM_LETTER, FROM_SMALL, letters, RISE, SMALL } from './heroEntrance'
+import { BAND, FROM_LETTER, FROM_SMALL, OPEN, RISE, SMALL, letters } from './heroEntrance'
 import { startInkRiver } from './inkRiver'
 import { LINES, SAMPLE_DATES } from './projects'
 import { holdTopo } from './topoGround'
@@ -135,7 +134,9 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
         // the river's own band down the middle (the CSS --mid), which its bends keep to
         const band = phone ? w * 1.25 : source ? Math.min(168, Math.max(112, window.innerWidth * 0.09)) : w
         const dots = phone
-          ? Array.from(track.querySelectorAll('[data-project]')).map((d) => d.getBoundingClientRect().top - 44 - top)
+          ? Array.from(track.querySelectorAll('[data-project]')).map(
+              (d) => d.getBoundingClientRect().top - 44 - top,
+            )
           : Array.from(track.querySelectorAll('[data-dot]')).map((d) => {
               const r = d.getBoundingClientRect()
               return r.top + r.height / 2 - top
@@ -286,44 +287,33 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
   // word. On desktop they are tied to the river (same day: "follow the scrolling river"): the letters rise as its tip
   // comes down to the project's dot and go back as it draws back; the small labels and the button come in on their own
   // once the dot is reached. Without the river it all plays by itself as the project scrolls in.
-  // The pictures grow into place with the scroll (same day, after a recording): today's as one group and the concept
-  // each start at an eighth of their size in a top corner of their own place and grow out of it as they come up the
-  // screen: from the right corner in the first project, the left in the second, and so on in turn.
+  // Each picture opens like the hero's film, from a band to its whole frame, as it scrolls up: on phones, then on
+  // desktop too (same day, instead of growing out of a corner).
   useGSAP(
     () => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
       const q = gsap.utils.selector(root)
       const byRiver = window.matchMedia('(min-width: 901px)').matches
       const seen: MutationObserver[] = []
-      const stops: (() => void)[] = []
       ;(q('[data-project]') as HTMLElement[]).forEach((project, i) => {
         const find = (sel: string) => project.querySelectorAll(sel)
         const dot = project.querySelector('[data-dot]')
         const name = letters(find(cls(s.name))[0])
         const line = letters(find(cls(s.line))[0])
         const today = find(cls(s.shots))[0] as HTMLElement
-        const pictures = [today, ...(find(cls(s.render)) as unknown as HTMLElement[])]
-        // side by side they grow as one, on today's place; stacked (phones) each grows as it comes up itself
-        ;(byRiver ? [pictures] : pictures.map((p) => [p])).forEach((group) => {
-          const grow = gsap.fromTo(
-            group,
-            { scale: SEED, transformOrigin: i % 2 ? '0% 0%' : '100% 0%' },
-            { scale: 1, ease: 'sine.inOut', duration: 1, paused: true },
-          )
-          // (phones: a shorter glide, so a picture is there as soon as the finger has brought it up)
-          const growth = glide((p) => grow.progress(p), byRiver ? undefined : 0.18)
-          const read = (self: ScrollTrigger) => growth.to(self.progress)
-          ScrollTrigger.create({
-            trigger: group[0],
-            // the group itself changes size, but not where its top is
-            start: 'top 92%',
-            end: byRiver ? 'top 42%' : 'top 58%',
-            refreshPriority: -1,
-            onUpdate: read,
-            onRefresh: read,
-          })
-          stops.push(growth.stop)
-        })
+        ;[...today.querySelectorAll('img'), ...find(cls(s.render))].forEach((picture) =>
+          gsap.fromTo(picture, BAND, {
+            ...OPEN,
+            scrollTrigger: {
+              trigger: picture.parentElement,
+              start: 'top 96%',
+              // sooner on desktop, so the lower pictures are whole once the project fills the screen
+              end: byRiver ? 'top 66%' : 'top 46%',
+              scrub: 0.8,
+              refreshPriority: -1,
+            },
+          }),
+        )
         const small = (tl: gsap.core.Timeline, button: number) =>
           tl
             .fromTo(find(cls(s.label)), FROM_SMALL, SMALL, 0.15)
@@ -372,7 +362,6 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
       return () => {
         follow.current = []
         seen.forEach((w) => w.disconnect())
-        stops.forEach((stop) => stop())
       }
     },
     { scope: root },

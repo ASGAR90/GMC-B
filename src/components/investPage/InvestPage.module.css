@@ -11,7 +11,7 @@
   --gap: clamp(8px, 0.9vw, 14px);
   --side: 8vw;
   position: relative;
-  background: #fff;
+  background: var(--c-paper);
   color: var(--c-brown);
   font-family: var(--font-sans);
 }
@@ -388,7 +388,6 @@
   vertical-align: 0.4em;
 }
 
-
 /* ── support and the pledge: a light panel and a tan one ── */
 .pair {
   display: grid;
@@ -549,7 +548,7 @@
   height: 45px;
   border: 1px solid var(--c-brown);
   border-radius: 50%;
-  background: #fff;
+  background: var(--c-paper);
   font-family: var(--font-big);
   font-size: 18px;
   transition:
@@ -1037,17 +1036,33 @@
   line-height: 1.3;
 }
 
-/* Tablets and phones (no mobile design yet: a plain fallback). */
+/* ── Tablets and phones (user, 22 Dec 2026) ── */
 @media (max-width: 1100px) {
-  .phases {
+  .phases,
+  .nodeTitle {
+    /* the chosen step's name is in the panel right below */
     display: none;
   }
-  .nodes {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: 28px;
+  .nodes::before,
+  .node[data-done]::after {
+    left: calc(100% / 14);
+    right: calc(100% / 14);
+  }
+  .node[data-done]::after {
+    left: 50%;
+    right: -50%;
+  }
+  .node button {
+    justify-items: center;
+    padding: 0;
   }
   .stepPanel {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 24px;
+  }
+  .stepWords {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
   .figures,
   .cards {
@@ -1055,26 +1070,228 @@
   }
   .pair,
   .laws,
-  .news,
-  .events,
-  .instruments {
-    grid-template-columns: 1fr;
+  .news {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .newsList {
+    margin-top: 40px;
   }
   .lawsHead,
   .yearNo {
     position: static;
   }
-  .year {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 700px) {
   .page {
-    --side: 20px;
+    /* the page's outer line, as the nav and the footer */
+    --side: var(--edge);
   }
-  .figures,
+
+  .hero {
+    padding: calc(var(--nav-clear) + 4px) 0 36px;
+  }
+  .h1 {
+    font-size: 40px;
+  }
+  .back {
+    min-height: 44px;
+    margin-bottom: 0;
+  }
+
+  /* The page's parts and the Acts' filter: one row that slides sideways, out to both edges of the screen. */
+  .tabs,
+  .filters {
+    flex-wrap: nowrap;
+    width: calc(100% + 2 * var(--side));
+    margin-inline: calc(-1 * var(--side));
+    padding-inline: var(--side);
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .tabs {
+    gap: 24px;
+  }
+  .tabs li,
+  .filter {
+    flex: none;
+    white-space: nowrap;
+  }
+  .tabs li + li::before {
+    display: none;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .tile {
+    min-height: 168px;
+    padding: 18px 16px;
+  }
+  .value {
+    font-size: clamp(32px, 27cqi, 56px);
+  }
+  .figureLabel,
+  .cardMeta,
+  .cardUnit,
+  .phase,
+  .lawMeta,
+  .newsDate,
+  .filter,
+  .lawPdf {
+    font-size: 12px;
+  }
+  .figureLabel {
+    letter-spacing: 0.06em;
+    overflow-wrap: break-word;
+  }
+
+  .section,
+  .pair,
+  .licence,
+  .news,
+  .calendar {
+    padding-top: 72px;
+  }
+  .centreHead {
+    justify-items: start;
+    margin-bottom: 28px;
+    text-align: left;
+  }
+  .newsHead,
+  .licenceHead {
+    margin-bottom: 28px;
+  }
+
+  /* the eight sectors, two by two */
   .cards {
-    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .cardWords {
+    justify-content: flex-start;
+    min-height: 112px;
+    padding: 14px 14px 12px;
+  }
+  .cardMeta {
+    position: static;
+    flex-direction: row;
+    margin-bottom: 8px;
+  }
+  .cardMarks {
+    display: none;
+  }
+  .cardTitle {
+    padding-right: 0;
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .cardRule {
+    display: none;
+  }
+  .cardImage {
+    margin-top: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .cardBody {
+    flex: none;
+    padding: 12px 14px 16px;
+  }
+  .cardFigure {
+    font-size: 24px;
+  }
+  .cardUnit {
+    display: block;
+    margin-top: 8px;
+    letter-spacing: 0.06em;
+  }
+
+  .panel {
+    padding: 28px 20px 32px;
+  }
+
+  .licenceHead {
+    display: grid;
+    justify-items: start;
+  }
+  .dot {
+    width: 40px;
+    height: 40px;
+    font-size: 17px;
+  }
+  .nodes::before,
+  .node[data-done]::after {
+    top: 20px;
+  }
+  .stepPanel {
+    margin-top: 24px;
+    padding: 24px 20px 28px;
+  }
+  .stepBig {
+    font-size: 72px;
+  }
+  /* always the longest step's room, so the page below stays put */
+  .stepWords {
+    align-content: start;
+    min-height: 205px;
+  }
+
+  .laws {
+    gap: 36px;
+    margin-top: 72px;
+    padding-block: 64px;
+  }
+  .lawsCount {
+    font-size: 96px;
+  }
+  .filter {
+    min-height: 44px;
+    padding: 0 16px;
+  }
+  .lawsIndex {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .year {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .yearNo {
+    padding-top: 22px;
+  }
+  .law {
+    column-gap: 16px;
+    padding: 22px 0;
+  }
+  .lawText {
+    grid-column: 1 / -1;
+  }
+  .lawText {
+    font-size: 15px;
+  }
+  .lawPdf {
+    /* beside the Act's name, its words at full width below */
+    grid-row: 1 / span 2;
+    min-height: 44px;
+    padding: 0 12px;
+  }
+
+  .newsLeadTitle {
+    font-size: 27px;
+  }
+
+  .events,
+  .instruments {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .event {
+    min-height: 250px;
+    padding: 24px 20px;
+  }
+  .instrument {
+    min-height: 0;
+    padding: 20px;
   }
 }

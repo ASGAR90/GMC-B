@@ -133,8 +133,8 @@ export function CalmIntro({ motion = 'v1', outline }: { motion?: Motion; outline
     const place = () => {
       const W = window.innerWidth
       const H = Math.max(window.innerHeight, 480)
-      // on an upright screen (phones) the map is sized by the width instead, so it stays inside the screen's edges
-      const h = Math.min(H * st.size, ((W - EDGE * 2) / map.aspect) * (st.size / WAITING))
+      // on a phone the map keeps clear of the screen's sides, however far it has grown
+      const h = Math.min(H, (W - EDGE * 2) / map.aspect / WAITING) * st.size
       const w = h * map.aspect
       const small = { w, h, x: (W - w) / 2, y: (H - h) / 2 }
       // the whole frame, covering the map's box
@@ -215,7 +215,9 @@ export function CalmIntro({ motion = 'v1', outline }: { motion?: Motion; outline
     const tl = gsap.timeline({ delay: 0.35 })
     // 1. letter by letter (commas too), each rises out of its line
     // (y: 0 clears the CSS start offset, so only GSAP's yPercent moves them)
-    const spread = (i: number) => (i - (parts.length - 1) / 2) * 16
+    // on a phone the words stand in two lines of two (CSS), so they part to their own side instead of along the line
+    const twoLines = parts[0]!.offsetTop !== parts.at(-1)!.offsetTop
+    const spread = (i: number) => (twoLines ? (CORNERS[i]![0] ? 8 : -8) : (i - (parts.length - 1) / 2) * 16)
     tl.fromTo(
       letters,
       { y: 0, yPercent: 105 },
@@ -230,7 +232,9 @@ export function CalmIntro({ motion = 'v1', outline }: { motion?: Motion; outline
         {
           x: (i, p: HTMLElement) => {
             const r = p.getBoundingClientRect()
-            const to = CORNERS[i]![0] ? window.innerWidth - EDGE - r.width : EDGE
+            // the faded comma still takes its room: the last letter goes to the edge, not the comma
+            const comma = p.querySelector(`.${s.comma}`)?.getBoundingClientRect().width ?? 0
+            const to = CORNERS[i]![0] ? window.innerWidth - EDGE - r.width + comma : EDGE
             return to - r.left + spread(i)
           },
           y: (i, p: HTMLElement) => {

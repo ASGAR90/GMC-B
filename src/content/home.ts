@@ -724,6 +724,9 @@ export const calm = {
     // (user, 21 Dec 2026; it was 'Gelephu,' over 'At a glance')
     title: ['Understanding GMC', 'Landscape &', 'Progress'],
     line: 'A Special Administrative Region by Royal Charter, February 2024, on the southern plains between Royal Manas National Park and Phibsoo Wildlife Sanctuary.',
+    // on phones (user, 22 Dec 2026)
+    lineShort:
+      'A Special Administrative Region on Bhutan’s southern plains, by Royal Charter, February 2024.',
     photos: {
       portrait: {
         src: '/images/site/p108-raising.webp',

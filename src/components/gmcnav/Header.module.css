@@ -113,19 +113,29 @@
   width: 100%;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bars > span {
-    transition: none;
+/* Where the menu is the full-screen sheet (PhoneMenu), the open icon is a cross: tapping it closes. */
+.bars > span {
+  transition:
+    width 0.3s var(--ease-settle),
+    translate 0.3s var(--ease-settle),
+    rotate 0.3s var(--ease-settle);
+}
+
+@media (max-width: 1023.98px) {
+  .menu[data-any='true'] .bars > span {
+    translate: 0 calc(50% + var(--bars-gap, 6px) / 2);
+    rotate: 45deg;
+  }
+
+  .menu[data-any='true'] .bars > span:last-child {
+    width: 100%;
+    translate: 0 calc(-50% - var(--bars-gap, 6px) / 2);
+    rotate: -45deg;
   }
 }
 
-/* Phones and tablets: the desktop menus (fixed Figma layouts, scaled) give way to the phone sheet (PhoneMenu.tsx). */
-@media (width < 64rem) {
-  .desk {
-    display: none;
-  }
-  /* About GMCA's own menu is one of them: its button goes too, and the sheet carries the way to About GMCA */
-  .nav :global([aria-controls='menu-about']) {
-    display: none;
+@media (prefers-reduced-motion: reduce) {
+  .bars > span {
+    transition: none;
   }
 }

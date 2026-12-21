@@ -138,6 +138,10 @@
   line-height: 1.55;
 }
 
+.sLine[data-short] {
+  display: none;
+}
+
 .sRight {
   position: relative;
   min-width: 0;
@@ -208,6 +212,81 @@
   composes: meta from './type.module.css';
   margin-top: 6px;
   opacity: 0.7;
+}
+
+/* Phones and small tablets: one column (user, 21 Dec 2026): the title, the line with the small photo beside it, then
+   the big photo across the screen with the four figures on it, a row each. All on one screen where it fits. */
+@media (max-width: 900px) {
+  .stats:has(> .split) {
+    height: auto;
+    min-height: 100svh;
+  }
+  .split {
+    --side: var(--edge);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    min-height: 100svh;
+  }
+  .sLeft {
+    /* smaller, with a shorter line under it (user, 22 Dec 2026) */
+    --ts: min(8.2vw, 52px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(88px, 26vw, 200px);
+    align-items: center;
+    gap: clamp(14px, 2.4svh, 24px) 20px;
+    padding: var(--nav-clear) var(--side) clamp(18px, 3svh, 32px);
+  }
+  .sTitle,
+  .sPortrait,
+  .sLine {
+    position: relative;
+    inset: auto;
+  }
+  .sTitle {
+    grid-column: 1 / -1;
+  }
+  .sLead {
+    font-size: 20px;
+  }
+  .sLine:not([data-short]) {
+    display: none;
+  }
+  .sLine[data-short] {
+    display: block;
+  }
+  .sLine {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: 26em;
+  }
+  .sPortrait {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+  }
+  .sRight {
+    display: flex;
+    align-items: flex-end;
+  }
+  .sRight::after {
+    background: linear-gradient(to top, rgb(20 17 12 / 0.84), rgb(20 17 12 / 0.6) 60%, rgb(20 17 12 / 0.36));
+  }
+  /* the foot keeps clear of the Ask GMC icon */
+  .sFigures {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    padding: 24px var(--side) 84px;
+  }
+  .sFigure {
+    grid-template-columns: 38% minmax(0, 1fr);
+    gap: 16px;
+    padding: clamp(9px, 1.4svh, 16px) 0;
+  }
+  .sSource {
+    margin-top: 3px;
+  }
 }
 
 /* ── 1 · The previous version's figures, brought back (user, 21 Dec 2026; a copy of components/invest's styles):
@@ -1262,7 +1341,7 @@
   justify-content: center;
   min-height: 100vh;
   min-height: 100svh;
-  padding: max(clamp(72px, 10vh, 120px), calc(var(--nav-bar) + 8px)) 0 clamp(26px, 4.4vh, 90px);
+  padding: max(clamp(72px, 10vh, 120px), var(--nav-clear)) 0 clamp(16px, 3vh, 60px);
   /* on the shared white ground (no terracotta, 17 Dec 2026), in the white sections' ink */
   color: var(--c-brown);
 }
@@ -1500,93 +1579,6 @@
 @media (max-width: 700px) {
   .stage {
     grid-template-columns: 1fr minmax(0, 76vw) 1fr;
-  }
-}
-
-/* Phones: the split page stacks. The title, its line and the small portrait on the white above; the photo with the
-   four figures takes the rest of the screen. Everything is in the flow here, so nothing can run over anything. */
-@media (max-width: 700px) {
-  .split {
-    --side: 20px;
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  .sLeft {
-    --ts: clamp(30px, 9.6vw, 44px);
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: end;
-    gap: 14px 16px;
-    padding: clamp(76px, 11svh, 96px) var(--side) 20px;
-  }
-  .sTitle {
-    position: static;
-    grid-column: 1 / -1;
-  }
-  .sLead {
-    font-size: 20px;
-  }
-  .sLine {
-    position: static;
-    max-width: none;
-    font-size: 14px;
-    line-height: 1.5;
-  }
-  .sPortrait {
-    position: static;
-    width: 64px;
-  }
-  .sFigures {
-    /* clear of the Ask GMC pill at the foot of the screen */
-    bottom: 84px;
-  }
-  /* the four figures two by two, each number over its words: half the height of a list, so they fit a short phone */
-  .sFigures {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 16px;
-  }
-  .sFigure {
-    grid-template-columns: 1fr;
-    align-content: start;
-    gap: 6px;
-    padding: clamp(10px, 1.6svh, 14px) 0;
-  }
-  .sFigure:nth-last-child(2) {
-    border-bottom: 1px solid rgb(251 246 238 / 0.28);
-  }
-  .sValue {
-    font-size: clamp(26px, 7.4vw, 34px);
-  }
-  .sSource {
-    margin-top: 3px;
-  }
-}
-
-/* Short phones: the small portrait goes and the line takes the whole width, so the photo keeps room for all four
-   figures. */
-@media (max-width: 700px) and (max-height: 700px) {
-  .sLeft {
-    grid-template-columns: 1fr;
-    padding-top: 72px;
-    padding-bottom: 16px;
-  }
-  .sPortrait {
-    display: none;
-  }
-  .sFigures {
-    bottom: 76px;
-  }
-  /* the same source under every figure is dropped here; the numbers and their words stay */
-  .sSource {
-    display: none;
-  }
-}
-
-/* Tablets: the line at the foot of the white half stays inside it. */
-@media (min-width: 701px) and (max-width: 1000px) {
-  .sLine {
-    right: var(--side);
   }
 }
 

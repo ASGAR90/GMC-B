@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 
 import governorImg from "@/assets/menu/governor.png";
@@ -9,6 +10,8 @@ import leeImg from "@/assets/menu/lee.png";
 import logoImg from "@/assets/menu/gmca-logo.png";
 import pangImg from "@/assets/menu/pang.png";
 import { gsap, useGSAP } from "@/lib/gsap";
+
+import s from "./NavMenus.module.css";
 
 /*
  * The two header menus (Figma 220:8017, full page 230:9690). Each has a drop-down layout and a full-page layout
@@ -40,16 +43,20 @@ type Pair = [number, number]; // [drop-down, full page]
 const BAR: Pair = [60, 93];
 const PAD = 25;
 const BTN: Pair = [32, 44];
-// Shape rule: surfaces 24 > 20 > 12 as they nest; every control is a pill.
+// Shape rule (the calm version's): panels and cards are square; controls have 8px corners (NavMenus.module.css).
 const CONTROL =
-  "rounded-full transition duration-200 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cc5959]";
+  "transition duration-200 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#82303c]";
 
 // One type scale for both menus, in Figma px. Sizes stay the same on the full page except the title, which steps up once;
 // cards, buttons and icons are never enlarged there. The full page gains room, not magnification.
-const TITLE = "font-lora font-bold text-[#ad4823]"; // names, link titles
-const titleType = (full: boolean) => type(full ? 18 : 16, 20);
-const BODY: React.CSSProperties = { ...type(14, 19.6), color: "#666" }; // descriptions
-const META: React.CSSProperties = { ...type(12, 14), color: "#666" }; // roles
+const PAPER = "#fbfbfb";
+const INK = "rgb(79 72 57 / 0.85)";
+const RULE = "rgb(79 72 57 / 0.16)";
+const TITLE = s.title; // names, link titles
+const titleType = (full: boolean) => type(full ? 22 : 20, 24);
+const headingType = type(19, 24);
+const bodyType = (full: boolean): React.CSSProperties => ({ ...(full ? type(15, 21) : type(16, 22)), color: INK }); // descriptions
+const META: React.CSSProperties = { ...type(14, 18), color: INK }; // roles
 
 type Render = (full: boolean) => React.ReactNode;
 const maskIcon = (src: string, size: number) => (
@@ -86,13 +93,13 @@ function Bar({
 
   return (
     <>
-      <div style={{ ...at(0, BAR[i] - 1, full ? 1888 : cardW), height: 1, background: full ? "#cbcbcb" : "#ededed" }} />
+      <div style={{ ...at(0, BAR[i] - 1, full ? 1888 : cardW), height: 1, background: RULE }} />
       {/* shortcut: only the first tab of each menu is designed, so switching tabs moves the underline but not the content. */}
       <div
         data-m
         role="tablist"
-        className="flex font-roboto font-bold"
-        style={{ ...at(full ? 73 : PAD, 0), gap: u(41), ...type(14, 20.25) }}
+        className="flex"
+        style={{ ...at(full ? 73 : PAD, 0), gap: u(28), ...type(14.5, 20) }}
       >
         {labels.map((label, n) => (
           <button
@@ -100,13 +107,14 @@ function Bar({
             role="tab"
             aria-selected={n === active}
             onClick={() => onTab(n)}
-            className="relative flex items-center whitespace-nowrap uppercase transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#cc5959]"
-            style={{ height: u(BAR[i]), color: n === active ? "#cc5959" : "#525252" }}
+            className={`relative flex items-center whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-[-4px] ${s.tab}`}
+            style={{ height: u(BAR[i]) }}
           >
             {label}
             <span
               aria-hidden
-              className={`absolute inset-x-0 bottom-0 h-0.5 origin-left bg-[#cc5959] transition-transform duration-500 ease-out ${n === active ? "" : "scale-x-0"}`}
+              className={`absolute inset-x-0 bottom-0 h-0.5 origin-left transition-transform duration-500 ease-out ${n === active ? "" : "scale-x-0"}`}
+              style={{ background: "#82303c" }}
             />
           </button>
         ))}
@@ -115,17 +123,17 @@ function Bar({
       {search && (
         <label
           data-m
-          className="flex items-center rounded-full border border-[#efefef] bg-[#fcfafa] font-roboto font-medium text-[#805a5a] focus-within:border-[#cc5959]"
+          className={`flex items-center ${s.search}`}
           style={{
             ...at(toggleX - 14 - searchW, y, searchW, btn),
             padding: `0 ${u(10)} 0 ${u(full ? 14 : 12)}`,
             gap: u(6),
-            fontSize: u(14),
+            fontSize: u(15),
           }}
         >
           <span className="grid shrink-0">{maskIcon("search", 20)}</span>
           <span className="sr-only">Search</span>
-          <input type="search" placeholder="Search" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#805a5a]" />
+          <input type="search" placeholder="Search" className="min-w-0 flex-1 bg-transparent outline-none" />
         </label>
       )}
       <div data-m style={at(toggleX, y, btn, btn)}>
@@ -134,12 +142,12 @@ function Bar({
           data-toggle
           aria-label={tip}
           onClick={onToggle}
-          className={`group relative grid size-full place-items-center bg-[#f1efef] text-[#656565] hover:bg-[#e7e3e3] hover:text-[#111] ${CONTROL}`}
+          className={`group relative grid size-full place-items-center ${s.quiet} ${CONTROL}`}
         >
           {maskIcon(full ? "minimize" : "maximize", full ? 16 : 14)}
           <span
             role="tooltip"
-            className="pointer-events-none absolute top-full right-0 mt-2 translate-y-1 rounded-md bg-[#111] px-2.5 py-1.5 font-sans text-[11px] leading-none font-medium whitespace-nowrap text-white opacity-0 transition duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+            className="pointer-events-none absolute top-full right-0 mt-2 translate-y-1 bg-[#111] px-2.5 py-1.5 font-sans text-[11px] leading-none font-medium whitespace-nowrap text-white opacity-0 transition duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
           >
             {tip}
           </span>
@@ -150,7 +158,7 @@ function Bar({
           type="button"
           aria-label="Close menu"
           onClick={onClose}
-          className={`grid size-full place-items-center bg-[#111] text-white hover:rotate-90 ${CONTROL} duration-300`}
+          className={`grid size-full place-items-center ${s.solid} ${CONTROL}`}
         >
           {maskIcon("close", full ? 24 : 18)}
         </button>
@@ -281,8 +289,6 @@ function Shell({
   const H = "(100svh - var(--nav-h))";
   const visible = `(var(--uc) * ${h} * (1 - var(--p)) + var(--uf) * ${fullH} * var(--p))`;
   const bottom = `((${H} - var(--uc) * ${h + 10}) * (1 - var(--p)) + (${H} - var(--uf) * ${fullH}) * var(--p))`;
-  const rTop = "calc(var(--uc) * 24 * (1 - var(--p)))";
-  const rBottom = "calc(var(--uc) * 24 * (1 - var(--p)) + var(--uf) * 23 * var(--p))";
   const bar = (isFull: boolean) => (
     <Bar
       full={isFull}
@@ -323,29 +329,28 @@ function Shell({
           top: "calc(var(--uc) * 10)",
           width: `calc(var(--uc) * ${w})`,
           height: `calc(var(--uc) * ${h})`,
-          borderRadius: "calc(var(--uc) * 24)",
         }}
       />
       <div
         data-shadow="f"
         className="absolute inset-x-0 top-0 opacity-0 shadow-(--drop)"
-        style={{ height: `calc(var(--uf) * ${fullH})`, borderRadius: "0 0 calc(var(--uf) * 23) calc(var(--uf) * 23)" }}
+        style={{ height: `calc(var(--uf) * ${fullH})` }}
       />
 
       <div
         ref={clip}
         className="pointer-events-auto absolute inset-0"
         style={{
-          clipPath: `inset(calc(var(--uc) * 10 * (1 - var(--p))) calc((100vw - ${left} - var(--uc) * ${w}) * (1 - var(--p))) calc(${bottom} + ${visible} * (1 - var(--o))) calc(${left} * (1 - var(--p))) round ${rTop} ${rTop} ${rBottom} ${rBottom})`,
+          clipPath: `inset(calc(var(--uc) * 10 * (1 - var(--p))) calc((100vw - ${left} - var(--uc) * ${w}) * (1 - var(--p))) calc(${bottom} + ${visible} * (1 - var(--o))) calc(${left} * (1 - var(--p))))`,
         }}
       >
         {/* Full page: a white sheet across the window with the card on it. It lies under the drop-down all the time. */}
-        <div className="absolute inset-x-0 top-0 bg-white" style={{ height: `calc(var(--uf) * ${fullH})` }} />
+        <div className="absolute inset-x-0 top-0" style={{ height: `calc(var(--uf) * ${fullH})`, background: PAPER }} />
         {/* The 1920-wide layout stays centred when the window is too short to use its whole width. */}
         <div className="absolute top-0" style={{ "--u": "var(--uf)", left: "calc((100vw - var(--uf) * 1920) / 2)" } as React.CSSProperties}>
           <div
-            className="overflow-clip border border-[#e8e8e8] bg-[#fafaf4] shadow-[inset_0_1px_6px_rgb(58_47_47/0.1)]"
-            style={{ ...at(16, 0, 1888, fullCardH), borderRadius: u(24) }}
+            className="overflow-clip"
+            style={{ ...at(16, 0, 1888, fullCardH), border: `1px solid ${RULE}`, background: PAPER }}
           >
             <div data-layer="f" className="invisible opacity-0">
               {children(true)}
@@ -362,7 +367,7 @@ function Shell({
         {/* Drop-down: its own opaque panel on top. */}
         <div
           data-layer="c"
-          className="absolute border border-[#e5e5e5] bg-[#f5f5f5]"
+          className="absolute"
           style={
             {
               "--u": "var(--uc)",
@@ -370,11 +375,11 @@ function Shell({
               top: "calc(var(--uc) * 10)",
               width: `calc(var(--uc) * ${w})`,
               height: `calc(var(--uc) * ${h})`,
-              borderRadius: "calc(var(--uc) * 24)",
+              background: PAPER,
             } as React.CSSProperties
           }
         >
-          <div className="overflow-clip border border-[#e6e6e6] bg-white" style={{ ...at(9, 9, cardW, cardH), borderRadius: u(20) }}>
+          <div className="overflow-clip" style={{ ...at(9, 9, cardW, cardH), border: `1px solid ${RULE}`, background: PAPER }}>
             {children(false)}
             {bar(false)}
           </div>
@@ -385,7 +390,6 @@ function Shell({
   );
 }
 
-/** About GMCA's sections (its tabs), shared with the phone menu. */
 export const ABOUT_TABS = ["Authority", "Leadership", "Office", "Legislation", "Notice & Publications", "Immigration"];
 
 export const PEOPLE = [
@@ -393,18 +397,20 @@ export const PEOPLE = [
     name: "Lee Seow Hiang",
     img: leeImg,
     x: [413, 824] as Pair,
-    w: [273, 426] as Pair,
+    w: [285, 465] as Pair,
     imgX: [393.85, 819] as Pair,
-    gap: 14,
+    gap: 8,
+    short: "Aviation, infrastructure and operations.",
     more: "Brings large-scale aviation, infrastructure execution, and operational management expertise to translate the city's master plan into physical reality.",
   },
   {
     name: "Pang Yee Ean",
     img: pangImg,
     x: [746, 1390] as Pair,
-    w: [273, 456] as Pair,
+    w: [285, 470] as Pair,
     imgX: [741.85, 1385] as Pair,
-    gap: 16,
+    gap: 8,
+    short: "Capital, infrastructure finance and planning.",
     more: "Brings global capital mobilization, infrastructure financing, and sustainable urban planning experience, including helping structure land and investment models that attract international capital while keeping ultimate land ownership with Bhutan.",
   },
 ];
@@ -415,19 +421,17 @@ function AboutBody({ full }: { full: boolean }) {
   const p = (x: Pair, y: Pair, w?: Pair, h?: Pair) => at(x[i], y[i], w?.[i], h?.[i]);
   const name = TITLE;
   const nameType = titleType(full);
-  const body = BODY;
+  const body = bodyType(full);
   const role = { ...META, marginTop: u(2) };
-  const rule = full ? "#cbcbcb" : "#eaeaea";
+  const rule = RULE;
 
   return (
     <>
-      <p data-m className={name} style={{ ...p([PAD, 73], [108, 118], [298, 298]), ...nameType }}>
-        The Gelephu Mindfulness City
-        <br />
-        Authority
+      <p data-m className={s.heading} style={{ ...p([PAD, 73], [108, 118], [340, 340]), ...headingType }}>
+        The Gelephu Mindfulness City Authority
       </p>
-      <p data-m style={{ ...p([PAD, 73], [163, 173], [337, 567]), ...body }}>
-        (GMCA) is chaired by His Majesty King <strong className="font-semibold text-[#373737]">Jigme Khesar Namgyel Wangchuck</strong>,
+      <p data-m style={{ ...p([PAD, 73], [166, 176], [337, 567]), ...body }}>
+        (GMCA) is chaired by His Majesty King <strong className="font-semibold">Jigme Khesar Namgyel Wangchuck</strong>,
         <br />
         who serves as the highest authority and Chairman of its Board of Directors.
       </p>
@@ -442,13 +446,13 @@ function AboutBody({ full }: { full: boolean }) {
 
       {/* The column rule runs down from the bar's divider. */}
       <div
-        style={{ ...p([381, 752], BAR), width: 1, height: u(full ? 846 - BAR[1] : 680 - BAR[0]), background: full ? "#cbcbcb" : "#ededed" }}
+        style={{ ...p([381, 752], BAR), width: 1, height: u(full ? 846 - BAR[1] : 680 - BAR[0]), background: rule }}
       />
       <div style={{ ...p([381, 752], [333, 415], [670, 1136]), height: 1, background: rule }} />
       <div style={{ ...p([715, 1313], [333, 415]), width: 1, height: u(full ? 431 : 347), background: rule }} />
       {!full && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img data-m src="/menu/leaf.svg" alt="" style={at(406, 237, 175, 91)} />
+        <img data-m src="/menu/leaf.svg" alt="" style={at(406, 266, 128, 66.5)} />
       )}
 
       <div data-m style={p([800.2, 797.5], [88.2, 103.5], [225.6, 295], [225.6, 295])}>
@@ -483,9 +487,9 @@ function AboutBody({ full }: { full: boolean }) {
             <p className="font-bold" style={role}>
               Co-Chief Executive Officer
             </p>
-            <p style={{ ...body, marginTop: u(person.gap) }}>{full ? person.more : "Bhutanese governor and former prime minister."}</p>
+            <p style={{ ...body, marginTop: u(person.gap) }}>{full ? person.more : person.short}</p>
           </div>
-          <div data-m style={p(person.imgX, [451.85, 440], [196.3, 236], [196.3, 236])}>
+          <div data-m style={p(person.imgX, [462, 440], [196.3, 236], [196.3, 236])}>
             <Image src={person.img} alt={person.name} sizes="(min-width: 1280px) 236px, 13vw" className="size-full" />
           </div>
         </div>
@@ -496,6 +500,7 @@ function AboutBody({ full }: { full: boolean }) {
 
 /** The strip under the About card. */
 function AboutStrip({ full }: { full: boolean }) {
+  const home = useHome();
   const i = full ? 1 : 0;
   const p = (x: Pair, y: Pair, w: number, h?: number) => at(x[i], y[i], w, h);
   return (
@@ -503,23 +508,23 @@ function AboutStrip({ full }: { full: boolean }) {
       <div data-m style={p([23, 39], [706, 860], 65, 66)}>
         <Image src={logoImg} alt="" sizes="65px" className="size-full" style={{ outline: `${u(3)} solid white` }} />
       </div>
-      <div data-m style={p([102, 118], [719, 873], 368)}>
-        <p className="font-semibold text-[#111]" style={type(14.5, 19.94)}>
+      <div data-m style={p([102, 118], [719, 873], 540)}>
+        <p className={TITLE} style={type(18, 21)}>
           About GMCA
         </p>
-        <p style={{ ...type(13, 17.88), color: "#666", marginTop: u(1) }}>The Authority administers the Special Administrative Region</p>
+        <p style={{ ...type(14.5, 19), color: INK, marginTop: u(1) }}>The Authority administers the Special Administrative Region</p>
       </div>
       <a
         data-m
-        href="#about"
-        className={`flex items-center justify-center border border-[#e2e2e2] bg-white font-medium text-[#111] hover:bg-[#fafafa] ${CONTROL}`}
+        href={`${home}#people`}
+        className={`flex items-center justify-center font-medium ${s.solid} ${CONTROL}`}
         // Right edge on the card's content margin, like the close button above it.
-        style={{ ...p([1070 - 9 - PAD - 125, 1756], [717, 872], 125, 43), gap: u(8), ...type(13.5, 20.25) }}
+        style={{ ...p([1070 - 9 - PAD - 125, 1756], [717, 872], 125, 43), gap: u(8), ...type(14.5, 20) }}
       >
-        learn more
+        Learn more
         <span
           aria-hidden
-          className="icon text-[#777]"
+          className="icon"
           style={{ "--src": "url(/menu/chevron-right.svg)", width: u(14), height: u(14) } as React.CSSProperties}
         />
       </a>
@@ -550,34 +555,40 @@ export function AboutMenu({ open, id, onClose, full, onFull }: MenuProps) {
   );
 }
 
-// Three columns on the shared left margin; a rule splits the two groups.
-/** The main menu's sections (its tabs), shared with the phone menu. */
-export const GLOBAL_TABS = ["Explore", "Progress", "Invest", "Live & Work", "Visit", "Take Part"];
+/** The menus' places are on the home page, which /calm also shows; from any other page their links go back to it. */
+function useHome() {
+  const pathname = usePathname();
+  return pathname === "/" || pathname.startsWith("/calm") ? "" : "/";
+}
 
-export const LINKS = [
-  { col: 0, row: 0, icon: "vision", title: "The Vision & Story", text: "Hire anyone and onboard in minutes" },
+// Three columns on the shared left margin; a rule splits the two groups.
+const LINKS = [
+  { col: 0, row: 0, icon: "vision", title: "The Vision & Story", text: "His Majesty’s vision for the city" },
   {
     col: 1,
     row: 0,
     icon: "masterplan",
     title: "Living Masterplan",
-    text: "Run international payroll, file taxes, and\nmaintain compliance",
+    text: "The city plan, district by district",
   },
-  { col: 2, row: 0, icon: "architecture", title: "Architecture & typologies", text: "Hire, manage, and pay people everywhere" },
-  { col: 0, row: 1, icon: "sectors", title: "Sectors", text: "Hire worldwide on our entities" },
-  { col: 0, row: 2, icon: "royal", title: "Royal addresses", text: "Hire anyone and onboard in minutes" },
+  { col: 2, row: 0, icon: "architecture", title: "Architecture & typologies", text: "The city’s building types" },
+  { col: 0, row: 1, icon: "sectors", title: "Sectors", text: "Eight core priority industries" },
+  // its own page, not a place on this one (user, 22 Dec 2026)
+  { col: 1, row: 1, icon: "invest", title: "Invest", text: "Sectors and support for investors", href: "/invest" },
+  { col: 0, row: 2, icon: "royal", title: "Royal addresses", text: "Speeches by His Majesty" },
   {
     col: 1,
     row: 2,
     icon: "gallery",
     title: "Gallery & media kit",
-    text: "Run international payroll, file taxes, and\nmaintain compliance",
+    text: "Photos, films and press files",
   },
-  { col: 0, row: 3, icon: "enquiry", title: "Enquiry", text: "Hire worldwide on our entities" },
+  { col: 0, row: 3, icon: "enquiry", title: "Enquiry", text: "Ask the GMC team" },
 ];
 
 /** The main menu, Explore tab. The drop-down is Figma 220:7819; the full page follows the About full page's grid. */
 function GlobalBody({ full }: { full: boolean }) {
+  const home = useHome();
   // shortcut: there is no Figma frame for this menu's full page, so it is the drop-down's components at the same size,
   // given more room on the About full page's margins; replace with the real frame when there is one.
   // Typed for GMC-B's noUncheckedIndexedAccess.
@@ -599,52 +610,40 @@ function GlobalBody({ full }: { full: boolean }) {
         <a
           data-m
           key={l.title}
-          href={`#${l.icon}`}
-          className="group flex transition-colors hover:bg-[#f7f1ef]"
+          href={"href" in l ? l.href : `${home}#${l.icon}`}
+          className={`group flex transition-colors ${s.link}`}
           // 6px of padding for the hover tint, pulled back so the icon still sits on the margin.
-          style={{ ...at(g.x + l.col * g.colW - 6, g.rows[l.row]! - 6, 332), padding: u(6), gap: u(10), borderRadius: u(8) }}
+          style={{ ...at(g.x + l.col * g.colW - 6, g.rows[l.row]! - 6, 332), padding: u(6), gap: u(12) }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`/menu/i-${l.icon}.svg`}
-            alt=""
-            className="shrink-0 transition-transform duration-300 group-hover:-translate-y-px"
-            style={{ width: u(24), height: u(24) }}
-          />
+          <span className="grid shrink-0">{maskIcon(`i-${l.icon}`, 24)}</span>
           <span>
             <span className={`block ${TITLE}`} style={titleType(full)}>
               {l.title}
             </span>
-            <span className="block whitespace-pre-line" style={{ ...BODY, marginTop: u(4) }}>
+            <span className="block whitespace-pre-line" style={{ ...bodyType(full), marginTop: u(4) }}>
               {l.text}
             </span>
           </span>
         </a>
       ))}
-      <div data-m className="bg-[#e5e5e5]" style={at(g.rule[0], g.rule[1], g.rule[2], 1)} />
+      <div data-m style={{ ...at(g.rule[0], g.rule[1], g.rule[2], 1), background: RULE }} />
 
       {/* Promo card, at its Figma size in both layouts. Its 6px frame ends on the right margin. */}
       <a
         data-m
-        href="#opportunity"
-        className="group overflow-clip bg-[#cc5959] text-white"
-        style={
-          {
-            ...at(g.card[0], g.card[1], 354, 468),
-            borderRadius: u(12),
-            boxShadow: `0 0 0 ${u(6)} #f2d9d9`,
-          } as React.CSSProperties
-        }
+        href="/invest"
+        className={`group overflow-clip ${s.promo}`}
+        style={at(g.card[0], g.card[1], 354, 468)}
       >
         <p
-          className="font-caption font-black tracking-[0.1667em] text-white/85 uppercase"
-          style={{ ...at(20, 56, 314), ...type(12, 16.5) }}
+          className={s.lead}
+          style={{ ...at(24, 36, 306), ...type(22, 28) }}
         >
-          Mindful Prosperity
+          Mindful prosperity
         </p>
         <p
-          className="font-lora font-semibold tracking-[-0.005em] [text-shadow:0_0_2px_rgb(0_0_0/0.25)]"
-          style={{ ...at(20, 80, 314), ...type(32, 34) }}
+          className={s.heading}
+          style={{ ...at(24, 72, 306), ...type(28, 33) }}
         >
           Everything you need to know about GMC Opportunity
         </p>
@@ -652,15 +651,15 @@ function GlobalBody({ full }: { full: boolean }) {
         <img
           src="/menu/card-shape.svg"
           alt=""
-          className="max-w-none transition-transform duration-500 group-hover:-translate-y-1"
-          style={at(18.5, 257.5, 320, 189)}
+          className={`max-w-none transition-transform duration-500 group-hover:-translate-y-1 ${s.shape}`}
+          style={at(24, 228, 240, 142)}
         />
         <span
-          className="flex items-center justify-center rounded-full bg-[#363636]/24 font-semibold backdrop-blur-sm"
+          className={`flex items-center justify-center ${s.cta}`}
           // Same 44px control height and 14px label as the rest of the menus (Figma draws it 55px / 16px).
-          style={{ ...at(20, 390, 150, 44), gap: u(8), ...type(14, 20) }}
+          style={{ ...at(24, 396, 160, 48), gap: u(8), ...type(16, 20) }}
         >
-          Explore More
+          Explore more
           <span
             aria-hidden
             className="icon transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -688,7 +687,7 @@ export function GlobalMenu({ open, id, onClose, full, onFull }: MenuProps) {
       fullCardH={640}
       center
       search
-      labels={GLOBAL_TABS}
+      labels={["Explore", "Progress", "Invest", "Live & Work", "Visit", "Take Part"]}
     >
       {(full) => <GlobalBody full={full} />}
     </Shell>

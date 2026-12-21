@@ -34,7 +34,7 @@
   gap: clamp(32px, 6vw, 110px);
   min-height: 100vh;
   min-height: 100svh;
-  padding: clamp(96px, 14vh, 150px) 8vw clamp(72px, 11vh, 120px);
+  padding: max(clamp(96px, 14vh, 150px), var(--nav-clear)) 8vw clamp(72px, 11vh, 120px);
 }
 
 .zFigure {
@@ -83,12 +83,12 @@
   grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
   align-items: start;
   gap: clamp(32px, 6vw, 110px);
-  padding: clamp(72px, 12vh, 140px) 8vw;
+  padding: max(clamp(72px, 12vh, 140px), var(--nav-clear)) 8vw clamp(72px, 12vh, 140px);
 }
 
 .faqHead {
   position: sticky;
-  top: clamp(96px, 16vh, 150px);
+  top: max(clamp(96px, 16vh, 150px), var(--nav-clear));
   display: grid;
   gap: clamp(12px, 1.4vw, 20px);
 }
@@ -799,8 +799,8 @@
   .zhabtog,
   .faq {
     grid-template-columns: 1fr;
-    padding-left: 20px;
-    padding-right: 20px;
+    padding-left: var(--edge);
+    padding-right: var(--edge);
   }
   .zhabtog {
     min-height: 0;
@@ -825,10 +825,6 @@
   .small {
     flex-direction: column;
   }
-  /* the loop stays inside the screen and the card */
-  .oval {
-    margin-left: -12px;
-  }
 }
 
 /* ——— Woven by many hands: the heading left with the co-chief executives beside it, the board below ——— */
@@ -846,7 +842,7 @@
   align-items: start;
   /* a golden ground of its own (user, 21 Dec 2026), light words on it, the same room above and below */
   position: relative;
-  padding: clamp(110px, 16vh, 170px) 8vw;
+  padding: max(clamp(110px, 16vh, 170px), var(--nav-clear)) 8vw clamp(110px, 16vh, 170px);
   background: #8f704d;
   color: #fffcf5;
 }
@@ -988,29 +984,32 @@
   }
 }
 
-/* "See all members": in the header beside the portraits; on phones after them instead, the full width */
-.pFootCta {
-  display: none;
-}
-
-@media (max-width: 760px) {
-  .pHeadCta {
-    display: none;
-  }
-  .pFootCta {
-    display: flex;
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-}
-
 @media (max-width: 560px) {
   .people {
     --cols: 2;
+    /* the page's outer line, and no empty ground above and below */
+    padding: var(--nav-clear) var(--edge) 72px;
   }
 }
 
 /* the link under the leadership heading: a little more air above it than between the lines of text */
 .pHead > .oval {
   margin-top: clamp(6px, 1.2vh, 14px);
+}
+
+/* its copy after the photos, on small screens in place of the one above */
+.pAfter {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  .pHead > .oval {
+    display: none;
+  }
+  .pAfter {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    grid-column: 1 / -1;
+  }
 }

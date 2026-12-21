@@ -247,12 +247,33 @@ export const calm = {
           alt: 'A render of a white stupa above the forest',
           credit: '',
         },
-        // the user's photos (GMC image library, 16 Dec 2026): raising the 108 Jangchub Chortens; dates to come
+        // The user's photos (108.zip, 21 Dec 2026), shown as "Now" beside "Yesterday" instead of the concept; `at` keeps
+        // the whole crew and the monks in their frames. Dates to come. (Before: p108-raising, -crew and -night.)
         today: [
-          { src: '/images/site/p108-raising.webp' },
-          { src: '/images/site/p108-crew.webp' },
-          { src: '/images/site/p108-night.webp' },
+          {
+            src: '/images/site/p108-now-a.webp',
+            alt: 'The volunteers in a row before a finished chorten, white with a golden spire',
+            at: '36% 50%',
+          },
+          {
+            src: '/images/site/p108-now-b.webp',
+            alt: 'Two monks walking towards a finished chorten beside tall palms',
+            at: '30% 50%',
+          },
+          {
+            src: '/images/site/p108-now-c.webp',
+            alt: 'Volunteers finishing the steps of a chorten, another one standing behind it',
+          },
+          {
+            src: '/images/site/p108-now-d.webp',
+            alt: 'Volunteers on a ladder at a chorten, seen through leaves',
+          },
         ],
+        yesterday: {
+          src: '/images/site/p108-yesterday.webp',
+          alt: 'Volunteers high on the open frame of a chorten, setting the first white shell under its golden spire',
+          at: '50% 20%',
+        },
       },
       {
         id: 'civic-spine',
@@ -308,8 +329,22 @@ export const calm = {
           src: '/images/gmc/river-bridge.jpg',
           alt: 'A render of a timber bridge over the river',
           credit: '',
+          // from its bottom edge, just past the white sky above the roof (user, 21 Dec 2026)
+          zoom: 1.26,
         },
-        today: [{ src: '/images/gmc/dam-pattern.jpg' }, { src: '/images/gmc/market.jpg' }],
+        // The user's two Mao Chu photos (Mao Chu.zip, 21 Dec 2026); dates to come. (Before: dam-pattern and market.)
+        today: [
+          {
+            src: '/images/site/mao-chu-aerial.webp',
+            alt: 'The Mao Chu from the air, winding past rice fields and a ridge lined with chortens',
+            at: '50% 55%',
+          },
+          {
+            src: '/images/site/mao-chu-sunset.webp',
+            alt: 'The Mao Chu at sunset, a car crossing its low bridge, the hills behind',
+            at: '50% 45%',
+          },
+        ],
       },
       {
         id: 'gateway-terminal',
@@ -322,10 +357,18 @@ export const calm = {
           alt: 'A render of the terminal hall under a woven timber roof',
           credit: '',
         },
+        // The user's two photos of the site (Terminal.zip, 21 Dec 2026); dates to come. (Before: three renders.)
         today: [
-          { src: '/images/gmc/airport-night.jpg' },
-          { src: '/images/gmc/campus-park.jpg' },
-          { src: '/images/gmc/school-atrium.jpg' },
+          {
+            src: '/images/site/terminal-now-a.webp',
+            alt: 'The levelled ground of the site from the air, forest on the left and hills under cloud behind',
+            at: '50% 50%',
+          },
+          {
+            src: '/images/site/terminal-now-b.webp',
+            alt: 'The same ground turned towards the hills, with green plots and site roads',
+            at: '50% 50%',
+          },
         ],
       },
     ] as {
@@ -336,10 +379,14 @@ export const calm = {
       status?: string
       about?: string
       mark: string
-      render: { src: string; alt: string; credit: string }
+      /** `zoom`: enlarged from the bottom edge within its box, to leave out its top. */
+      render: { src: string; alt: string; credit: string; zoom?: number }
       stage?: string
       /** Today's pictures, two to four (PLACEHOLDERS), each with its date and phase when known. */
-      today: { src: string; date?: string; pct?: string; phase?: string }[]
+      today: { src: string; alt?: string; at?: string; date?: string; pct?: string; phase?: string }[]
+      /** Shown on the right in place of the concept, with today's pictures called "Now". `at`: the part of a picture
+       *  kept in its frame (object-position). */
+      yesterday?: { src: string; alt: string; at?: string }
       latest?: string
     }[],
     /** The strip's last panel: the draft's own words and its link, with the dragon on a calm ground (17 Dec 2026). */
@@ -674,7 +721,8 @@ export const calm = {
    * The line: gmc.bt facts (Royal Charter, February 2024; between Royal Manas and Phibsoo), checked 23 Nov 2026.
    */
   glanceSplit: {
-    title: ['Gelephu,', 'At a', 'glance'],
+    // (user, 21 Dec 2026; it was 'Gelephu,' over 'At a glance')
+    title: ['Understanding GMC', 'Landscape &', 'Progress'],
     line: 'A Special Administrative Region by Royal Charter, February 2024, on the southern plains between Royal Manas National Park and Phibsoo Wildlife Sanctuary.',
     photos: {
       portrait: {

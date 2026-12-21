@@ -118,6 +118,8 @@ export function CalmClosing() {
       // The Authority: the portraits open as they scroll up, the names under them come in once the heading has
       const head = q(cls(s.pHead))[0]
       if (head) heading(enter(head, 'top 72%'), head)
+      const foot = q(cls(s.pFootCta))[0]
+      if (foot && getComputedStyle(foot).display !== 'none') enter(foot, 'top 92%').fromTo(foot, FROM_SMALL, SMALL)
       q(cls(s.pGroup)).forEach((g) => {
         const portraits = g.querySelectorAll(cls(s.portrait))
         gsap.fromTo(portraits, BAND, {
@@ -224,7 +226,7 @@ function CalmPeople() {
           href={calm.peopleCta.href}
           label={calm.peopleCta.label}
           variant="outline"
-          className={`${s.oval} ${s.inkButton}`}
+          className={`${s.oval} ${s.inkButton} ${s.pHeadCta}`}
         />
       </header>
       {people.groups
@@ -259,6 +261,13 @@ function CalmPeople() {
             </ul>
           </div>
         ))}
+      {/* phones: the same link after the portraits, the full width (user, 22 Dec 2026); the header's copy is hidden there */}
+      <CalmButton
+        href={calm.peopleCta.href}
+        label={calm.peopleCta.label}
+        variant="outline"
+        className={`${s.inkButton} ${s.pFootCta}`}
+      />
     </section>
   )
 }

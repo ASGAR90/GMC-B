@@ -280,7 +280,11 @@
           if (res.status === 204) return location.reload()
           say(
             'wrong',
-            res.status === 403 ? 'That passkey isn\u2019t right. Please try again.' : 'Too many tries. Please wait a minute.',
+            res.status === 403
+              ? 'That passkey isn\u2019t right. Please try again.'
+              : res.status === 429
+                ? 'Too many tries. Please wait a minute.'
+                : 'Something went wrong. Please try again.',
           )
         } catch {
           say('wrong', 'No connection. Please try again.')

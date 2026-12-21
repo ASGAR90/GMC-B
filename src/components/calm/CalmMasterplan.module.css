@@ -274,3 +274,10 @@
     display: none;
   }
 }
+
+/* phones: as pale here as behind the projects (CalmProjects.module.css), so the title over it reads easily */
+@media (max-width: 900px) {
+  .river {
+    opacity: 0.4;
+  }
+}

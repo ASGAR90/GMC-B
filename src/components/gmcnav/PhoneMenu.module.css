@@ -143,10 +143,10 @@
   outline-offset: -2px;
 }
 
-/* The two buttons at the foot of the screen, side by side. */
+/* The button at the foot of the screen, the full width. */
 .actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 12px;
   margin-top: auto;
   padding-top: 20px;

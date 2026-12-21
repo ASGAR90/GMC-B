@@ -20,13 +20,16 @@ import { useEffect, useRef } from "react";
 const WARM = ["v7.json", "trees.bin", "map.glb", "ground.jpg", "ground_far.jpg", "clay.jpg", "herd.glb", "water.png",
   "houses/bhutan_style_house.glb", "houses/bhutan_building.glb", "houses/bhutan_building_3.glb"].map((f) => `/landmarks/map/v7/${f}?v=x7`);
 
-function warmMap() {
+// One at a time and at low priority, so it never competes with the page; plain fetches (not <link rel=prefetch>, which
+// some browsers skip) land in the HTTP cache the map's own loaders read from.
+async function warmMap() {
   const lite = matchMedia("(pointer: coarse)").matches || Math.min(innerWidth, innerHeight) < 700;
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   if (lite || saveData) return;
-  for (const href of ["/landmarks/index.html", ...WARM]) {
-    const l = Object.assign(document.createElement("link"), { rel: "prefetch", href });
-    document.head.append(l);
+  for (const url of WARM) {
+    await fetch(url, { priority: "low" } as RequestInit)
+      .then((r) => r.arrayBuffer())
+      .catch(() => undefined);
   }
 }
 
@@ -36,7 +39,7 @@ export function MapOverlay({ open, onClose }: { open: boolean; onClose: () => vo
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     let t = 0;
-    const later = () => (t = window.setTimeout(warmMap, 6000));
+    const later = () => (t = window.setTimeout(() => void warmMap(), 6000));
     if (document.readyState === "complete") later();
     else window.addEventListener("load", later, { once: true });
     return () => {

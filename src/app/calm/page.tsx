@@ -55,14 +55,10 @@ const RIVER_FLOWS_ON = false
  * Two motion systems, switchable (components/calm/motion.ts: MOTION, or ?motion=v1 / ?motion=v2):
  *   v1: the page scrolls; everything above. v2: the stepped deck from the user's motion spec (17 Dec 2026).
  */
-export default async function Calm({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
-}) {
+export default function Calm() {
   const outline = readOutline()
   // The static build (the deployed site, see next.config.ts) cannot read the address: it has the default motion.
-  const motion = process.env.NEXT_OUTPUT === 'export' ? MOTION : motionFrom((await searchParams).motion)
+  const motion = process.env.NEXT_OUTPUT === 'export' ? MOTION : motionFrom(undefined)
   return (
     <>
       {PRELOADER === 'outline' && <Intro outline={outline} exit="rise" motion={motion} />}

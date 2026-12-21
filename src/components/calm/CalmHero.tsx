@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 
 import { calm, hero } from '@/content/home'
 import { gsap, SplitText, useGSAP } from '@/lib/gsap'
@@ -18,6 +18,22 @@ import { EF, EI, EO } from './steps/ease'
 
 /** The burgundy card in the middle of the opening (v1). Hidden 20 Dec 2026; set to true to bring it back. */
 const SHOW_CARD: boolean = false
+
+/**
+ * The clouds over the opening's white (the user's own drawings), as small as in the user's recording and crossing the
+ * whole screen from right to left like the birds, only slower (21 Dec 2026). Two heights, each with its own speed, so
+ * clouds at one height never run into each other. `x` is where one is when the page opens (vw from the left), `cross`
+ * the seconds for a whole crossing. The smallest goes with the long one beside it.
+ */
+const CLOUDS = [
+  { src: 'long', size: 's', x: 22, top: '16.5svh', cross: 95 },
+  { src: 'curl', size: 'm', x: 62, top: '17.4svh', cross: 95 },
+  { src: 'long', size: 'l', x: 83, top: '18.4svh', cross: 95 },
+  { src: 'curl', size: 'xs', x: 90.5, top: '17.7svh', cross: 95 },
+  { src: 'curl', size: 's', x: 42, top: '25.5svh', cross: 120 },
+  { src: 'long', size: 'l', x: 72, top: '24.5svh', cross: 120 },
+  { src: 'long', size: 'm', x: 95, top: '26svh', cross: 120 },
+] as const
 
 /**
  * The calm version's hero, after the user's reference recording (15 Dec 2026): the film fills the screen and the
@@ -76,9 +92,9 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
       draw()
       window.addEventListener('resize', draw)
 
-      // Header: dark over the white opening, light once the film has (nearly) filled the screen.
+      // Header: dark over the white opening, light once the film's top edge has passed behind its words.
       let open = 0
-      const offZone = headerZone(el, () => (open > 0.85 ? 'light' : 'dark'))
+      const offZone = headerZone(el, () => (open > 0.64 ? 'light' : 'dark'))
 
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       if (!still) {
@@ -104,7 +120,7 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
             0,
           )
           .to(
-            q(SHOW_CARD ? `${cls(s.split)}, ${cls(s.birds)}` : cls(s.birds)),
+            q(`${cls(s.birds)}, ${cls(s.clouds)}${SHOW_CARD ? `, ${cls(s.split)}` : ''}`),
             { autoAlpha: 0, y: () => -window.innerHeight * 0.08, duration: 0.35 },
             0,
           )
@@ -128,14 +144,6 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
             },
             0.1,
           )
-          // From the nav's 20px line to 30px in on the full screen (phones keep their own margin).
-          if (window.innerWidth > 700)
-            tl.fromTo(
-              rows,
-              { left: 20, right: 20 },
-              { left: 30, right: 30, duration: 0.6, ease: 'power1.inOut', immediateRender: false },
-              0.1,
-            )
           // Only the copy that mostly shows can be clicked and tabbed to.
           const [under, over] = rows.map((r) => r.querySelector(cls(s.actions)))
           let onFilm = false
@@ -348,9 +356,34 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
   return (
     <>
       {motion === 'v1' ? (
-        <section data-layer ref={root} id="top" className={`${s.hero} ${s.v1}`}>
+        <section data-layer data-nav-clear ref={root} id="top" className={`${s.hero} ${s.v1}`}>
           <div className={s.sticky}>
             <canvas ref={topo} className={s.topo} aria-hidden />
+            <div className={s.clouds} aria-hidden>
+              {CLOUDS.map((c, i) => (
+                <div
+                  key={i}
+                  className={s.cloud}
+                  data-size={c.size}
+                  style={
+                    {
+                      '--x': c.x,
+                      top: c.top,
+                      animationDuration: `${c.cross}s`,
+                      // the crossing runs from 105vw to -20vw
+                      animationDelay: `${(-c.cross * (105 - c.x)) / 125}s`,
+                    } as CSSProperties
+                  }
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`/images/calm/cloud-${c.src}.svg`}
+                    alt=""
+                    style={{ animationDelay: `${-i * 2.3}s` }}
+                  />
+                </div>
+              ))}
+            </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className={s.birds} src="/images/calm/birds-dark.svg" alt="" aria-hidden />
             {/* Title and buttons, dark, under the film; the light copy inside the film shows where the film covers it. */}
@@ -400,7 +433,7 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
           </div>
         </section>
       ) : (
-        <section data-layer data-tone="dark" ref={root} id="top" className={s.hero}>
+        <section data-layer data-nav-clear data-tone="dark" ref={root} id="top" className={s.hero}>
           <div className={s.card}>
             {film}
             {/* Shades the top, middle and bottom so header, title and cue stay readable on any footage. */}

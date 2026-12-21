@@ -310,19 +310,20 @@
 }
 
 /* Without the panel (21 Dec 2026): the city from the air, still and sharp (never blurred or moved), under a faint
-   warm shade; the card in the middle. It is cut 20px in from every side (--g) as it comes up, and opens to the whole
-   screen as the section lands (the user, the same day; set by CalmAct2.tsx). It is in view as soon as it scrolls up,
-   never hidden behind a reveal. The ground around it runs from the white above to the cream below. */
+   warm shade; the card in the middle. It comes up as wide as the pillars above it and opens to the whole screen as the
+   section lands (the user, the same day; CalmAct2.tsx). The ground around it runs from the white above to the cream
+   below. */
 .intro[data-full] {
+  /* over the start of the projects' river, which runs out from under it */
+  position: relative;
+  z-index: 1;
   background: linear-gradient(var(--c-paper), var(--cream));
 }
 
 .photo[data-full] {
-  --g: 20px;
   width: 100%;
   padding: clamp(24px, 4vw, 64px);
   background: #2c2a24;
-  clip-path: inset(var(--g));
 }
 
 .photo[data-full] > img {
@@ -441,6 +442,11 @@
   composes: h2 from './type.module.css';
   font-size: clamp(22px, 1.9vw, 32px);
   text-align: center;
+}
+
+/* split into letters (CalmAct2.tsx), the script and the capitals keep one baseline */
+.title div {
+  vertical-align: baseline !important;
 }
 
 .titleScript {

@@ -15,5 +15,10 @@ export function holdTopo(canvas: HTMLCanvasElement | null, color?: string) {
   }
   const seen = new ResizeObserver(draw)
   seen.observe(canvas)
-  return () => seen.disconnect()
+  // the browser can drop a canvas when it is short of graphics memory: draw it again when it gives it back
+  canvas.addEventListener('contextrestored', draw)
+  return () => {
+    seen.disconnect()
+    canvas.removeEventListener('contextrestored', draw)
+  }
 }

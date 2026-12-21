@@ -184,7 +184,7 @@ export const calm = {
     line: 'Gelephu Mindfulness City, a Special Administrative Region in southern Bhutan, woven one project at a time.',
     cta: 'See every project',
     card: {
-      left: ['17/12/2023', 'Announced on National Day'],
+      left: ['17/12/2023', 'Announced on National\u00a0Day'],
       right: ['4,046 km\u00b2', 'About 10% of Bhutan'],
       script: 'Welcome to',
       title: 'Gelephu',
@@ -215,10 +215,30 @@ export const calm = {
      * (two, three or four; the panel lays them out to fill) are PLACEHOLDERS from our library too, picked at
      * random at the user's request (17 Dec 2026), to be replaced with dated site photos.
      */
+    // Order from GMC (21 Dec 2026): the airport, then Project 108; the rest in any sequence.
     landmarks: [
       {
-        id: 'project-108',
+        id: 'airport',
         num: '01',
+        name: 'International airport',
+        full: 'International airport',
+        mark: '/images/calm/dragon.svg',
+        render: {
+          src: '/images/gmc/airport-night.jpg',
+          alt: 'A render of the airport at dusk below the mountains',
+          credit: '',
+        },
+        // site photos from the user (16 Dec 2026): the cleared and levelled ground and the works; dates to come
+        today: [
+          { src: '/images/site/site-airfield.webp' },
+          { src: '/images/site/site-plain.webp' },
+          { src: '/images/site/site-works.webp' },
+          { src: '/images/site/site-airfield-4.webp' },
+        ],
+      },
+      {
+        id: 'project-108',
+        num: '02',
         name: 'Project 108',
         full: 'Project 108 — 108 Jangchub Chortens',
         mark: '/images/calm/compassion.svg',
@@ -236,7 +256,7 @@ export const calm = {
       },
       {
         id: 'civic-spine',
-        num: '02',
+        num: '03',
         name: 'The civic spine',
         status: 'Active construction',
         about:
@@ -277,25 +297,6 @@ export const calm = {
           },
         ],
         latest: 'New gateway pavilion and automated immigration terminal completed and operational.',
-      },
-      {
-        id: 'airport',
-        num: '03',
-        name: 'International airport',
-        full: 'International airport',
-        mark: '/images/calm/dragon.svg',
-        render: {
-          src: '/images/gmc/airport-night.jpg',
-          alt: 'A render of the airport at dusk below the mountains',
-          credit: '',
-        },
-        // site photos from the user (16 Dec 2026): the cleared and levelled ground and the works; dates to come
-        today: [
-          { src: '/images/site/site-airfield.webp' },
-          { src: '/images/site/site-plain.webp' },
-          { src: '/images/site/site-works.webp' },
-          { src: '/images/site/site-airfield-4.webp' },
-        ],
       },
       {
         id: 'maokhola',
@@ -766,7 +767,7 @@ export const calm = {
    */
   vision: {
     /** The attribution in two parts, one at each side of the pictures. */
-    who: 'His\u00a0Majesty The\u00a0King\u00a0of\u00a0Bhutan',
+    who: 'His\u00a0Majesty The\u00a05th\u00a0King\u00a0of\u00a0Bhutan',
     when: 'National\u00a0Day\u00a0Address, 17\u00a0December\u00a02023',
     /** Behind the portrait, to its right (20 Dec 2026). From the moodboard: its credit and rights are to be confirmed. */
     work: {
@@ -826,14 +827,14 @@ export const calm = {
   /** One short line for each sector card on /calm, in the order of `invest.sectors.items` (21 Dec 2026): shortened from
    *  the invest page's sector texts (content/investPage.ts, gmc.bt, checked 23 Nov 2026). For GMCA to confirm. */
   sectorLines: [
-    'Organic farming, forestry and cold-chain processing.',
+    'Sacred temples, retreats and the Project 108 corridor.',
     'Sowa Rigpa healing and modern care, side by side.',
     'Schools, universities and research in the northern foothills.',
-    'Regulated finance and digital assets.',
-    'River trails, festivals and mindful places to stay.',
-    'The international airport, with road and rail to Assam.',
+    'Organic farming, forestry and cold-chain processing.',
     'Hydropower, solar and battery storage.',
-    'High-performance computing in hydro-cooled data centres.',
+    'Services regulated by GFSO and the Gelephu Central Bank.',
+    'The international airport, with road and rail to Assam.',
+    'River trails, festivals and mindful places to stay.',
   ],
   thread: {
     /** The lead-in, in Lora Italic (from the user's reference, 16 Dec 2026, as on the main site's Take part) */
@@ -891,39 +892,47 @@ export const calm = {
     script: 'Take part',
     title: ['Your thread', 'starts here'],
     image: '/images/gmc/campus-stream.jpg',
+    // `image` shows on the card's back, on hover (user, 21 Dec 2026). A first pick; never a photo of His Majesty here:
+    // his are shown whole and still.
     doors: [
       {
         title: 'Invest',
+        image: '/images/gmc/district-aerial.jpg',
         text: 'Find your sector, read the rules, and talk to the Economic Development Group.',
         href: '/invest',
       },
       {
         title: 'Live',
+        image: '/images/gmc/hotel-street.jpg',
         text: 'Housing, schools and health care as the first quarters open.',
         href: '/live-work',
       },
       {
         title: 'Work',
+        image: '/images/gmc/bridge-hall-interior.jpg',
         text: 'Roles at the Authority and across the companies building the city.',
         href: '/careers',
       },
       {
         title: 'Visit',
+        image: '/images/gmc/market.jpg',
         text: 'Plan a trip: the Experience Centre, the sacred sites, the river trails.',
         href: '/visit',
       },
       {
         title: 'Participate',
+        image: '/images/zhabtog-work.jpg',
         text: 'Open consultations, Zhabtog volunteering, and Project 108.',
         href: '/participate',
       },
       {
         title: 'Immigration',
+        image: '/images/gmc/airport-interior.jpg',
         text: 'Online E-Visas, work and special passes, Indian e\u2011Permits.',
         href: 'https://immigration.gmc.bt',
         site: 'immigration.gmc.bt',
       },
-    ] as { title: string; text: string; href: string; site?: string }[],
+    ] as { title: string; image: string; text: string; href: string; site?: string }[],
   },
 }
 
@@ -1099,15 +1108,16 @@ export const invest = {
     next: 'Next',
     /** Under the card row. Placeholder link until the investor enquiry page exists. */
     cta: { label: 'Inquire more', href: '#inquiry' },
+    /** Names and order from the user's sector board (21 Dec 2026), the same as the invest page's. */
     items: [
-      { name: 'Agritech & food', image: '/images/gmc/rice-fields.jpg' },
-      { name: 'Wellness & healthcare', image: '/images/gmc/meditation-courtyard.jpg' },
-      { name: 'Education & research', image: '/images/gmc/school-atrium.jpg' },
-      { name: 'Financial services', image: '/images/gmc/campus-park.jpg' },
-      { name: 'Tourism & hospitality', image: '/images/gmc/hotel-street.jpg' },
-      { name: 'Logistics & aviation', image: '/images/gmc/airport-interior.jpg' },
-      { name: 'Green energy', image: '/images/gmc/dam-pattern.jpg' },
-      { name: 'Technology', image: '/images/gmc/bridge-hall-interior.jpg' },
+      { name: 'Spiritual & Mindfulness', image: '/images/gmc/stupa.jpg' },
+      { name: 'Health & Wellness', image: '/images/gmc/meditation-courtyard.jpg' },
+      { name: 'Education & Knowledge', image: '/images/gmc/school-atrium.jpg' },
+      { name: 'Agri-Tech & Forestry', image: '/images/gmc/rice-fields.jpg' },
+      { name: 'Green Energy & Tech', image: '/images/gmc/dam-pattern.jpg' },
+      { name: 'Finance & Digital Assets', image: '/images/gmc/campus-park.jpg' },
+      { name: 'Aviation & Logistics', image: '/images/gmc/airport-interior.jpg' },
+      { name: 'Tourism & Hospitality', image: '/images/gmc/hotel-street.jpg' },
     ],
   },
 }

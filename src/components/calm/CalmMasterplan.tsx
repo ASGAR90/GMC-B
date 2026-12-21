@@ -7,8 +7,10 @@ import { gsap, useGSAP } from '@/lib/gsap'
 
 import type { CSSProperties } from 'react'
 import { drawTopo } from '../intro/topo'
+import { CalmButton } from './CalmButton'
 import { cls } from './cls'
 import s from './CalmMasterplan.module.css'
+import { RiverEnd } from './CalmProjects'
 import { darkWhile, setTone } from './tone'
 
 /** The mist's six patches (from the designer's rivers demo; tops in the photo's lower half, opacities lowered). */
@@ -50,7 +52,7 @@ export function CalmMasterplan({ children }: { children?: ReactNode }) {
       const layer = q(`${cls(s.card)}`)[0] as HTMLElement | undefined
       if (!layer) return
 
-      // The topo map the other sections use (user, 17 Dec 2026): faint dark lines on the white, light lines on the
+      // The topo map the other sections use (user, 17 Dec 2026): faint dark lines on the cream, light lines on the
       // burgundy card (one full-screen layer, so the lines run on unbroken as it opens into the map, which has them too).
       const draw = () => {
         const t = topo.current
@@ -60,6 +62,13 @@ export function CalmMasterplan({ children }: { children?: ReactNode }) {
       }
       draw()
       window.addEventListener('resize', draw)
+      // the browser can drop a canvas when it is short of graphics memory: draw it again when it gives it back
+      const maps = [topo.current, cardTopo.current]
+      maps.forEach((c) => c?.addEventListener('contextrestored', draw))
+      const stopDrawing = () => {
+        window.removeEventListener('resize', draw)
+        maps.forEach((c) => c?.removeEventListener('contextrestored', draw))
+      }
 
       // Light ground under the nav until the burgundy reaches it.
       darkWhile(el, 'calmMark', 'top bottom-=60', 'bottom bottom-=60')
@@ -68,7 +77,7 @@ export function CalmMasterplan({ children }: { children?: ReactNode }) {
       // contexts made GSAP's cleanup loop forever on hot reload, filling the dev overlay with errors.)
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         darkWhile(el, 'calmNav', 'top top+=40', 'bottom top+=40')
-        return () => window.removeEventListener('resize', draw)
+        return stopDrawing
       }
 
       // Arriving: the titles and the picture rise a little and fade in, then the card, as in the sections before.
@@ -98,7 +107,7 @@ export function CalmMasterplan({ children }: { children?: ReactNode }) {
 
       // What follows (the sector map) waits, unseen, over the last part of the hold. Its ground is the same flat
       // burgundy as the card, so it is simply switched on (no fade) once the card fills the screen: nothing of
-      // the page under it can show through on the way in (a fade let the white below flash through). Its
+      // the page under it can show through on the way in (a fade let the ground below flash through). Its
       // contents (marked data-enter) then come in by themselves as the card nears full screen, and go again
       // when scrolling back.
       const follow = next.current
@@ -132,7 +141,7 @@ export function CalmMasterplan({ children }: { children?: ReactNode }) {
       // Holding: the card's words fade and the card grows to the whole screen.
       const state = { open: 0 }
       const tone = (on: boolean) => setTone('calmNav', on ? (state.open > 0.92 ? 'light' : 'dark') : null)
-      // The nav's tone is set on every frame of the hold (dark on the white, light once the burgundy reaches
+      // The nav's tone is set on every frame of the hold (dark on the cream, light once the burgundy reaches
       // it), so it wins over the section before handing the tone back as this one arrives.
       const hold: gsap.core.Timeline = gsap.timeline({
         defaults: { ease: 'none' },
@@ -165,11 +174,11 @@ export function CalmMasterplan({ children }: { children?: ReactNode }) {
         // place while its contents come in, rather than rising up the whole screen
         .to({}, { duration: 0.12 })
 
-      // While the section is under the nav and before the scrubbed hold starts, the nav is dark on white.
+      // While the section is under the nav and before the scrubbed hold starts, the nav is dark on the cream.
       darkWhile(el, 'calmNav', 'top top+=40', 'top top')
       return () => {
         setTone('calmNav', null)
-        window.removeEventListener('resize', draw)
+        stopDrawing()
       }
     },
     { scope: root },
@@ -180,6 +189,8 @@ export function CalmMasterplan({ children }: { children?: ReactNode }) {
       <section ref={root} id="masterplan" className={s.plan} aria-labelledby="masterplan-title">
         <div className={s.sticky}>
           <canvas ref={topo} className={s.topo} aria-hidden />
+          {/* the river of the projects above runs on down into the card */}
+          <RiverEnd className={s.river} />
           <h2 id="masterplan-title" className={s.title}>
             <span className={s.left}>{m.left}</span> <span className={s.right}>{m.right}</span>
           </h2>
@@ -222,9 +233,10 @@ export function CalmMasterplan({ children }: { children?: ReactNode }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className={s.birds} src="/images/calm/birds-white.svg" alt="" aria-hidden loading="lazy" />
             <canvas ref={cardTopo} className={s.cardTopo} aria-hidden />
-            {/* the words alone, in the middle (user, 17 Dec 2026: no button here) */}
+            {/* the words, and the way into the 3D map under them, in the middle (user, 21 Dec 2026) */}
             <div className={s.cardInner}>
               <p className={s.cardText}>{m.card.text}</p>
+              <CalmButton href="#experience-map" label="Experience GMC" tone="dark" variant="outline" />
             </div>
           </div>
         </div>

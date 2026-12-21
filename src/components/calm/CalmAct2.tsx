@@ -10,6 +10,7 @@ import { drawTopo } from '../intro/topo'
 import { CalmButton } from './CalmButton'
 import { CalmProjects, projectTop } from './CalmProjects'
 import { cls } from './cls'
+import { BAND, FROM_LETTER, FROM_SMALL, letters, OPEN } from './heroEntrance'
 import { LINES, SAMPLE_DATES, SAMPLE_PCT } from './projects'
 import { darkWhile, setTone } from './tone'
 import s from './CalmAct2.module.css'
@@ -47,6 +48,17 @@ const RIVER_SOURCE = SHOW_PANEL
   : { at: calm.act2.full.riverAt, aspect: calm.act2.full.aspect, gap: 0 }
 
 const SIDEWAYS = '(min-width: 901px) and (prefers-reduced-motion: no-preference)'
+
+/** The picture cut to the width of the pillars above it: from the left edge of Nature's words, and as far in on the
+ *  right, so it stays centred. */
+function pillarsClip(photo: HTMLElement) {
+  const first = document.querySelector('[data-pillar-line]')
+  if (!first) return 'inset(0% 0px 0px 0px)'
+  const words = document.createRange()
+  words.selectNodeContents(first)
+  const side = Math.round(words.getBoundingClientRect().left - photo.getBoundingClientRect().left)
+  return `inset(0% ${Math.max(0, side)}px 0px ${Math.max(0, side)}px)`
+}
 
 export function CalmAct2() {
   const root = useRef<HTMLElement>(null)
@@ -98,33 +110,37 @@ export function CalmAct2() {
         darkWhile(cream, 'calmMark', 'top bottom-=60', 'bottom bottom-=60')
       }
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-      // Without the panel (21 Dec 2026): as the section comes in, the picture is revealed from its foot up, 20px in
-      // from every side (the picture itself does not move), then the card rises onto it; as the section lands, the
-      // picture opens to the whole screen.
+      // Without the panel (21 Dec 2026): the hero's own transition (CalmHero.tsx). The picture scrolls up as wide as the
+      // three pillars above it (Nature to Compassion), the card already on it as a band; then, on the same scroll, the
+      // picture opens to the whole screen (a clip: the picture itself never moves) and the card opens with it, its words
+      // coming in on the way, so both are whole as the section lands.
       if (!SHOW_PANEL) {
-        // The picture is there as it scrolls up (no blank ground before it), 20px in from every side, and opens to
-        // the whole screen as the section lands; the card rises once the picture is well in view.
-        const photo = q(`${cls(s.photo)}`)
-        gsap.fromTo(
-          photo,
-          { '--g': '20px' },
-          {
-            '--g': '0px',
-            ease: 'none',
-            scrollTrigger: { trigger: section, start: 'top 40%', end: 'top top', scrub: 0.6 },
-          },
-        )
-        gsap.fromTo(
-          q(`${cls(s.card)}`),
-          { y: 60, autoAlpha: 0 },
-          {
-            y: 0,
-            autoAlpha: 1,
-            duration: 1.1,
-            ease: 'power3.out',
-            scrollTrigger: { trigger: section, start: 'top 45%', toggleActions: 'play none none reverse' },
-          },
-        )
+        const photo = q(cls(s.photo))[0] as HTMLElement
+        const card = q(cls(s.card))
+        const title = letters(q(cls(s.title))[0])
+        const notes = q(`${cls(s.cardTop)} > *`)
+        // everything starts in its place before the scroll reaches it (a staggered part would show until its turn)
+        gsap.set(card, { autoAlpha: 1 })
+        gsap.set(title, FROM_LETTER)
+        gsap.set([notes, q(cls(s.foot))], FROM_SMALL)
+        const rise = { yPercent: 0, duration: 0.3, ease: 'power2.out', stagger: { amount: 0.22 } }
+        const small = { y: 0, autoAlpha: 1, duration: 0.3, ease: 'sine.out' }
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 62%',
+              end: 'top 2%',
+              scrub: 0.6,
+              invalidateOnRefresh: true,
+            },
+          })
+          .fromTo(photo, { clipPath: () => pillarsClip(photo) }, { ...OPEN, duration: 1 }, 0)
+          // open past its edges, so its shadow shows
+          .fromTo(card, BAND, { ...OPEN, clipPath: 'inset(-20% -80px -20% -80px)', duration: 0.9 }, 0)
+          .fromTo(title, FROM_LETTER, rise, 0.3)
+          .fromTo(q(cls(s.foot)), FROM_SMALL, small, 0.55)
+          .fromTo(notes, FROM_SMALL, { ...small, stagger: 0.05 }, 0.6)
         return
       }
       // The opening: the picture settles slower than the section rises; the card and the words come up once
@@ -454,7 +470,8 @@ export function CalmAct2() {
             ) : (
               // the section's title, on the card: "Thread by thread," in the script, "a city rises" in capitals
               <h2 id="calm-act2-title" className={s.title}>
-                <span className={s.titleScript}>{act2.heading[0]}</span> {act2.heading.slice(1).join(' ')}
+                <span className={s.titleScript}>{act2.heading[0]}</span>{' '}
+                <span>{act2.heading.slice(1).join(' ')}</span>
               </h2>
             )}
             <p className={s.foot}>{act2.card.foot}</p>

@@ -9,7 +9,7 @@ import type { Motion } from './motion'
 export function CalmNav(_props: { motion?: Motion }) {
   return (
     <div className={s.calm}>
-      <Header />
+      <Header steady />
     </div>
   )
 }

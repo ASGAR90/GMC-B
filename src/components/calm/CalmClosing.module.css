@@ -204,6 +204,7 @@
   /* the demo's default tone: golden */
   --tone: 74, 54, 18;
   --line: rgb(246 239 226 / 0.15);
+  /* every row's margin, left and right, is the page's outer line: --edge (globals.css) */
   position: relative;
   z-index: 1;
   display: flex;
@@ -371,7 +372,7 @@
   gap: 40px;
   /* below the blend, so the words always sit on the full tone */
   /* the words and links sit lower in the photo (user, 17 Dec 2026); the photo stays as it is */
-  padding: calc(var(--rise) + clamp(110px, 17vh, 190px)) clamp(24px, 5vw, 72px) 0;
+  padding: calc(var(--rise) + clamp(110px, 17vh, 190px)) var(--edge) 0;
 }
 
 .mLead {
@@ -418,7 +419,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 10px;
-  margin: 56px clamp(24px, 5vw, 72px) 0;
+  margin: 56px var(--edge) 0;
   padding-top: 14px;
   border-top: 1px solid rgb(246 239 226 / 0.3);
   font-size: 13px;
@@ -446,7 +447,7 @@
   justify-items: start;
   gap: clamp(10px, 1.6vh, 16px);
   margin-top: auto;
-  padding: 0 clamp(16px, 3vw, 48px) clamp(14px, 2vh, 22px);
+  padding: 0 var(--edge) clamp(14px, 2vh, 22px);
 }
 
 /* the city's name, a quiet wordmark (at the calm footer's wordmark size) */
@@ -465,8 +466,9 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 10px;
-  /* more room under the last row (user, 17 Dec 2026), which lifts the mark and the name with it */
-  padding: 14px clamp(24px, 5vw, 72px) clamp(40px, 7vh, 64px);
+  /* more room under the last row (user, 17 Dec 2026), which lifts the mark and the name with it; enough
+     that the line at the right stays clear of the Ask GMC button (21 Dec 2026) */
+  padding: 14px var(--edge) 104px;
   font-size: 12px;
   letter-spacing: 0.08em;
   opacity: 0.75;

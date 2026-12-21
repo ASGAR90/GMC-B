@@ -3,8 +3,16 @@ import { createNoise } from '@/lib/noise'
 /**
  * Draws a static topographic contour map into a canvas: marching squares over domain-warped
  * noise, every 5th contour heavier, some contours dotted, faded out to an ellipse in the middle.
+ * For a map shown much smaller than it is drawn (on a card), `small` is how many times smaller: fewer contours, no
+ * dotted ones, and lines that much heavier, so they stay clean lines and do not close up into a smudge.
  */
-export function drawTopo(canvas: HTMLCanvasElement, width: number, height: number, color = '75, 62, 45') {
+export function drawTopo(
+  canvas: HTMLCanvasElement,
+  width: number,
+  height: number,
+  color = '75, 62, 45',
+  small = 1,
+) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   canvas.width = Math.round(width * dpr)
   canvas.height = Math.round(height * dpr)
@@ -46,11 +54,11 @@ export function drawTopo(canvas: HTMLCanvasElement, width: number, height: numbe
     }
   }
 
-  const levels = 34
+  const levels = small > 1 ? 13 : 34
   for (let l = 1; l < levels; l++) {
     const iso = min + ((max - min) * l) / levels
     const index = l % 5 === 0
-    const dotted = !index && l % 3 === 1
+    const dotted = small === 1 && !index && l % 3 === 1
     ctx.beginPath()
     for (let j = 0; j < ny - 1; j++) {
       for (let i = 0; i < nx - 1; i++) {
@@ -99,7 +107,7 @@ export function drawTopo(canvas: HTMLCanvasElement, width: number, height: numbe
       ctx.fillStyle = `rgba(${color}, 0.26)`
       ctx.fill()
     } else {
-      ctx.lineWidth = index ? 1.15 : 0.8
+      ctx.lineWidth = (index ? 1.15 : 0.8) * small
       ctx.lineCap = 'round'
       ctx.strokeStyle = `rgba(${color}, ${index ? 0.22 : 0.14})`
       ctx.stroke()

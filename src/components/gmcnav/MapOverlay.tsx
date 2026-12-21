@@ -7,9 +7,10 @@ import { useEffect, useRef } from "react";
  * nav stays on top of it (Header keeps the bar shown); a close button sits top-right under the bar.
  * The map itself is the static folder public/landmarks (from experiment_1/1_web/_deploy, owned by the map's own
  * session). It is embedded with an iframe as its README asks, loaded only while open: unmounting frees its GPU memory.
- * ?top tells the map how far to push its own top UI down, clear of the nav bar (--nav-h, 80px).
+ * ?top tells the map how far to push its own top UI down, clear of the nav bar (80px; the calm pages' is taller, so its
+ * height is read when the map opens).
  */
-const SRC = "/landmarks/index.html?top=80";
+const src = () => `/landmarks/index.html?top=${document.querySelector<HTMLElement>("header[data-bar]")?.offsetHeight ?? 80}`;
 
 export function MapOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   const close = useRef<HTMLButtonElement>(null);
@@ -27,7 +28,7 @@ export function MapOverlay({ open, onClose }: { open: boolean; onClose: () => vo
       className="fixed inset-0 z-[39] bg-[#faf7ee]"
     >
       <iframe
-        src={SRC}
+        src={src()}
         title="Gelephu landmarks"
         allow="autoplay; fullscreen"
         // the nav reads this for its text colour: always white inside the 3D scene (user, 17 Dec 2026)

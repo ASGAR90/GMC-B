@@ -7,6 +7,8 @@
   padding: clamp(90px, 15vh, 160px) var(--side) clamp(90px, 15vh, 160px);
   background: var(--cream);
   color: var(--ink);
+  /* (clip, not hidden, so the pattern keeps holding) */
+  overflow-x: clip;
 }
 
 /* room for the tabs */
@@ -34,14 +36,20 @@
 .river {
   position: absolute;
   top: 0;
-  bottom: 0;
+  /* on under the next section by its last stretch, which is shown there (RiverEnd, CalmProjects.tsx) */
+  bottom: calc(var(--run, 0px) * -1);
   left: 50%;
   width: var(--mid);
   margin-left: calc(var(--mid) / -2);
   pointer-events: none;
 }
 
+.end {
+  pointer-events: none;
+}
+
 .river canvas,
+.end canvas,
 .flow {
   position: absolute;
   inset: 0;
@@ -53,8 +61,9 @@
 /* Coming in from the picture above, the river starts where the picture's river leaves it: its canvas takes the whole
    width (its bends still keep to the band in the middle). */
 .river[data-wide] {
-  /* a little up over the picture's foot, so it starts on the picture's own river, with no seam */
-  top: -8px;
+  /* it starts a little up behind the picture (which lies over it: .intro[data-full], CalmAct2.module.css), so the
+     water comes out from under the picture's edge already at its full width (user, 21 Dec 2026) */
+  top: -24px;
   left: 0;
   width: 100%;
   margin-left: 0;
@@ -194,6 +203,8 @@
 .shots,
 .render {
   aspect-ratio: 4 / 3;
+  /* they grow with the scroll: drawn once and scaled, so they move between pixels without trembling */
+  will-change: transform;
 }
 
 /* Two to four pictures filling that box: two stacked, three as a tall one beside two, four in a square. */

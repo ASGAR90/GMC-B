@@ -16,6 +16,7 @@ import s from './CalmInvest.module.css'
 import c from './CalmSectors.module.css'
 import { darkWhile, setTone } from './tone'
 import { holdTopo } from './topoGround'
+import { sectorPatterns } from './sectorPatterns'
 
 /**
  * Gelephu, at a glance (all 21 Dec 2026 unless noted):
@@ -609,7 +610,7 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
               />
               <p className={s.sLine}>{calm.glanceSplit.line}</p>
             </div>
-            <div className={s.sRight}>
+            <div className={s.sRight} data-tone="dark">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={calm.glanceSplit.photos.main.src}
@@ -864,7 +865,11 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
           <div className={c.window}>
             <ul className={c.row}>
               {sectors.items.map((it, i) => (
-                <li key={it.name} className={c.card}>
+                <li
+                  key={it.name}
+                  className={c.card}
+                  style={{ '--pattern': sectorPatterns[i] } as CSSProperties}
+                >
                   <div className={c.words}>
                     <div className={c.top}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -35,11 +35,19 @@
   text-align: center;
 }
 
-.glyph {
+/* the mark's own box: the mark rises into it from below, cut off at its foot like the title's letters */
+.frame {
   display: block;
   width: clamp(56px, 4.6vw, 80px);
   aspect-ratio: 1;
   margin-bottom: clamp(6px, 0.8vw, 12px);
+  overflow: clip;
+}
+
+.glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
   background: currentColor;
   -webkit-mask: var(--mark) center / contain no-repeat;
   mask: var(--mark) center / contain no-repeat;

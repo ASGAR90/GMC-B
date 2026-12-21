@@ -199,6 +199,62 @@
   pointer-events: none;
 }
 
+/* The clouds (CalmHero.tsx): small and pale, behind the birds, the words and the film, crossing the screen. */
+.clouds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cloud {
+  position: absolute;
+  left: 0;
+  opacity: 0.9;
+  will-change: transform;
+  animation: cloud-cross linear infinite;
+}
+
+.cloud img {
+  display: block;
+  width: 100%;
+  animation: cloud-bob 8s ease-in-out infinite alternate;
+}
+
+.cloud[data-size='xs'] {
+  width: clamp(26px, 2.2vw, 44px);
+}
+
+.cloud[data-size='s'] {
+  width: clamp(52px, 4.4vw, 88px);
+}
+
+.cloud[data-size='m'] {
+  width: clamp(74px, 6.3vw, 126px);
+}
+
+.cloud[data-size='l'] {
+  width: clamp(100px, 8.4vw, 168px);
+}
+
+@keyframes cloud-cross {
+  from {
+    transform: translateX(105vw);
+  }
+  to {
+    transform: translateX(-20vw);
+  }
+}
+
+@keyframes cloud-bob {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(4px);
+  }
+}
+
 /* The film covers the screen, clipped to a band 41% down and 10px in at first (GSAP opens the clip). */
 .band {
   position: absolute;
@@ -306,8 +362,8 @@
 /* Without the card: the whole title at the left, the buttons at the right on its last line, above the band. */
 .row {
   position: absolute;
-  /* 20px in: on the nav's line */
-  inset: auto 20px calc(59svh + 2.4vh);
+  /* on the nav's and the footer's line, and it stays on it as the film opens (user, 21 Dec 2026) */
+  inset: auto var(--edge) calc(59svh + 2.4vh);
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -343,6 +399,13 @@
 @media (prefers-reduced-motion: reduce) {
   .v1 {
     height: auto;
+  }
+  .cloud {
+    left: calc(var(--x) * 1vw);
+  }
+  .cloud,
+  .cloud img {
+    animation: none;
   }
 }
 

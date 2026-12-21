@@ -115,7 +115,7 @@
 .heading {
   --words: #4f4839;
   position: absolute;
-  top: 11%;
+  top: max(11%, calc(var(--nav-bar) + 12px));
   left: 0;
   right: 0;
   margin: 0 auto;

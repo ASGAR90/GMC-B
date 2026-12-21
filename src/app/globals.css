@@ -1,3 +1,6 @@
+/* The order of the cascade layers, first here so it is the same in every build (type: calm/type.module.css). */
+@layer properties, theme, base, utilities, type;
+
 /* ------------------------------------------------------------------
    Tokens. PROVISIONAL until the art direction locks; colours mirror
    src/webgl/palette.ts so DOM and WebGL always match.
@@ -54,6 +57,16 @@
   --font-dzongkha: var(--font-inter), 'Kailasa', 'Microsoft Himalaya', 'Noto Serif Tibetan', serif;
 
   --gutter: clamp(16px, 4vw, 56px);
+  /* the calm page's outer line, left and right: the nav, the hero's title and buttons, every footer row (user, 21 Dec
+     2026). Change it here to move them all. */
+  --edge: clamp(16px, 3vw, 48px);
+  /* the calm nav: --nav-top above its 66px logo, 20px less than at its sides (user, 21 Dec 2026), and a little under
+     it; --nav-bar is its whole height. Pinned sections keep their first line below it. Phones keep 80px until their own layout. */
+  --nav-top: max(12px, calc(var(--edge) - 20px));
+  --nav-bar: 80px;
+  @media (min-width: 640px) {
+    --nav-bar: calc(var(--nav-top) + 66px + 14px);
+  }
   --ease-breath: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
 

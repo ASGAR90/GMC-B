@@ -65,7 +65,8 @@ function useTone(ref: React.RefObject<HTMLElement | null>, at: () => [number, nu
   const point = useEffectEvent(at);
   const isSolid = useEffectEvent(solid);
   useEffect(() => {
-    const el = ref.current!;
+    const el = ref.current;
+    if (!el) return; // steady: there is no second bar
     const read = () => {
       // A solid white bar (a menu is open) always takes the dark labels.
       const [x, y] = point();
@@ -75,6 +76,33 @@ function useTone(ref: React.RefObject<HTMLElement | null>, at: () => [number, nu
     gsap.ticker.add(read);
     return () => gsap.ticker.remove(read);
   }, [ref]);
+}
+
+/**
+ * The steady bar is always on screen, so its left and right ends can lie over different surfaces (white on one half, a
+ * photo on the other). Each end ([data-side]) reads what is behind its own middle, ten times a second.
+ */
+function useSideTones(ref: React.RefObject<HTMLElement | null>, on: boolean, solid: () => boolean) {
+  const isSolid = useEffectEvent(solid);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !on) return;
+    const sides = [...el.querySelectorAll<HTMLElement>("[data-side]")];
+    let frame = 0;
+    const read = () => {
+      if (frame++ % 6) return;
+      for (const side of sides) {
+        const r = side.getBoundingClientRect();
+        if (!r.width) continue;
+        const x = r.left + r.width / 2;
+        const y = r.top - el.getBoundingClientRect().top + r.height / 2; // where it rests, also while the bar is away
+        const tone = isSolid() ? "light" : toneAt(document.elementsFromPoint(x, y).filter((n) => !el.contains(n)), x, y);
+        if (side.dataset.side !== tone) side.dataset.side = tone;
+      }
+    };
+    gsap.ticker.add(read);
+    return () => gsap.ticker.remove(read);
+  }, [ref, on]);
 }
 
 /**
@@ -127,15 +155,24 @@ const luminance = ([r, g, b]: number[]) => {
   return 0.2126 * lin(r!) + 0.7152 * lin(g!) + 0.0722 * lin(b!);
 };
 
-export function Header() {
+/**
+ * `steady` (the calm pages; user, 21 Dec 2026): one bar, fixed and always laid out the same. It slides away while the
+ * page is scrolled down, and comes back on a scroll up, at the top of the page, or when the mouse reaches the top edge
+ * of the window. It is clear over the opening (the element marked data-nav-clear, else the first 80px) and takes the
+ * sticky bar's glass once the page runs under it. Without it: a top header that scrolls away and a sticky bar that hides
+ * on the way down.
+ */
+export function Header({ steady = false }: { steady?: boolean }) {
   const root = useRef<HTMLElement>(null);
   const sticky = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const lenis = useLenis();
   const [menu, setMenu] = useState<Menu>(null);
+  const [under, setUnder] = useState(false); // steady: the page runs under the bar
+  const [away, setAway] = useState(false); // steady: slid up out of the way
   // the 3D map, full screen under the nav (MapOverlay)
   const [map, setMap] = useState(false);
-  const mapOpener = useRef<HTMLButtonElement | null>(null);
+  const mapOpener = useRef<HTMLElement | null>(null);
   const showBar = useRef<(on: boolean) => void>(() => {});
   const openMap = (e: MouseEvent<HTMLButtonElement>) => {
     mapOpener.current = e.currentTarget;
@@ -146,6 +183,19 @@ export function Header() {
     setMap(false);
     mapOpener.current?.focus({ preventScroll: true });
   };
+  // Any link to #experience-map on the page opens the map too (the masterplan card's button).
+  useEffect(() => {
+    const onClick = (e: globalThis.MouseEvent) => {
+      const link = (e.target as Element | null)?.closest?.<HTMLElement>('a[href="#experience-map"]');
+      if (!link) return;
+      e.preventDefault();
+      mapOpener.current = link;
+      setMenu(null);
+      setMap(true);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
   // Full-page layout: one setting for both menus, kept until switched back, across closing, reopening and reloads.
   const full = useSyncExternalStore(onFullChange, readFull, () => false);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -202,6 +252,7 @@ export function Header() {
   // way while you read on: it slides up and away as you scroll down and comes back on any scroll up, like the
   // first calm nav (user, 17 Dec 2026). The top header needs nothing: it scrolls away with the hero.
   useGSAP(() => {
+    if (steady) return; // its one bar has its own rule, below
     const el = sticky.current!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let shown = false;
@@ -249,11 +300,83 @@ export function Header() {
       removeEventListener("scroll", onScroll);
       st?.kill();
     };
-  }, [pathname]);
+  }, [pathname, steady]);
+
+  // The steady bar: clear while the opening is behind it, glass once that has gone up past its foot.
+  useEffect(() => {
+    if (!steady) return;
+    const check = () => {
+      const foot = root.current?.offsetHeight ?? 80;
+      const clear = document.querySelector("[data-nav-clear]");
+      setUnder(clear ? clear.getBoundingClientRect().bottom <= foot : scrollY > foot);
+    };
+    check();
+    addEventListener("scroll", check, { passive: true });
+    addEventListener("resize", check);
+    return () => {
+      removeEventListener("scroll", check);
+      removeEventListener("resize", check);
+    };
+  }, [pathname, steady]);
+
+  // The steady bar gets out of the way while the page is read down (user, 21 Dec 2026). A few pixels of travel are
+  // needed either way, so a trembling finger does not flick it. Brought back by the mouse at the window's top edge, it
+  // stays while the mouse is on it, then leaves again.
+  useEffect(() => {
+    if (!steady) return;
+    const EDGE = 32;
+    let last = scrollY;
+    let travel = 0;
+    let mouseY = Infinity;
+    let gone = false;
+    let peek = false; // only here because the mouse asked
+    let leaving = 0;
+    const put = (on: boolean) => setAway((gone = on));
+    put(false);
+    const onScroll = () => {
+      const dy = scrollY - last;
+      last = scrollY;
+      if (!dy) return;
+      travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
+      if (scrollY <= 10 || travel < -8) {
+        peek = false;
+        put(false);
+      } else if (travel > 8 && mouseY > EDGE) {
+        peek = false;
+        put(true);
+      }
+    };
+    const onMouse = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      mouseY = e.clientY;
+      if (mouseY <= EDGE) {
+        if (gone) peek = true;
+        put(false);
+      }
+      if (mouseY <= (root.current?.offsetHeight ?? 80)) {
+        clearTimeout(leaving);
+        leaving = 0;
+      } else if (peek && !leaving) {
+        leaving = window.setTimeout(() => {
+          leaving = 0;
+          if (peek && scrollY > 10) put(true);
+          peek = false;
+        }, 500);
+      }
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("pointermove", onMouse, { passive: true });
+    return () => {
+      clearTimeout(leaving);
+      removeEventListener("scroll", onScroll);
+      removeEventListener("pointermove", onMouse);
+    };
+  }, [pathname, steady]);
 
   // GMC-B (user, 16 Dec 2026): while either menu is open, both bars turn solid white.
   useTone(sticky, () => [innerWidth / 2, sticky.current!.offsetHeight / 2], () => menu !== null); // not its own box: the bar slides
-  useTone(root, () => [innerWidth / 2, root.current!.getBoundingClientRect().top + 40], () => menu !== null);
+  useTone(root, () => [innerWidth / 2, steady ? 40 : root.current!.getBoundingClientRect().top + 40], () => menu !== null);
+  useSideTones(root, steady, () => menu !== null);
 
   return (
     <div className={`gmcnav ${roboto.variable} ${s.nav}`}>
@@ -262,8 +385,10 @@ export function Header() {
       <header
         ref={root}
         data-bar
-        className={`absolute overflow-clip transition-colors duration-300 ${bar}`}
-        style={{ background: menu ? "#fbfbfb" : "transparent" }}
+        data-under={steady && under && !menu ? "true" : undefined}
+        data-hidden={steady && away && !locked ? "true" : undefined}
+        className={`${steady ? `fixed ${s.steady}` : "absolute"} overflow-clip transition-colors duration-300 ${bar}`}
+        style={{ background: menu ? "#fbfbfb" : steady && map ? "rgb(28 22 16 / 0.28)" : "transparent" }}
       >
         <About className="border-transparent" menu={menu} toggle={toggle} />
 
@@ -273,7 +398,7 @@ export function Header() {
       </header>
 
       {/* Sticky bar (Figma 197:7292, logo from 220:7668): no pattern, clear glass, and the pill without its outline. */}
-      <div
+      {!steady && <div
         ref={sticky}
         data-bar
         className={`invisible fixed ${glass} ${bar}`}
@@ -288,7 +413,7 @@ export function Header() {
         <About className="border-transparent" menu={menu} toggle={toggle} />
         <Logo small />
         <Links menu={menu} toggle={toggle} map={map} onMap={openMap} onCloseMap={closeMap} />
-      </div>
+      </div>}
 
       {/* Click-away scrim: dims the page while a menu is open. */}
       <div
@@ -337,6 +462,7 @@ function About({ className, menu, toggle }: { className: string; menu: Menu; tog
     // shortcut: no mobile design yet, hidden below 640px where it collides with the centred logo; revisit with the mobile frames
     <button
       data-nav
+      data-side
       type="button"
       aria-expanded={menu === "about"}
       aria-controls="menu-about"
@@ -366,7 +492,7 @@ function Links({
   onCloseMap: () => void;
 }) {
   return (
-    <nav aria-label="Primary" className={`relative ml-auto flex items-center ${s.links}`}>
+    <nav aria-label="Primary" data-side className={`relative ml-auto flex items-center ${s.links}`}>
       <button data-nav type="button" aria-label="Search" className="flex items-center" style={stroke}>
         <Icon name="search" />
       </button>

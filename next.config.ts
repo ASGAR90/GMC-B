@@ -15,20 +15,6 @@ const nextConfig: NextConfig = {
   // three ships modern ESM that some tooling still needs transpiled.
   transpilePackages: ['three'],
   ...(staticExport ? {} : { images: { formats: ['image/avif', 'image/webp'] } }),
-  // In the static export these cache rules live in nginx.conf instead (headers() needs a Next server).
-  ...(staticExport
-    ? {}
-    : {
-        async headers() {
-          return [
-            {
-              // 3D assets and decoders are content-hashed by name; cache them hard.
-              source: '/:dir(models|textures|decoders|video)/:path*',
-              headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-            },
-          ]
-        },
-      }),
 }
 
 export default nextConfig

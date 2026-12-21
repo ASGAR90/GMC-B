@@ -7,6 +7,8 @@
   --side: 8vw;
   --cw: min(24.2vw, 35svh, 460px);
   --cg: calc(var(--cw) * 0.235);
+  /* one repeat of a card's pattern, on whole pixels so its tiles meet without a seam */
+  --tile: round(calc(var(--cw) * 0.125), 1px);
 }
 
 /* The heading at the left in the calm title format, the link at the right on the title's last line. */
@@ -43,6 +45,7 @@
 }
 
 .card {
+  position: relative;
   display: flex;
   flex: none;
   flex-direction: column;
@@ -51,6 +54,35 @@
   overflow: hidden;
   background: #f4efe1;
   color: var(--c-brown);
+}
+
+.words,
+.card .image {
+  position: relative;
+}
+
+/* The sector's own pattern (sectorPatterns.ts) behind the words: small, hair-thin, and fading out to nothing before
+   the edges like the topo map behind the sections (the same fall-off as intro/topo.ts), only fainter (user, 21 Dec
+   2026). */
+.words {
+  isolation: isolate;
+}
+
+.words::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #8f704d;
+  opacity: 0.1;
+  mask-image:
+    var(--pattern),
+    radial-gradient(closest-side, #000, rgb(0 0 0 / 0.95) 45%, rgb(0 0 0 / 0.35) 80%, transparent);
+  mask-size:
+    var(--tile) var(--tile),
+    100% 100%;
+  mask-composite: intersect;
+  pointer-events: none;
 }
 
 /* every second card is turned over: the picture on top, the words under it, the mark and number at its foot */

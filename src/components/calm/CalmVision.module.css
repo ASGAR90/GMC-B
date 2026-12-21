@@ -29,7 +29,7 @@
   height: 100svh;
   min-height: 680px;
   /* clear of the nav */
-  padding: 88px 0 20px;
+  padding: calc(var(--nav-bar) + 8px) 0 20px;
   overflow: hidden;
   text-align: center;
 }
@@ -216,7 +216,7 @@
 .when {
   composes: script from './type.module.css';
   justify-self: center;
-  max-width: 12em;
+  max-width: 13em;
   padding: 0 12px;
   font-size: clamp(17px, 1.3vw, 23px);
   text-wrap: balance;

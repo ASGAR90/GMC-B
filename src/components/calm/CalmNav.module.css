@@ -71,11 +71,19 @@
   gap: 12px;
 }
 
-/* The nav sits 20px in from each side, at the top and once scrolling (user, 20 Dec 2026). "About GMCA" drops its
+/* The nav sits on the page's outer line, the same as the footer (--edge in globals.css; user, 21 Dec 2026). "About GMCA" drops its
    pill, so its words sit on the line; its colour alone marks it open. */
+.calm :global(.gmcnav) {
+  --nav-h: var(--nav-bar);
+}
+
 @media (min-width: 640px) {
+  /* --nav-top above, measured to the logo; the words are centred on the logo */
   .calm :global([data-bar]) {
-    padding-inline: 20px;
+    padding: var(--nav-top) var(--edge) 14px;
+  }
+  .calm :global([data-bar] > a[data-nav]) {
+    top: calc(var(--nav-top) + 33px);
   }
   .calm :global([data-bar] > button:first-child) {
     padding: 0;

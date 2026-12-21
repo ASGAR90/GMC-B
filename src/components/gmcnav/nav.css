@@ -1,7 +1,6 @@
 /* Generated from the nav's Tailwind classes (tools/nav/build-css.sh on GMC-B main). Do not edit by hand. */
 /*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
-@layer properties;
-@layer theme, base, utilities;
+@layer properties, theme, base, utilities, type;
 @layer theme {
   .gmcnav {
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',

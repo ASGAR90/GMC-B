@@ -1,4 +1,4 @@
-/* The masterplan (17 Dec 2026): white ground, two titles over a wide picture, a tall burgundy card in the middle
+/* The masterplan (17 Dec 2026): the cream ground of GMC City now, two titles over a wide picture, a tall burgundy card in the middle
    that grows into the sector map's ground (the same burgundy). See CalmMasterplan.tsx. */
 
 .plan {
@@ -10,8 +10,10 @@
   --cw: min(calc(var(--ch) * 0.73), 80vw);
   position: relative;
   height: 240svh;
-  /* white, but burgundy where the hold ends */
-  background: linear-gradient(var(--c-paper) calc(100% - 100svh), var(--maroon) 0);
+  /* the cream of GMC City now above, so the two run on as one ground (user, 21 Dec 2026); burgundy where the hold
+     ends */
+  --ground: #f4efe1;
+  background: linear-gradient(var(--ground) calc(100% - 100svh), var(--maroon) 0);
   color: #4f4839;
 }
 
@@ -20,7 +22,14 @@
   top: 0;
   height: 100svh;
   overflow: hidden;
-  background: var(--c-paper);
+  background: var(--ground);
+}
+
+/* The river's last stretch, from the top of the screen to just under the card's top edge. */
+.river {
+  position: absolute;
+  inset: 0 0 auto;
+  height: round(down, calc(50svh - var(--ch) / 2 + 12px), 1px);
 }
 
 /* The two titles sit just above the picture, one at each end. */
@@ -171,14 +180,16 @@
 }
 
 /* The card's words: at the top, the way to the masterplan in the middle. */
-/* The words alone, centred in the card (user, 17 Dec 2026: no button, the words where it was). */
+/* The words and the button under them, centred in the card (user, 21 Dec 2026). */
 .cardInner {
   position: absolute;
   z-index: 1;
   left: calc(50% - var(--cw) / 2);
   top: calc(50% - var(--ch) / 2);
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(22px, 3.4vh, 36px);
   width: var(--cw);
   height: var(--ch);
   padding: clamp(20px, 2.2vw, 36px);
@@ -195,7 +206,7 @@
   text-wrap: balance;
 }
 
-/* The topo map (intro/topo.ts) as in the other sections: faint dark lines on the white ground, behind everything;
+/* The topo map (intro/topo.ts) as in the other sections: faint dark lines on the cream ground, behind everything;
    light lines on the burgundy card, over the whole layer so they run on as it opens. */
 .topo,
 .cardTopo {
@@ -207,7 +218,7 @@
 }
 
 .topo {
-  opacity: 0.3;
+  opacity: 0.5;
 }
 
 .cardTopo {

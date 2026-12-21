@@ -28,7 +28,7 @@
   height: 100vh;
   height: 100svh;
   /* clear of the nav bar */
-  padding: 80px 8vw 0;
+  padding: var(--nav-bar) 8vw 0;
   overflow: clip;
 }
 
@@ -44,12 +44,13 @@
   object-fit: cover;
 }
 
-/* darker at the top left behind the heading, and a little all over so the cream cards sit quietly on it */
+/* darker at the top left behind the heading and along the top behind the nav, and a little all over so the cream cards sit quietly on it */
 .back::after {
   content: '';
   position: absolute;
   inset: 0;
   background:
+    linear-gradient(rgb(28 22 14 / 0.5), rgb(28 22 14 / 0) 150px),
     radial-gradient(ellipse 60% 74% at 14% 34%, rgb(28 22 14 / 0.72), transparent 76%),
     linear-gradient(rgb(28 22 14 / 0.22), rgb(28 22 14 / 0.12));
 }
@@ -109,25 +110,95 @@
 }
 
 .link {
-  display: flex;
-  flex-direction: column;
+  display: block;
   height: 100%;
   aspect-ratio: 5 / 6;
-  padding: calc(var(--w) * 0.09);
-  background: var(--cream);
   color: var(--ink);
   text-decoration: none;
-  transition: background-color 0.4s ease;
+  /* the link itself stays still, so the pointer never falls off a card while it turns */
+  perspective: 1100px;
 }
 
-.link:hover,
-.link:focus-visible {
-  background: #fbf8ee;
+.turn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.45, 0.05, 0.2, 1);
+}
+
+.link:hover .turn,
+.link:focus-visible .turn {
+  transform: rotateY(180deg);
+}
+
+.front,
+.reverse {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--w) * 0.09);
+  background: var(--cream);
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+
+/* the front: the words, and our pattern small and very faint on the cream, the whole map in each card as in a
+   section (CalmThreadPicture.tsx draws it) */
+.front::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--topo) center / 100% 100% no-repeat;
+  opacity: 0.5;
+}
+
+.front > .name,
+.front > .site,
+.front > .text {
+  position: relative;
+}
+
+.reverse {
+  background: #2c2a24;
+  transform: rotateY(180deg);
+}
+
+/* the back: the picture under a warm shade, deepest behind the words, which turn white */
+.reverse img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reverse::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(rgb(28 22 14 / 0.8), rgb(28 22 14 / 0.66) 50%, rgb(28 22 14 / 0.18) 85%);
+}
+
+.reverse > .name,
+.reverse > .site,
+.reverse > .text {
+  position: relative;
+  z-index: 2;
+  border-color: rgb(251 251 251 / 0.55);
+  color: var(--c-paper);
+}
+
+.reverse > .go {
+  z-index: 2;
 }
 
 .link:focus-visible {
-  outline: 1px solid var(--ink);
-  outline-offset: -8px;
+  outline: 1px solid var(--light);
+  outline-offset: 5px;
 }
 
 .name {
@@ -153,19 +224,20 @@
   color: var(--maroon);
 }
 
-.foot {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  margin-top: auto;
-}
-
 .text {
   composes: body from './type.module.css';
-  flex: 1;
+  /* right under the title, so the two read together; the arrow keeps the corner to itself (user, 21 Dec 2026) */
+  margin-top: calc(var(--w) * 0.065);
   font-size: clamp(13px, calc(var(--w) * 0.062), 17px);
   line-height: 1.45;
   text-wrap: pretty;
+}
+
+/* the arrow's place: the same corner on both faces */
+.go {
+  position: absolute;
+  right: calc(var(--w) * 0.09);
+  bottom: calc(var(--w) * 0.09);
 }
 
 .diamond {
@@ -178,20 +250,16 @@
   rotate: 45deg;
   background: var(--gold);
   color: var(--ink);
-  transition:
-    background-color 0.4s ease,
-    color 0.4s ease;
+}
+
+.reverse .diamond {
+  background: var(--maroon);
+  color: var(--cream);
 }
 
 .diamond svg {
   width: 52%;
   rotate: -45deg;
-}
-
-.link:hover .diamond,
-.link:focus-visible .diamond {
-  background: var(--maroon);
-  color: var(--cream);
 }
 
 /* Small screens (no mobile design yet): the heading, then the cards in a plain grid over the same picture. */
@@ -216,7 +284,10 @@
   }
   .link {
     aspect-ratio: auto;
-    min-height: 220px;
+    height: 240px;
+  }
+  .front,
+  .reverse {
     padding: 18px;
   }
   .name {
@@ -228,6 +299,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* the back simply takes the front's place */
+  .turn {
+    transition: none;
+  }
   .thread {
     height: auto;
   }

@@ -4,12 +4,13 @@ import { useLenis } from 'lenis/react'
 import { useEffect, useRef } from 'react'
 
 import { calm } from '@/content/home'
-import { gsap, useGSAP } from '@/lib/gsap'
+import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 
 import { CalmButton } from './CalmButton'
 import s from './CalmProjects.module.css'
 import { cls } from './cls'
-import { BAND, FROM_LETTER, FROM_SMALL, letters, OPEN, RISE, SMALL } from './heroEntrance'
+import { glide, SEED } from './glide'
+import { FROM_LETTER, FROM_SMALL, letters, RISE, SMALL } from './heroEntrance'
 import { startInkRiver } from './inkRiver'
 import { LINES, SAMPLE_DATES } from './projects'
 import { holdTopo } from './topoGround'
@@ -48,13 +49,31 @@ const BENDS = [
 /** Where a project sits best on the screen: in the middle, or just under the nav when it is taller. */
 export function projectTop(el: HTMLElement) {
   const r = el.getBoundingClientRect()
-  return r.top + window.scrollY - Math.max(84, (window.innerHeight - r.height) / 2)
+  const nav = document.querySelector<HTMLElement>('header[data-bar]')?.offsetHeight ?? 80
+  return r.top + window.scrollY - Math.max(nav + 4, (window.innerHeight - r.height) / 2)
 }
 
 /** Where the river comes in from the picture above: `at`, the part of the picture's width where its river leaves the
  *  bottom edge, the picture's width over its height, and `gap`, how far in from the screen's sides and the section's
  *  foot the picture sits (it covers one screen, at least 560px tall, less the gap all round). */
 type Source = { at: number; aspect: number; gap: number }
+
+/**
+ * The river's last stretch, down to the masterplan's burgundy card (user, 21 Dec 2026). It lives in the masterplan's
+ * held screen, under the card, so it stays with the card while that grows; what it shows is the foot of the projects'
+ * own river, copied over as it is painted, so the water runs on through the join without a seam.
+ */
+export function RiverEnd({ className }: { className?: string }) {
+  return (
+    <div className={`${s.end} ${className ?? ''}`} data-river-end aria-hidden>
+      <canvas />
+      <svg className={s.flow}>
+        <path />
+        <path />
+      </svg>
+    </div>
+  )
+}
 
 export function CalmProjects({ source }: { source?: Source } = {}) {
   const root = useRef<HTMLDivElement>(null)
@@ -63,7 +82,7 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const flow = useRef<SVGSVGElement>(null)
   const tabs = useRef<HTMLElement>(null)
-  // each project's words and pictures follow the river: called with how far its tip is past the project's dot, in px
+  // each project's words follow the river: called with how far its tip is past the project's dot, in px
   const follow = useRef<((past: number) => void)[]>([])
   const lenis = useLenis()
   const { landmarks } = calm.act2
@@ -88,6 +107,15 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
     // Each project's dot shows once the river has reached it (CSS: hidden until then, only where the river runs).
     const dots = Array.from(track.querySelectorAll<HTMLElement>('[data-dot]'))
     let dotYs: number[] = []
+    // The river's box reaches on under the next section by the height of its last stretch there (RiverEnd).
+    const end = document.querySelector<HTMLElement>('[data-river-end]')
+    const endCanvas = end?.querySelector('canvas')
+    const endFlow = end?.querySelector('svg')
+    const run = () => end?.offsetHeight ?? 0
+    const reachOn = () => sec.style.setProperty('--run', `${run()}px`)
+    reachOn()
+    const seen = new ResizeObserver(reachOn)
+    if (end) seen.observe(end)
     track.dataset.inked = 'true'
     const stop = startInkRiver({
       track,
@@ -108,7 +136,7 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
         const points: [number, number][] = [[mid, ys[0]!]]
         let from = 1
         if (source) {
-          // From the picture (the river's box reaches a little up over it, CSS): it starts at the bottom edge where
+          // From the picture (the river's box reaches a little up behind it, CSS): it starts at the bottom edge where
           // the picture's river leaves it (the picture covers
           // its box, so it is scaled and cut to it), runs on down, bends over to the middle well above the first
           // project's words and comes down into its dot.
@@ -150,6 +178,14 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
           .map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`)
           .join('L')}`
         svg.querySelectorAll('path').forEach((p) => p.setAttribute('d', d))
+        endFlow?.querySelectorAll('path').forEach((p) => {
+          p.setAttribute('d', d)
+          p.setAttribute('transform', `translate(0 ${run() - sec.clientHeight})`)
+        })
+        if (endCanvas) {
+          endCanvas.width = cv.width
+          endCanvas.height = Math.round((run() * cv.height) / sec.clientHeight)
+        }
         const top = sec.getBoundingClientRect().top
         dotYs = dots.map((dot) => {
           const r = dot.getBoundingClientRect()
@@ -157,7 +193,19 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
         })
       },
       onPaint: (p, [, y]) => {
-        svg.style.clipPath = p >= 1 ? 'none' : `inset(0 0 calc(100% - ${Math.max(0, y - 14).toFixed(0)}px) 0)`
+        // the light on the water, up to the brush and no further than this section
+        const own = sec.clientHeight - run()
+        const lit = p >= 1 ? own : Math.min(own, Math.max(0, y - 14))
+        svg.style.clipPath = `inset(0 0 calc(100% - ${lit.toFixed(0)}px) 0)`
+        if (endCanvas && endFlow && endCanvas.height) {
+          const c = endCanvas.getContext('2d')
+          c?.clearRect(0, 0, endCanvas.width, endCanvas.height)
+          c?.drawImage(cv, 0, endCanvas.height - cv.height)
+          // moved, not copied: shown twice, the join would be darker
+          cv.getContext('2d')?.clearRect(0, cv.height - endCanvas.height, cv.width, endCanvas.height)
+          const shown = Math.max(0, y - 14 - own)
+          endFlow.style.clipPath = p >= 1 ? 'none' : `inset(0 0 calc(100% - ${shown.toFixed(0)}px) 0)`
+        }
         dots.forEach((dot, i) => {
           const past = p >= 1 ? Infinity : y - (dotYs[i] ?? 0)
           dot.toggleAttribute('data-reached', past >= -4)
@@ -167,6 +215,7 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
     })
     return () => {
       stop()
+      seen.disconnect()
       delete track.dataset.inked
     }
   }, [source])
@@ -218,24 +267,42 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
   )
 
   // Coming in as the hero does (user, 21 Dec 2026): the name and its line letter by letter, each rising out of its
-  // word; every picture opens from the hero film's band, 41% down and 10px in, to its whole frame. On desktop both
-  // are tied to the river (same day: "match the scroll behaviour and follow the scrolling river"): the letters rise
-  // as its tip comes down to the project's dot, the pictures open as it runs on beside them, and both go back as it
-  // draws back; so they also wait for it on a fast scroll. The small labels and the button come in on their own once
-  // the dot is reached. Without the river it all plays by itself as the project scrolls in.
+  // word. On desktop they are tied to the river (same day: "follow the scrolling river"): the letters rise as its tip
+  // comes down to the project's dot and go back as it draws back; the small labels and the button come in on their own
+  // once the dot is reached. Without the river it all plays by itself as the project scrolls in.
+  // The pictures grow into place with the scroll (same day, after a recording): today's as one group and the concept
+  // each start at an eighth of their size in a top corner of their own place and grow out of it as they come up the
+  // screen: from the right corner in the first project, the left in the second, and so on in turn.
   useGSAP(
     () => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
       const q = gsap.utils.selector(root)
       const byRiver = window.matchMedia('(min-width: 901px)').matches
       const seen: MutationObserver[] = []
+      const stops: (() => void)[] = []
       ;(q('[data-project]') as HTMLElement[]).forEach((project, i) => {
         const find = (sel: string) => project.querySelectorAll(sel)
         const dot = project.querySelector('[data-dot]')
         const name = letters(find(cls(s.name))[0])
         const line = letters(find(cls(s.line))[0])
-        const frames = find(`${cls(s.shots)} > li, ${cls(s.render)}`)
-        const pictures = find(`${cls(s.shots)} img, ${cls(s.render)} img`)
+        const today = find(cls(s.shots))[0] as HTMLElement
+        const grow = gsap.fromTo(
+          [today, ...find(cls(s.render))],
+          { scale: SEED, transformOrigin: i % 2 ? '0% 0%' : '100% 0%' },
+          { scale: 1, ease: 'sine.inOut', duration: 1, paused: true },
+        )
+        const growth = glide((p) => grow.progress(p))
+        const read = (self: ScrollTrigger) => growth.to(self.progress)
+        ScrollTrigger.create({
+          trigger: today,
+          // the group itself changes size, but not where its top is
+          start: 'top 92%',
+          end: 'top 42%',
+          refreshPriority: -1,
+          onUpdate: read,
+          onRefresh: read,
+        })
+        stops.push(growth.stop)
         const small = (tl: gsap.core.Timeline, button: number) =>
           tl
             .fromTo(find(cls(s.label)), FROM_SMALL, SMALL, 0.15)
@@ -249,13 +316,11 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
             .fromTo(find(cls(s.num)), FROM_SMALL, SMALL, 0)
             .fromTo(name, FROM_LETTER, RISE, 0)
             .fromTo(line, FROM_LETTER, RISE, 0.25)
-            .fromTo(frames, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: 'sine.out' }, 0.2)
-            .fromTo(pictures, BAND, { ...OPEN, duration: 1.3, stagger: 0.12 }, 0.2)
           if (dot) tl.fromTo(dot, { scale: 0 }, { scale: 1, duration: 0.7, ease: 'power3.out' }, 0)
           return
         }
 
-        // with the river: two timelines, each moved along by where its tip is
+        // with the river: moved along by where its tip is
         const words = gsap
           .timeline({ paused: true })
           .fromTo(find(cls(s.num)), FROM_SMALL, SMALL, 0)
@@ -271,27 +336,9 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
             { yPercent: 0, ease: 'power2.out', duration: 1, stagger: { amount: 1 } },
             0.35,
           )
-        const opening = gsap
-          .timeline({ paused: true })
-          .fromTo(frames, { autoAlpha: 0 }, { autoAlpha: 1, ease: 'none', duration: 0.25, stagger: 0.08 }, 0)
-          .fromTo(pictures, BAND, { ...OPEN, duration: 1, stagger: 0.08 }, 0)
         const clamp = gsap.utils.clamp(0, 1)
-        // the pictures' top and height below the dot, measured again when the window changes
-        let width = 0
-        let top = 0
-        let tall = 0
-        follow.current[i] = (past) => {
-          if (width !== window.innerWidth) {
-            width = window.innerWidth
-            const d = dot.getBoundingClientRect()
-            const box = find(cls(s.render))[0]!.getBoundingClientRect()
-            top = box.top - (d.top + d.height / 2)
-            tall = box.height
-          }
-          // the words: from 150px above the dot to just past it; the pictures: from a little later to well down beside them
-          words.progress(clamp((past + 150) / 200))
-          opening.progress(clamp((past + 90) / (top + tall * 0.4 + 90)))
-        }
+        // from 150px above the dot to just past it
+        follow.current[i] = (past) => words.progress(clamp((past + 150) / 200))
 
         const labels = small(gsap.timeline({ paused: true }), 0.5)
         const sync = () =>
@@ -304,6 +351,7 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
       return () => {
         follow.current = []
         seen.forEach((w) => w.disconnect())
+        stops.forEach((stop) => stop())
       }
     },
     { scope: root },

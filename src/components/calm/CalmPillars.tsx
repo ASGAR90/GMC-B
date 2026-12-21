@@ -6,6 +6,7 @@ import { calm } from '@/content/home'
 import { gsap, useGSAP } from '@/lib/gsap'
 
 import { cls } from './cls'
+import { FROM_LETTER, FROM_SMALL, letters, RISE, SMALL } from './heroEntrance'
 import s from './CalmPillars.module.css'
 import type { Motion } from './motion'
 import { darkWhile } from './tone'
@@ -16,7 +17,7 @@ import { holdTopo } from './topoGround'
  * It follows straight on from the King's Vision (they belong together but do not fit one screen). Each of the
  * three is set like a logo lockup (the user's reference, 16 Dec 2026): its pattern centred above its name,
  * then one line, over a very faint topo map.
- * Motion v1: the three rise in turn as it scrolls on. Motion v2 (17 Dec 2026): its own full screen; once settled,
+ * Motion v1: the three come in with the hero's entrance as it scrolls on. Motion v2 (17 Dec 2026): its own full screen; once settled,
  * the marks pop in together, the names rise in and the lines follow 0.15 s later (CalmPillars.module.css).
  */
 export function CalmPillars({ motion = 'v1' }: { motion?: Motion }) {
@@ -38,34 +39,22 @@ export function CalmPillars({ motion = 'v1' }: { motion?: Motion }) {
       // Motion only when the visitor has not asked for less. (A plain check, not gsap.matchMedia: its nested
       // contexts made GSAP's cleanup loop forever on hot reload, filling the dev overlay with errors.)
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        // The three rise in turn: mark, name, line.
-        gsap
-          .timeline({
-            paused: true,
-            scrollTrigger: {
-              trigger: root.current,
-              start: 'top 70%',
-              toggleActions: 'play none none reverse',
-            },
-          })
-          .fromTo(
-            q(`${cls(s.glyph)}`),
-            { y: 40, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 1.1, ease: 'power3.out', stagger: 0.14 },
-            0,
-          )
-          .fromTo(
-            q(`${cls(s.name)}`),
-            { y: 24, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 1, ease: 'power2.out', stagger: 0.14 },
-            0.2,
-          )
-          .fromTo(
-            q(`${cls(s.line)}`),
-            { y: 18, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 1, ease: 'power2.out', stagger: 0.14 },
-            0.35,
-          )
+        // The hero's entrance (heroEntrance.ts; user, 21 Dec 2026): each name comes in letter by letter, and its
+        // mark rises out of a hidden edge as the letters do; its line has the hero's short rise and fade.
+        const names = q(cls(s.name)) as HTMLElement[]
+        const split = names.map((n) => letters(n))
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: root.current, start: 'top 70%', toggleActions: 'play none none reverse' },
+        })
+        const marks = q(cls(s.glyph))
+        gsap.set([...names, ...marks], { autoAlpha: 1 })
+        const lines = q(cls(s.line))
+        names.forEach((_, i) => {
+          const at = i * 0.16
+          tl.fromTo(marks[i] ?? [], FROM_LETTER, { ...RISE, duration: 0.95 }, at)
+            .fromTo(split[i] ?? [], FROM_LETTER, { ...RISE }, at + 0.2)
+            .fromTo(lines[i] ?? [], FROM_SMALL, { ...SMALL }, at + 0.55)
+        })
       }
 
       return letTopoGo
@@ -88,7 +77,9 @@ export function CalmPillars({ motion = 'v1' }: { motion?: Motion }) {
           <li key={item.key} className={s.item}>
             <Glyph kind={item.key} />
             <h2 className={s.name}>{item.name}</h2>
-            <p className={s.line}>{item.line}</p>
+            <p className={s.line} data-pillar-line>
+              {item.line}
+            </p>
           </li>
         ))}
       </ul>
@@ -97,11 +88,13 @@ export function CalmPillars({ motion = 'v1' }: { motion?: Motion }) {
 }
 
 /**
- * The three marks are the user's own drawings (Nature, Culture, Compassion; 16 Dec 2026), served from
- * /images/calm. They are used as masks, so they take the text colour.
+ * The three marks are the user's own drawings (a tree, a dzong, a lotus in a hand; 21 Dec 2026), served from
+ * /images/calm as pillar-*.svg. They are used as masks, so they take the text colour.
  */
 function Glyph({ kind }: { kind: string }) {
   return (
-    <span className={s.glyph} style={{ ['--mark' as string]: `url(/images/calm/${kind}.svg)` }} aria-hidden />
+    <span className={s.frame} aria-hidden>
+      <span className={s.glyph} style={{ ['--mark' as string]: `url(/images/calm/pillar-${kind}.svg)` }} />
+    </span>
   )
 }

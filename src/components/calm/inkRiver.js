@@ -341,10 +341,12 @@ export function startInkRiver({ track, sec, cv, h, course, progress, width = 42,
     }
     if (!course) buildStops(narrow, s)
     M = document.createElement('canvas')
-    M.width = cv.width
-    M.height = cv.height
+    // The mask is all soft dabs, so half a pixel per pixel is plenty: a sixteenth of the memory at 2x, which a river
+    // several screens tall needs (short of memory, the browser stops painting other layers).
+    M.width = Math.ceil(W / 2)
+    M.height = Math.ceil(H / 2)
     mx = M.getContext('2d')
-    mx.scale(dpr, dpr)
+    mx.scale(M.width / W, M.height / H)
   }
 
   // story stops along the river, north to south as the masterplan runs
@@ -894,7 +896,7 @@ export function startInkRiver({ track, sec, cv, h, course, progress, width = 42,
     if (p >= 1) {
       ctx.drawImage(S, 0, 0)
     } else {
-      ctx.drawImage(M, 0, 0)
+      ctx.drawImage(M, 0, 0, cv.width, cv.height)
       ctx.globalCompositeOperation = 'source-in'
       ctx.drawImage(S, 0, 0)
     }

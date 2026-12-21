@@ -9,6 +9,68 @@
   --fg-strong: #424a71;
 }
 
+/* It slides up and away while the page is read down, and back (Header.tsx). Reached with the keyboard, it shows. */
+.steady {
+  transition:
+    translate 0.6s var(--ease-settle),
+    color 0.3s,
+    background-color 0.3s;
+}
+
+.steady[data-hidden='true']:not(:has(:focus-visible)) {
+  translate: 0 -101%;
+  transition-duration: 0.45s, 0.3s, 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steady,
+  .steady[data-hidden='true'] {
+    transition: none;
+  }
+}
+
+/* The calm pages' one fixed bar (Header `steady`): the sticky bar's glass, faded in once the page runs under it. */
+.steady::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 6%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.01);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  opacity: 0;
+  transition:
+    opacity 0.5s ease,
+    background-color 0.5s ease;
+  pointer-events: none;
+}
+
+.steady[data-under='true']::before {
+  opacity: 1;
+}
+
+/* With dark words at both ends the glass is milkier, so they still read when a photo passes under it. */
+.steady[data-under='true']:not(:has([data-side='dark']))::before {
+  background: rgb(251 251 251 / 0.58);
+}
+
+/* Its two ends take the colour that reads on what is behind each of them. */
+.steady > [data-side] {
+  transition: color 0.3s;
+}
+
+.steady > [data-side='dark'] {
+  color: #fff;
+}
+
+.steady > [data-side='light']:not([aria-expanded='true']) {
+  color: #424a71;
+}
+
 /* The right group (Search • Experience GMC • Menu): closer together than Tailwind's gap-8 (32px). */
 .links {
   gap: 20px;

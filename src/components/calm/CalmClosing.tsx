@@ -1,6 +1,6 @@
 'use client'
 
-import { type CSSProperties, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 
 import { Footer } from '@/components/footer/Footer'
 import { calm, faq, footer, header, people, zhabtog } from '@/content/home'
@@ -11,6 +11,7 @@ import s from './CalmClosing.module.css'
 import { CalmButton } from './CalmButton'
 import { cls } from './cls'
 import { BAND, FROM_LETTER, FROM_SMALL, letters, OPEN, RISE, SMALL, smallTo } from './heroEntrance'
+import { holdTopo } from './topoGround'
 
 /** The footer: the main site's own (true), or the calm one behind the mountains (false: the user's reference,
  *  16 Dec 2026, replacing the main site's footer the user had asked for earlier the same day). */
@@ -132,7 +133,7 @@ export function CalmClosing() {
           tl.fromTo(letters(person.querySelector(cls(s.pName))), FROM_LETTER, RISE, at).fromTo(
             person.querySelector(cls(s.pRole)),
             { y: 14, opacity: 0 },
-            smallTo(0.8),
+            smallTo(1),
             at + 0.25,
           )
         })
@@ -201,8 +202,12 @@ export function CalmClosing() {
 function CalmPeople() {
   // the calm page's words (feedback by section 12, "The Authority"), over the shared people content
   const a = calm.authority
+  // the pattern, light on the golden ground, whole and centred as on the masterplan
+  const topo = useRef<HTMLCanvasElement>(null)
+  useEffect(() => holdTopo(topo.current, '255, 248, 230'), [])
   return (
     <section id="people" className={s.people} aria-labelledby="calm-people-title">
+      <canvas ref={topo} className={s.pTopo} aria-hidden />
       <header className={s.pHead}>
         <p className={s.script}>{a.script}</p>
         <h2 id="calm-people-title" className={s.title}>

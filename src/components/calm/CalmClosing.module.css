@@ -788,7 +788,26 @@
   column-gap: var(--gap);
   row-gap: clamp(40px, 7vh, 80px);
   align-items: start;
-  padding: clamp(110px, 16vh, 170px) 8vw clamp(64px, 10vh, 110px);
+  /* a golden ground of its own (user, 21 Dec 2026), light words on it, the same room above and below */
+  position: relative;
+  padding: clamp(110px, 16vh, 170px) 8vw;
+  background: #8f704d;
+  color: #fffcf5;
+}
+
+.pTopo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.pHead,
+.pGroup {
+  position: relative;
 }
 
 .pHead {
@@ -820,10 +839,10 @@
   text-wrap: balance;
 }
 
-/* In-section link: the secondary outline in the section's ink (as "See every project" in GMC City now) */
+/* In-section link: the secondary outline in the section's light words (as "See every project" in GMC City now) */
 .inkButton.inkButton[data-variant] {
-  --fill: var(--c-brown);
-  --hover: var(--c-brown);
+  --fill: #fffcf5;
+  --hover: #fffcf5;
 }
 
 .pGroup[data-group='board'] {
@@ -895,7 +914,8 @@
 
 .pGroup[data-group='executive'] .pRole {
   letter-spacing: 0.01em;
-  opacity: 0.8;
+  /* full strength, so the small words stay readable on the gold */
+  opacity: 1;
 }
 
 @media (max-width: 1000px) {

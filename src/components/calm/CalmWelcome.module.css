@@ -8,14 +8,14 @@
   /* one screen to arrive, a long hold while the colour wave runs through the letters, then the words go */
   /* 300vh → 320vh (17 Dec 2026): room for the words to finish leaving before the King's Vision rises in */
   height: 320vh;
-  background: #fff;
+  background: var(--c-paper);
   color: #4f4839;
 }
 
 /* The letters' resting colour once the wave has passed: the King's Vision olive (CalmVision.module.css). Before it, with motion on,
    they start pale grey (below); GSAP carries them grey -> red-orange -> olive (CalmWelcome.tsx). */
 .ch {
-  color: #6b624f;
+  color: var(--words, #6b624f);
 }
 
 .sticky {

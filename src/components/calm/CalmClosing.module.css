@@ -526,7 +526,7 @@
   position: relative;
   z-index: 1;
   padding: clamp(28px, 3.4vw, 56px) clamp(22px, 3.4vw, 56px) calc(var(--h) * 0.34 + 48px);
-  background: #fff;
+  background: var(--c-paper);
   box-shadow: 0 0 0 1px rgb(75 64 52 / 0.08);
 }
 
@@ -714,7 +714,7 @@
    so its ground and that fade are white too, and no band shows where they meet ——— */
 
 .mainFooter > footer {
-  background: #fff;
+  background: var(--c-paper);
   /* its top edge melts into the held ground above, so the contour lines fade out rather than stop on a line */
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%);
   mask-image: linear-gradient(to bottom, transparent, #000 14%);
@@ -723,11 +723,11 @@
 .mainFooter > footer > [aria-hidden]:nth-child(2) {
   background: linear-gradient(
     to bottom,
-    #fff 0%,
-    #fff 8%,
-    rgb(255 255 255 / 0.92) 22%,
-    rgb(255 255 255 / 0.55) 48%,
-    rgb(255 255 255 / 0) 100%
+    var(--c-paper) 0%,
+    var(--c-paper) 8%,
+    rgb(from var(--c-paper) r g b / 0.92) 22%,
+    rgb(from var(--c-paper) r g b / 0.55) 48%,
+    rgb(from var(--c-paper) r g b / 0) 100%
   );
 }
 
@@ -783,7 +783,8 @@
   --cols: 5;
   --gap: clamp(16px, 1.8vw, 32px);
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  /* three portraits beside the heading */
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
   column-gap: var(--gap);
   row-gap: clamp(40px, 7vh, 80px);
   align-items: start;
@@ -845,7 +846,7 @@
 }
 
 .pGroup[data-group='executive'] .pGrid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .person {
@@ -883,7 +884,7 @@
 
 .pGroup[data-group='executive'] .pName {
   margin-top: 0.7em;
-  font-size: clamp(20px, 2vw, 30px);
+  font-size: clamp(19px, 1.75vw, 30px);
 }
 
 .pRole {
@@ -895,31 +896,6 @@
 .pGroup[data-group='executive'] .pRole {
   letter-spacing: 0.01em;
   opacity: 0.8;
-}
-
-/* a short quote under each executive: a thin rule, the words in Lora Italic, a small source line */
-.pQuote {
-  margin: clamp(14px, 2vh, 20px) 0 0;
-  padding-top: clamp(14px, 2vh, 20px);
-  border-top: 1px solid var(--hair);
-}
-
-.pQuoteText {
-  margin: 0;
-}
-
-.pQuoteText p {
-  margin: 0;
-  font-family: var(--font-script);
-  font-size: clamp(15px, 1.25vw, 19px);
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
-.pSource {
-  composes: meta from './type.module.css';
-  margin-top: 0.8em;
-  opacity: 0.6;
 }
 
 @media (max-width: 1000px) {

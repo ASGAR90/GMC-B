@@ -9,6 +9,8 @@ import { gsap, useGSAP } from '@/lib/gsap'
 import { drawTopo } from '../intro/topo'
 import s from './CalmClosing.module.css'
 import { CalmButton } from './CalmButton'
+import { cls } from './cls'
+import { BAND, FROM_LETTER, FROM_SMALL, letters, OPEN, RISE, SMALL, smallTo } from './heroEntrance'
 
 /** The footer: the main site's own (true), or the calm one behind the mountains (false: the user's reference,
  *  16 Dec 2026, replacing the main site's footer the user had asked for earlier the same day). */
@@ -30,6 +32,10 @@ const SHOW_PEOPLE = true
  *  goes behind "See all members"); true brings it back. */
 const SHOW_BOARD = false
 
+/** "Take part" fading out as the Authority arrives: off (user, 21 Dec 2026: the page simply scrolls on over the same
+ *  white ground); true brings the fade back. */
+const THREAD_FADES = false as boolean
+
 /**
  * The close of the calm page (16 Dec 2026): the main site's last sections brought over in the calm guidelines, for
  * the user to change later. The leadership ("Woven by many hands"), Zhabtog & Pelsung volunteers (hidden), the FAQ
@@ -37,8 +43,8 @@ const SHOW_BOARD = false
  * and unchanged.
  *
  * Placed inside the investor section, so it sits on the same held ground (white with the faint contour map) and
- * there is no seam: as it arrives, "Your thread starts here" fades out and its blurred fields fade evenly back to
- * that white (the calm hand-off), then each part's words rise in.
+ * there is no seam: "Your thread starts here" scrolls away over it, and each part comes in as the hero does: its
+ * title letter by letter, its pictures opening from a band (heroEntrance.ts).
  */
 export function CalmClosing() {
   const root = useRef<HTMLDivElement>(null)
@@ -62,7 +68,7 @@ export function CalmClosing() {
         scrub: 0.6,
         refreshPriority: -1,
       }
-      if (thread)
+      if (thread && THREAD_FADES)
         gsap.fromTo(
           thread,
           { autoAlpha: 1 },
@@ -89,44 +95,83 @@ export function CalmClosing() {
           { autoAlpha: 0, ease: 'none', immediateRender: false, scrollTrigger: span },
         )
 
-      // The calm entrance on each part: the words rise 28px and fade in one after another; pictures only fade.
-      const enter = (
-        trigger: Element | undefined,
-        rise: Element[],
-        still: Element[] = [],
-        start = 'top 60%',
-      ) => {
-        if (!trigger) return
-        const tl = gsap.timeline({
+      // Each part comes in as the hero does (user, 21 Dec 2026).
+      const enter = (trigger: Element | undefined, start: string) =>
+        gsap.timeline({
+          scrollTrigger: { trigger, start, toggleActions: 'play none none reverse', refreshPriority: -1 },
+        })
+      // a heading: its lead-in, then its title, letter by letter; whatever else it holds follows
+      const heading = (tl: gsap.core.Timeline, head: Element) => {
+        let at = 0
+        Array.from(head.children).forEach((part) => {
+          if (part.matches(`${cls(s.script)}, ${cls(s.title)}`)) {
+            tl.fromTo(letters(part), FROM_LETTER, RISE, at)
+            at += 0.2
+          } else {
+            tl.fromTo(part, FROM_SMALL, SMALL, at + 0.3)
+            at += 0.1
+          }
+        })
+      }
+
+      // The Authority: the portraits open as they scroll up, the names under them come in once the heading has
+      const head = q(cls(s.pHead))[0]
+      if (head) heading(enter(head, 'top 72%'), head)
+      q(cls(s.pGroup)).forEach((g) => {
+        const portraits = g.querySelectorAll(cls(s.portrait))
+        gsap.fromTo(portraits, BAND, {
+          ...OPEN,
+          stagger: 0.06,
+          scrollTrigger: { trigger: g, start: 'top bottom', end: 'top 25%', scrub: 0.8, refreshPriority: -1 },
+        })
+        const tl = enter(g, 'top 55%')
+        const kicker = g.querySelector(`:scope > ${cls(s.kicker)}`)
+        if (kicker) tl.fromTo(kicker, { y: 14, opacity: 0 }, smallTo(0.6), 0)
+        g.querySelectorAll(cls(s.person)).forEach((person, i) => {
+          const at = 0.3 + i * 0.14
+          tl.fromTo(letters(person.querySelector(cls(s.pName))), FROM_LETTER, RISE, at).fromTo(
+            person.querySelector(cls(s.pRole)),
+            { y: 14, opacity: 0 },
+            smallTo(0.8),
+            at + 0.25,
+          )
+        })
+      })
+
+      const zhabtog = q(cls(s.zhabtog))[0]
+      if (zhabtog) {
+        gsap.fromTo(q(cls(s.zPhoto)), BAND, {
+          ...OPEN,
           scrollTrigger: {
-            trigger,
-            start,
-            toggleActions: 'play none none reverse',
+            trigger: zhabtog,
+            start: 'top bottom',
+            end: 'top 15%',
+            scrub: 0.8,
             refreshPriority: -1,
           },
         })
-        if (still.length)
-          tl.fromTo(still, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.2, ease: 'power2.out' }, 0)
-        tl.fromTo(
-          rise,
-          { y: 28, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 1, ease: 'power2.out', stagger: 0.09 },
-          0.1,
-        )
+        heading(enter(zhabtog, 'top 55%'), q(cls(s.zText))[0]!)
       }
-      // as soon as it shows at the bottom, so it is already coming in while "Take part" fades (no empty screen)
-      enter(q(`.${s.pHead}`)[0], q(`.${s.pHead} > *`), [], 'top bottom')
-      // each group: its name, then the portraits one after another
-      q(`.${s.pGroup}`).forEach((g) =>
-        enter(
-          g,
-          [...Array.from(g.children).slice(0, 1), ...g.querySelectorAll(`.${s.person}`)],
-          [],
-          'top 85%',
-        ),
-      )
-      enter(q(`.${s.zhabtog}`)[0], q(`.${s.zText} > *`), q(`.${s.zFigure}`))
-      enter(q(`.${s.faq}`)[0], [...q(`.${s.faqHead} > *`), ...q(`.${s.item}`)])
+
+      // The questions: the heading, then each one after another, its words letter by letter
+      const faqs = q(cls(s.faq))[0]
+      if (faqs) {
+        const tl = enter(faqs, 'top 62%')
+        heading(tl, q(cls(s.faqHead))[0]!)
+        q(cls(s.item)).forEach((item, i) => {
+          const at = 0.25 + i * 0.12
+          tl.fromTo(item.querySelector(cls(s.num)), { y: 14, opacity: 0 }, smallTo(0.6), at)
+          tl.fromTo(item, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: 'sine.out' }, at)
+            .fromTo(item.querySelectorAll(`${cls(s.icon)}, ${cls(s.a)}`), FROM_SMALL, SMALL, at)
+            .fromTo(
+              letters(item.querySelector(cls(s.qText))),
+              FROM_LETTER,
+              // (the questions are long, so their letters follow one another faster)
+              { ...RISE, stagger: 0.01 },
+              at,
+            )
+        })
+      }
     },
     { scope: root },
   )
@@ -150,7 +195,7 @@ export function CalmClosing() {
 
 /**
  * "Woven by many hands": the GMCA leadership, from the main site, in the calm guidelines. The heading on the left
- * with the two co-chief executives beside it; the board below a hairline, five across. Square portraits on a warm
+ * with the two co-chief executives and Siddharth Shah beside it; the board below a hairline, five across. Square portraits on a warm
  * stone ground (the photos' white backdrops multiply into it), the name in Lora and the role under it.
  */
 function CalmPeople() {
@@ -181,42 +226,31 @@ function CalmPeople() {
         .filter((g) => SHOW_BOARD || g.id !== 'board')
         .map((g) => (
           <div key={g.id} className={s.pGroup} data-group={g.id}>
-            {/* the two co-chief executives stand without a heading over them, as in the reference */}
+            {/* the people beside the heading stand without a heading of their own, as in the reference */}
             {g.id !== 'executive' && <h3 className={s.kicker}>{g.title.join(' ')}</h3>}
             <ul className={s.pGrid}>
-              {people.members
-                .filter((m) => m.group === g.id)
-                .map((m) => {
-                  const ex = a.executives[m.name]
-                  return (
-                    <li key={m.name} className={s.person}>
-                      <div className={s.portrait}>
-                        {m.portrait && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={m.portrait}
-                            alt={
-                              ex
-                                ? `Portrait of ${m.name}, Co-Chief Executive Officer of the Gelephu Mindfulness City Authority.`
-                                : `Portrait of ${m.name}`
-                            }
-                            loading="lazy"
-                          />
-                        )}
-                      </div>
-                      <p className={s.pName}>{m.name}</p>
-                      <p className={s.pRole}>{ex?.role ?? m.role}</p>
-                      {ex && (
-                        <figure className={s.pQuote}>
-                          <blockquote className={s.pQuoteText}>
-                            <p>“{ex.quote}”</p>
-                          </blockquote>
-                          <figcaption className={s.pSource}>{ex.source}</figcaption>
-                        </figure>
-                      )}
-                    </li>
-                  )
-                })}
+              {(g.id === 'executive'
+                ? a.featured.flatMap((f) => {
+                    const m = people.members.find((p) => p.name === f.name)
+                    return m ? [{ ...m, role: f.role, portrait: f.portrait ?? m.portrait }] : []
+                  })
+                : people.members.filter((m) => m.group === g.id && !a.featured.some((f) => f.name === m.name))
+              ).map((m) => (
+                <li key={m.name} className={s.person}>
+                  <div className={s.portrait}>
+                    {m.portrait && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={m.portrait}
+                        alt={`Portrait of ${m.name}, ${m.role}, Gelephu Mindfulness City Authority.`}
+                        loading="lazy"
+                      />
+                    )}
+                  </div>
+                  <p className={s.pName}>{m.name}</p>
+                  <p className={s.pRole}>{m.role}</p>
+                </li>
+              ))}
             </ul>
           </div>
         ))}
@@ -383,23 +417,28 @@ function MistFooter() {
       const el = root.current
       if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
       const q = gsap.utils.selector(el)
-      gsap.fromTo(
-        q(`.${s.mLead} > *, .${s.mCols} > *, .${s.mRule}, .${s.mName} > *, .${s.mBottom}`),
-        { y: 18, autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          duration: 0.9,
-          ease: 'power2.out',
-          stagger: 0.07,
+      // as the hero does (user, 21 Dec 2026): the whole picture opens from a band to its full frame as it scrolls up,
+      // then its line and the city's name letter by letter, and the links and small print a few at a time
+      gsap.fromTo(el, BAND, {
+        ...OPEN,
+        scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 20%', scrub: 0.8, refreshPriority: -1 },
+      })
+      gsap
+        .timeline({
           scrollTrigger: {
             trigger: el,
-            start: 'top 55%',
+            start: 'top 25%',
             toggleActions: 'play none none reverse',
             refreshPriority: -1,
           },
-        },
-      )
+        })
+        .fromTo(letters(q(`${cls(s.mLead)} > ${cls(s.script)}`)[0]), FROM_LETTER, RISE, 0)
+        .fromTo(q(cls(s.mAddress)), { y: 14, opacity: 0 }, smallTo(0.85), 0.3)
+        .fromTo(q(`${cls(s.mCols)} > *`), FROM_SMALL, { ...SMALL, stagger: 0.08 }, 0.3)
+        .fromTo(q(cls(s.mRule)), FROM_SMALL, SMALL, 0.6)
+        .fromTo(q(cls(s.fMark)), FROM_SMALL, SMALL, 0.6)
+        .fromTo(letters(q(cls(s.mWord))[0]), FROM_LETTER, RISE, 0.7)
+        .fromTo(q(cls(s.mBottom)), { y: 14, opacity: 0 }, smallTo(0.75), 0.9)
     },
     { scope: root },
   )

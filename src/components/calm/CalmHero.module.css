@@ -164,7 +164,9 @@
   height: 220vh;
   height: 220svh;
   overflow: visible;
-  background: #fff;
+  /* the hero's ground: the page's (--c-paper, globals.css). Shared with the preloader's. */
+  --ground: var(--c-paper);
+  background: var(--ground);
   color: #4f4839;
 }
 
@@ -175,7 +177,7 @@
   height: 100svh;
   min-height: 480px;
   overflow: hidden;
-  background: #fff;
+  background: var(--ground, #fff);
 }
 
 .topo {

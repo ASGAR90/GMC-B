@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { calm, hero } from '@/content/home'
-import { gsap, useGSAP } from '@/lib/gsap'
+import { gsap, SplitText, useGSAP } from '@/lib/gsap'
 import { headerZone, refreshHeader, setHeroGone } from '@/lib/headerTheme'
 import { useExperience } from '@/lib/store'
 
 import { drawTopo } from '../intro/topo'
 import { CalmButton } from './CalmButton'
 import { cls } from './cls'
+import { landing } from './introLanding'
 import s from './CalmHero.module.css'
 import type { Motion } from './motion'
 import { currentStep, onStep } from './steps/deck'
@@ -176,11 +177,42 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
 
       const enter = () => {
         // The hero rises over the loader (Intro exit="rise"); its band and titles start lower and settle with it.
-        if (!still) {
+        if (!still && !landing.film) {
           gsap.fromTo(
             q(`${cls(s.band)}, ${SHOW_CARD ? cls(s.split) : `${cls(s.row)}:not([data-on-film])`}`),
             { y: () => window.innerHeight * 0.22 },
             { y: 0, duration: 1.3, ease: 'power3.inOut', clearProps: 'transform' },
+          )
+        }
+        // After the film preloader (CalmIntro) the film is already in place; the words come in as the loader's did:
+        // letter by letter, each rising out of its word, then the buttons.
+        if (!still && landing.film) {
+          for (const title of q(cls(s.title)) as HTMLElement[]) {
+            const split = SplitText.create(title, { type: 'words,chars', mask: 'words' })
+            gsap.fromTo(
+              split.chars,
+              { yPercent: 105 },
+              {
+                yPercent: 0,
+                duration: 0.68,
+                ease: 'power2.out',
+                stagger: 0.026,
+                delay: 0.28,
+                onComplete: () => split.revert(),
+              },
+            )
+          }
+          gsap.fromTo(
+            q(cls(s.actions)),
+            { autoAlpha: 0, y: 14 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.75,
+              delay: 1.15,
+              ease: 'sine.out',
+              clearProps: 'transform,opacity,visibility',
+            },
           )
         }
         gsap.fromTo(cue, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, delay: 0.8, ease: 'power1.out' })
@@ -240,7 +272,7 @@ export function CalmHero({ motion = 'v1' }: { motion?: Motion }) {
       // 0.276 of the screen's height below to rest over 1600 ms (EI). Its words do not move: they fade in with
       // the deck's `on` (CalmHero.module.css).
       const enter = () => {
-        if (!still)
+        if (!still && !landing.film)
           gsap.fromTo(
             q(`${cls(s.media)}, ${cls(s.shade)}`),
             { y: () => window.innerHeight * 0.276 },

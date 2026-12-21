@@ -5,6 +5,8 @@ import { CalmClosing } from '@/components/calm/CalmClosing'
 import { CalmDeck } from '@/components/calm/CalmDeck'
 import { CalmDistricts } from '@/components/calm/CalmDistricts'
 import { CalmHero } from '@/components/calm/CalmHero'
+import { CalmIntro } from '@/components/calm/CalmIntro'
+import { CalmIntroCounter } from '@/components/calm/CalmIntroCounter'
 import { CalmInvest } from '@/components/calm/CalmInvest'
 import { CalmMasterplan } from '@/components/calm/CalmMasterplan'
 import { CalmMark } from '@/components/calm/CalmMark'
@@ -19,6 +21,11 @@ import { Intro } from '@/components/intro/Intro'
 import { readOutline } from '@/lib/outline'
 
 export const metadata: Metadata = { title: 'Calm version' }
+
+/** Which preloader opens the page: 'film' (the user's reference recording, 21 Dec 2026: three words, then the hero's
+ *  film grows from the middle into its place), 'counter' (the burgundy counter from the user's artifact, same day) or
+ *  'outline' (the first one: white, the GMC outline drawing itself). The other two are kept. */
+const PRELOADER = 'film' as 'film' | 'counter' | 'outline'
 
 /** The progress tracker (the GMC outline at the bottom middle): hidden 16 Dec 2026 at the user's request. Its
  *  code and styles stay in CalmMark; set this to true to bring it back. */
@@ -36,8 +43,7 @@ const RIVER_FLOWS_ON = false
 
 /**
  * The calm version of the home page (local only for now), built section by section with the user.
- *   Preloader: as on the home page (white, topo lines, the GMC outline drawing itself), but instead of the
- *     dissolve the hero rises over it with a clean edge.
+ *   Preloader: three words, then the hero's film grows from the middle into its place (CalmIntro).
  *   Nav, hero, second section and the line mark: after the user's reference recording (15 Dec 2026):
  *     small type on the picture with no bar, the name alone in the hero, the next section rising over
  *     it with a clean edge, and the GMC outline at the bottom middle, tracing itself as you scroll.
@@ -59,7 +65,9 @@ export default async function Calm({
   const motion = process.env.NEXT_OUTPUT === 'export' ? MOTION : motionFrom((await searchParams).motion)
   return (
     <>
-      <Intro outline={outline} exit="rise" motion={motion} />
+      {PRELOADER === 'outline' && <Intro outline={outline} exit="rise" motion={motion} />}
+      {PRELOADER === 'counter' && <CalmIntroCounter motion={motion} />}
+      {PRELOADER === 'film' && <CalmIntro motion={motion} outline={outline} />}
       <CalmNav motion={motion} />
       {motion === 'v2' ? (
         // Motion v2: the stepped deck. Only the sections converted so far (17 Dec 2026); the rest stay in v1 until

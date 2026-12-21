@@ -13,6 +13,7 @@ import { Dissolve, openAt } from './dissolve'
 import s from './Intro.module.css'
 import { drawPattern } from '../calm/pattern'
 import { EI } from '../calm/steps/ease'
+import { pageReady } from './pageReady'
 import { drawTopo } from './topo'
 
 /**
@@ -26,26 +27,6 @@ import { drawTopo } from './topo'
  * `exit="rise"` (the calm version): no dissolve; the hero rises from the foot of the screen over the loader
  * with a clean edge while the loader drifts up a little (the hero lifts its own picture into place).
  */
-
-/** Wait for fonts and any hero media marked data-intro-wait, capped so a slow file never blocks. */
-function pageReady(timeout = 8000) {
-  const media = Array.from(
-    document.querySelectorAll<HTMLImageElement | HTMLVideoElement>('[data-intro-wait]'),
-  ).map(
-    (el) =>
-      new Promise<void>((resolve) => {
-        if (el instanceof HTMLImageElement ? el.complete : el.readyState >= 3) return resolve()
-        el.addEventListener(el instanceof HTMLImageElement ? 'load' : 'canplaythrough', () => resolve(), {
-          once: true,
-        })
-        el.addEventListener('error', () => resolve(), { once: true })
-      }),
-  )
-  return Promise.race([
-    Promise.all([document.fonts.ready, ...media]).then(() => undefined),
-    new Promise<void>((r) => setTimeout(r, timeout)),
-  ])
-}
 
 /** Counter steps over the first 3.2s, as in the reference (it creeps, then rushes once loaded). */
 const CREEP: [number, number][] = [

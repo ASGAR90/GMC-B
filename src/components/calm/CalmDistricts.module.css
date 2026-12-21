@@ -23,7 +23,7 @@
   position: absolute;
   inset: 0;
   z-index: 20;
-  background: #fff;
+  background: var(--c-paper);
   opacity: var(--veil, 0);
   pointer-events: none;
 }

@@ -26,8 +26,10 @@
   --c-stone: #a89f95;
 
   /* From the reference recording (home intro + hero). */
-  /* page background: white for now (was cream #f5f0e4 / #fbf8ef) */
-  --c-paper: #ffffff;
+  /* page background, and every white ground and white card on /calm: a soft white #FBFBFB (user, 21 Dec 2026; it
+     was #ffffff, #E0DACE tried the same day; before white, cream #f5f0e4 / #fbf8ef). Change it here to change them
+     all. */
+  --c-paper: #fbfbfb;
   --c-paper-light: #ffffff;
   --c-brown: #4b4034;
   --c-brown-soft: #5c5344;

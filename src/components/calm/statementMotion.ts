@@ -15,8 +15,12 @@ const RED = '#ba2e06'
 const INK = '#6b624f'
 
 /** `leave`: when the words go. White above the scene (the section's own padding-top) is not counted as a screen.
- *  `color`: one colour for the wave to leave behind, in place of the red-orange and the olive after it. */
-export function animateStatement(section: HTMLElement, { leave, color }: { leave: number; color?: string }) {
+ *  `color`: one colour for the wave to leave behind, in place of the red-orange and the olive after it.
+ *  `enter: false`: the words are not slid in here; the section brings them in itself (CalmRivers). */
+export function animateStatement(
+  section: HTMLElement,
+  { leave, color, enter = true }: { leave: number; color?: string; enter?: boolean },
+) {
   const pieces = gsap.utils.toArray<HTMLElement>(section.querySelectorAll(cls(s.piece)))
   const inners = pieces.map((el) => el.firstElementChild as HTMLElement)
   const chars = gsap.utils.toArray<HTMLElement>(section.querySelectorAll(cls(s.ch)))
@@ -38,7 +42,7 @@ export function animateStatement(section: HTMLElement, { leave, color }: { leave
 
   // Waiting off stage, pale, until the scroll brings them in (set here and not in the CSS, so the words can
   // never stay hidden if this does not run).
-  gsap.set(pieces, { autoAlpha: 0 })
+  if (enter) gsap.set(pieces, { autoAlpha: 0 })
   gsap.set(chars, { color: GREY })
 
   const tl = gsap.timeline({
@@ -54,14 +58,15 @@ export function animateStatement(section: HTMLElement, { leave, color }: { leave
 
   // In (0.35 → 1 screen, while the section rises over the hero): line by line, the words slide in from
   // the right and gather, their trails fading as they settle. All in place as the section reaches the top.
-  rows.forEach(({ items }, k) => {
-    tl.fromTo(
-      items,
-      { x: off, autoAlpha: 0, '--t': 1, '--d': 1 },
-      { x: 0, autoAlpha: 1, '--t': 0, ease: 'power3.out', duration: 0.45, stagger: 0.03 },
-      0.35 + k * 0.05,
-    )
-  })
+  if (enter)
+    rows.forEach(({ items }, k) => {
+      tl.fromTo(
+        items,
+        { x: off, autoAlpha: 0, '--t': 1, '--d': 1 },
+        { x: 0, autoAlpha: 1, '--t': 0, ease: 'power3.out', duration: 0.45, stagger: 0.03 },
+        0.35 + k * 0.05,
+      )
+    })
 
   // Landed (1.05 → 2 screens): the colour wave, letter by letter in reading order: grey -> red-orange,
   // then the olive following half a wave behind.

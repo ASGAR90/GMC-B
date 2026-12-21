@@ -9,6 +9,7 @@ import type { Outline } from '@/lib/outline'
 
 import { drawTopo } from '../intro/topo'
 import { CalmDistrictDrawer } from './CalmDistrictDrawer'
+import { DISTRICTS_HANDOFF } from './motion'
 import s from './CalmDistricts.module.css'
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`
@@ -174,7 +175,9 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
         // One pin: the districts take n × 55% of a screen of scrolling, the fade one more screen (the numbers
         // rising over it).
         const stopsLen = () => n * 0.55 * window.innerHeight
-        const total = () => stopsLen() + window.innerHeight
+        // (with the plain scroll hand-off there is no fade screen: the pin ends on the last district)
+        const fadeLen = () => (DISTRICTS_HANDOFF === 'dissolve' ? window.innerHeight : 0)
+        const total = () => stopsLen() + fadeLen()
         const tween = gsap.to(
           { p: 0 },
           {
@@ -183,7 +186,8 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
             onUpdate() {
               const px = this.targets()[0].p * total()
               update(Math.min(1, px / stopsLen()))
-              fadeOut(Math.max(0, (px - stopsLen()) / window.innerHeight))
+              if (DISTRICTS_HANDOFF === 'dissolve')
+                fadeOut(Math.max(0, (px - stopsLen()) / window.innerHeight))
             },
             scrollTrigger: {
               trigger: el,

@@ -3,7 +3,7 @@
 
 .vision {
   /* white ground, always (the user's call, 16 Dec 2026) */
-  --stone: #ffffff;
+  --stone: var(--c-paper);
   --olive: #6b624f;
   position: relative;
   /* Comes up over the second section's last screen while its words leave (17 Dec 2026), so no empty white sits

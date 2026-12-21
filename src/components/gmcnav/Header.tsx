@@ -263,7 +263,7 @@ export function Header() {
         ref={root}
         data-bar
         className={`absolute overflow-clip transition-colors duration-300 ${bar}`}
-        style={{ background: menu ? "#ffffff" : "transparent" }}
+        style={{ background: menu ? "#fbfbfb" : "transparent" }}
       >
         <About className="border-transparent" menu={menu} toggle={toggle} />
 
@@ -282,7 +282,7 @@ export function Header() {
           // light line along the top edge and a fainter one along the bottom. No saturation boost: it made the bar
           // a brighter colour than the page behind it. Solid while a full-page menu hangs from it.
           // Over the 3D map a light dark tint, so its white words read on the map's pale haze and cream loading screen.
-          background: menu ? "#ffffff" : map ? "rgb(28 22 16 / 0.28)" : "rgb(255 255 255 / 0.01)",
+          background: menu ? "#fbfbfb" : map ? "rgb(28 22 16 / 0.28)" : "rgb(255 255 255 / 0.01)",
         }}
       >
         <About className="border-transparent" menu={menu} toggle={toggle} />

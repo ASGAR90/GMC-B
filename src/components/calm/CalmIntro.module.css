@@ -1,0 +1,87 @@
+/* The film preloader (CalmIntro.tsx): the hero's own ground and pattern, the words in the calm title style. */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  /* the hero's ground (CalmHero.module.css .v1), so the landing shows no seam */
+  background: var(--c-paper);
+}
+
+/* As the hero's (CalmHero.module.css `.topo`), so nothing moves when the loader fades. */
+.topo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.words {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  margin: 0;
+  padding: 0 24px;
+  text-align: center;
+  white-space: nowrap;
+  /* the hero title's colour, a touch heavier than the titles (user, 21 Dec 2026) */
+  color: #4f4839;
+  font-family: var(--font-big);
+  font-weight: 500;
+  font-size: clamp(20px, min(2.4vw, 4.6vh), 44px);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.part {
+  display: inline-block;
+}
+
+.part + .part {
+  margin-left: 0.32em;
+}
+
+/* Each letter rises out of its word's line. */
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  /* room for the comma's tail */
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+
+.char {
+  display: inline-block;
+}
+
+/* Until the script runs, the letters wait under their lines (no flash of the finished line). */
+:global(html.js) .char {
+  transform: translateY(105%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html.js) .char {
+    transform: none;
+  }
+}
+
+.film {
+  position: absolute;
+  z-index: 1;
+  overflow: hidden;
+  width: 0;
+  height: 0;
+}
+
+.film > * {
+  position: absolute;
+  object-fit: cover;
+  max-width: none;
+}

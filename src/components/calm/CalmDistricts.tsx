@@ -18,6 +18,8 @@ import s from './CalmDistricts.module.css'
 const PHONE = '(max-width: 900px)'
 const SLIDE = 0.9
 const REST = 1
+/** The rest in real seconds: phones play everything faster (lib/gsap.ts), the rest stays as long. */
+const rest = () => REST * gsap.globalTimeline.timeScale()
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -243,9 +245,9 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
         if (!on || !held || still || !phone.matches) return
         const step = () => {
           showStop((shown + 1) % n)
-          next = gsap.delayedCall(SLIDE + REST, step)
+          next = gsap.delayedCall(SLIDE + rest(), step)
         }
-        next = gsap.delayedCall(REST, step)
+        next = gsap.delayedCall(rest(), step)
       }
       auto.current = go
 
@@ -339,9 +341,7 @@ export function CalmDistricts({ outline }: { outline: Outline }) {
             <span className={s.count}>{copy.area.value.toLocaleString('en')}</span> {copy.area.unit}
           </span>
         </p>
-        <p className={s.source}>
-          Source: {copy.area.source} · as of {copy.area.asOf}
-        </p>
+        {/* no source line (user, 21 Dec 2026: no source text anywhere on the site); the copy stays in content */}
       </div>
 
       {/* Centre: topo map, the six districts, and the GMC boundary (assets/svg/gmc-outline.svg) */}

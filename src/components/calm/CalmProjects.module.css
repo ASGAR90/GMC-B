@@ -401,16 +401,30 @@
   }
 }
 
-/* Phones: one column, without the line under the name (user, 21 Dec 2026); the river and the tabs to come. */
+/* Phones: one column, without the line under the name (user, 21 Dec 2026). */
 @media (max-width: 900px) {
   .projects {
     padding: var(--nav-clear) 20px 72px;
   }
-  .river,
+  /* the river runs on here too, as a pale background winding from side to side behind the words (user, 21 Dec
+     2026); the pictures lie over it. Its dots and the tabs stay away. */
+  .projects:has(.river[data-wide]) {
+    padding-top: 112px;
+  }
+  .river {
+    opacity: 0.55;
+  }
   .hold,
   .dot,
   .line {
     display: none;
+  }
+  /* closer together than on desktop */
+  .list {
+    gap: 88px;
+  }
+  .project {
+    gap: 24px;
   }
   .head,
   .compare {

@@ -18,3 +18,4 @@ next-env.d.ts
 # Local tool caches
 /.impeccable/
 /.claude/settings.local.json
+Dockerfile.gate-test

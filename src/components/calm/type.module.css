@@ -105,15 +105,40 @@
     letter-spacing: 0.02em;
   }
 
+  /* Phones (21 Dec 2026): the hierarchy set again for a narrow screen, one clear step between the levels.
+       h1      30px   the hero's title, the largest words on the page (capped by the height on short phones)
+       h2      28px   each section's title
+       lead    17px   a short statement in capitals
+       script  19px   the lead-in over a title
+       body    16px   paragraphs, 1.6 line height (never smaller: 16px is also what keeps iOS from zooming a field)
+       h3      12px   kickers, spaced a little wider so they hold beside the larger titles
+       meta, label 12px, as on desktop (never smaller) */
   @media (max-width: 700px) {
     .h1 {
-      font-size: clamp(28px, 8.4vw, 44px);
+      font-size: clamp(27px, min(8vw, 4.2svh), 36px);
+      line-height: 1.08;
     }
     .h2 {
-      font-size: clamp(26px, 7.6vw, 38px);
+      font-size: clamp(25px, 7.4vw, 34px);
+      line-height: 1.1;
+    }
+    .h3 {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .script {
+      font-size: 19px;
+      line-height: 1.2;
+    }
+    .lead {
+      font-size: 17px;
     }
     .body {
       font-size: 16px;
+      line-height: 1.6;
+    }
+    .numeral {
+      font-size: 22px;
     }
   }
 }

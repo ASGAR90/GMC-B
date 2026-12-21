@@ -663,10 +663,8 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
                       {st.unit && <span className={s.sUnit}>{st.unit}</span>}
                     </p>
                     <div>
+                      {/* no source line (user, 21 Dec 2026: no source text anywhere on the site) */}
                       <p className={s.sLabel}>{st.label}</p>
-                      <p className={s.sSource}>
-                        {st.source} · as of {st.asOf}
-                      </p>
                     </div>
                   </li>
                 ))}

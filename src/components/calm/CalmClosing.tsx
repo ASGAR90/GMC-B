@@ -118,6 +118,9 @@ export function CalmClosing() {
       // The Authority: the portraits open as they scroll up, the names under them come in once the heading has
       const head = q(cls(s.pHead))[0]
       if (head) heading(enter(head, 'top 72%'), head)
+      const after = q(cls(s.pAfter))[0]
+      if (after && getComputedStyle(after).display !== 'none')
+        enter(after, 'top 92%').fromTo(after, FROM_SMALL, SMALL)
       q(cls(s.pGroup)).forEach((g) => {
         const portraits = g.querySelectorAll(cls(s.portrait))
         gsap.fromTo(portraits, BAND, {

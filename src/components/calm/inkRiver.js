@@ -14,7 +14,7 @@ const SHOW_NAMES = false
  * @param {object} parts see inkRiver.d.ts
  * @returns {() => void} stops it and takes its listeners away
  */
-export function startInkRiver({ track, sec, cv, h, course, progress, width = 42, onBuild, onPaint }) {
+export function startInkRiver({ track, sec, cv, h, course, progress, width = 42, maxDpr = 2, onBuild, onPaint }) {
   const ctx = cv.getContext('2d')
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   let seed = 11
@@ -88,7 +88,7 @@ export function startInkRiver({ track, sec, cv, h, course, progress, width = 42,
     W = sec.clientWidth
     H = sec.clientHeight
     // (a very tall river stays under the browsers' limit for a canvas)
-    dpr = Math.min(2, devicePixelRatio || 1, 16000 / H)
+    dpr = Math.min(maxDpr, devicePixelRatio || 1, 16000 / H)
     cv.width = W * dpr
     cv.height = H * dpr
     const narrow = W < 760

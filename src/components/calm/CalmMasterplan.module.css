@@ -235,7 +235,8 @@
     inset: max(12svh, var(--nav-clear)) 16px auto;
     flex-direction: column;
     gap: 0.3em;
-    font-size: 22px;
+    /* its longer line ("The masterplan blueprint.") stays on one line down to the narrowest phone */
+    font-size: min(22px, 5.6vw);
   }
   .right {
     align-self: flex-end;

@@ -1,0 +1,27 @@
+# Runs GMC-V2's key gate test (gate/test.sh) in the real nginx image, before a branch with gate changes goes live.
+# By hand: Actions > Gate test > Run workflow, with the GMC-V2 branch to test.
+name: Gate test
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: GMC-V2 branch, tag or commit
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: TasmirShihab/GMC-V2
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bash gate/test.sh

@@ -171,7 +171,12 @@
 
 .about {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 14px;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
   align-items: center;
   gap: 14px;
   margin-top: 30px;
@@ -201,6 +206,144 @@
   line-height: 1.4;
 }
 
+/* The switch between the two menus, at the top of the sheet: two halves of one pill. */
+.switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 6px 0 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f1efef;
+}
+
+.switch button {
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #656565;
+  font: 600 14px / 1 var(--font-sans);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.switch button[aria-pressed='true'] {
+  background: #111;
+  color: #fff;
+}
+
+/* The way to the 3D map: the first row of the main menu. */
+.map {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 12px 14px 12px 12px;
+  border-radius: 12px;
+  background: #f7f1ef;
+  color: inherit;
+  text-decoration: none;
+}
+
+.mapIcon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  color: #ad4823;
+}
+
+/* About GMCA: the Authority, the King's portrait, then its leaders. */
+.lead {
+  margin-top: 22px;
+}
+
+.leadTitle {
+  margin: 0 0 8px;
+  font-family: var(--font-big);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.2;
+  color: #ad4823;
+}
+
+.king {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 18px auto 0;
+}
+
+.people {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px 0;
+  border-top: 1px solid #ececec;
+}
+
+.personImg {
+  width: 88px;
+  height: auto;
+}
+
+.personName {
+  margin: 0;
+  font-family: var(--font-big);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.25;
+  color: #ad4823;
+}
+
+.personRole {
+  margin: 3px 0 0;
+  color: #666;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.personText {
+  margin: 8px 0 0;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.personText strong {
+  font-weight: 600;
+  color: #373737;
+}
+
+.lead .personText {
+  margin-top: 0;
+}
+
+.more {
+  padding: 10px 14px;
+  border: 1px solid #e2e2e2;
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 500;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.switch button:focus-visible,
+.map:focus-visible,
 .tab:focus-visible,
 .link:focus-visible,
 .card:focus-visible,

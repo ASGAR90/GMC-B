@@ -385,7 +385,10 @@ function Shell({
   );
 }
 
-const PEOPLE = [
+/** About GMCA's sections (its tabs), shared with the phone menu. */
+export const ABOUT_TABS = ["Authority", "Leadership", "Office", "Legislation", "Notice & Publications", "Immigration"];
+
+export const PEOPLE = [
   {
     name: "Lee Seow Hiang",
     img: leeImg,
@@ -539,7 +542,7 @@ export function AboutMenu({ open, id, onClose, full, onFull }: MenuProps) {
       h={791}
       cardH={680}
       fullH={940}
-      labels={["Authority", "Leadership", "Office", "Legislation", "Notice & Publications", "Immigration"]}
+      labels={ABOUT_TABS}
       below={(full) => <AboutStrip full={full} />}
     >
       {(full) => <AboutBody full={full} />}

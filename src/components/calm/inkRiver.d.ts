@@ -16,6 +16,8 @@ export function startInkRiver(
         progress: () => number
         /** the brush's width, before its swells (42) */
         width?: number
+        /** the most canvas pixels per CSS pixel (2); lower it where the river is only a background */
+        maxDpr?: number
         /** called with the river's points, evenly spaced, whenever it is laid out */
         onBuild?: (points: [number, number][]) => void
         /** called after each painting, with how much is painted and where the brush is */

@@ -125,6 +125,9 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
       cv,
       // a thin river (user, 21 Dec 2026; it was 25)
       width: 15,
+      // phones: a pale background, so it is painted at a lower resolution (well under half the pixels to fill on
+      // every scroll step, which is what keeps the scroll smooth there)
+      maxDpr: phone ? 1.25 : undefined,
       course: (w, h) => {
         const top = sec.getBoundingClientRect().top
         // phones: it keeps to the right of the middle, clear of where most of the words (set from the left) are
@@ -307,7 +310,8 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
             { scale: SEED, transformOrigin: i % 2 ? '0% 0%' : '100% 0%' },
             { scale: 1, ease: 'sine.inOut', duration: 1, paused: true },
           )
-          const growth = glide((p) => grow.progress(p))
+          // (phones: a shorter glide, so a picture is there as soon as the finger has brought it up)
+          const growth = glide((p) => grow.progress(p), byRiver ? undefined : 0.18)
           const read = (self: ScrollTrigger) => growth.to(self.progress)
           ScrollTrigger.create({
             trigger: group[0],

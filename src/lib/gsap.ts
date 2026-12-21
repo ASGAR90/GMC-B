@@ -19,6 +19,10 @@ if (typeof window !== 'undefined') {
   gsap.defaults({ ease: 'breath', duration: DURATION.base })
   // Lenis drives scrolling; ScrollTrigger only needs to listen.
   ScrollTrigger.config({ ignoreMobileResize: true })
+  // Phones and tablets (user, 21 Dec 2026: "fast but smooth"): everything that plays in time runs half as fast
+  // again, with the same eases: the letter-by-letter titles, the fades, and the catch-up of what follows the scroll
+  // (a scrub of 0.6 s settles in 0.4). Nothing is cut; on a small screen the desktop's pace reads as waiting.
+  if (window.matchMedia('(max-width: 900px)').matches) gsap.globalTimeline.timeScale(1.5)
   // One screen as the scroll code measures it (window.innerHeight, taken at every refresh), for CSS that
   // has to line up with a scroll length: sections pulled up under a pinned one by "its dissolve's one
   // screen" (Stories, Vision, Thread). On phones 100vh is the tall viewport (toolbar hidden) and

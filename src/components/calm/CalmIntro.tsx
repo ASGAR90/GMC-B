@@ -133,7 +133,8 @@ export function CalmIntro({ motion = 'v1', outline }: { motion?: Motion; outline
     const place = () => {
       const W = window.innerWidth
       const H = Math.max(window.innerHeight, 480)
-      const h = H * st.size
+      // on an upright screen (phones) the map is sized by the width instead, so it stays inside the screen's edges
+      const h = Math.min(H * st.size, ((W - EDGE * 2) / map.aspect) * (st.size / WAITING))
       const w = h * map.aspect
       const small = { w, h, x: (W - w) / 2, y: (H - h) / 2 }
       // the whole frame, covering the map's box

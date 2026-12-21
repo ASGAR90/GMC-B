@@ -152,7 +152,9 @@
 
 /* Phones: the two title lines may wrap; the buttons stay side by side while they fit. */
 @media (max-width: 700px) {
+  /* the title runs on as one sentence and breaks into even lines, at the phone's h1 size (type.module.css) */
   .line {
+    display: inline;
     white-space: normal;
   }
 }
@@ -434,5 +436,38 @@
   }
   .row .actions {
     justify-content: flex-start;
+  }
+  .title {
+    /* capped by the height too, so on a short phone its three lines stay under the header */
+    font-size: clamp(24px, min(8vw, 3.9svh), 36px);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  /* the two buttons share the row on the narrowest phones instead of stacking and pushing the title up */
+  .row .actions {
+    flex-wrap: nowrap;
+    gap: 10px;
+    align-self: stretch;
+  }
+  .row .actions > * {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding-inline: clamp(12px, 4.4vw, 26px);
+    white-space: nowrap;
+  }
+  .title .lead {
+    font-size: 19px;
+  }
+  /* the white above the film is short here: the birds keep to its top right, clear of the title, and the clouds
+     go paler so the words over them stay easy to read */
+  .birds {
+    top: 11svh;
+    left: 46%;
+    width: 54%;
+    height: 9svh;
+    object-position: 100% 50%;
+  }
+  .cloud {
+    opacity: 0.45;
   }
 }

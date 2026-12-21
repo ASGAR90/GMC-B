@@ -1,0 +1,217 @@
+/* The menu on phones (PhoneMenu.tsx): a sheet under the header, unrolled by --o (0 rolled up, 1 open; registered in
+   nav.css). Shown only under 1024px, where the desktop menus are hidden (.desk, Header.module.css). */
+
+.sheet {
+  --o: 0;
+  position: fixed;
+  inset: var(--nav-h) 0 0;
+  z-index: 50;
+  display: none;
+  visibility: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  /* one readable column, centred on a tablet */
+  padding: 8px max(20px, calc((100vw - 560px) / 2)) calc(28px + env(safe-area-inset-bottom));
+  background: #fbfbfb;
+  color: #111;
+  font-family: var(--font-sans);
+  text-align: left;
+  outline: none;
+  clip-path: inset(0 0 calc((1 - var(--o)) * 100%) 0);
+}
+
+@media (width < 64rem) {
+  .sheet {
+    display: block;
+  }
+}
+
+/* The sections: one row that swipes sideways, running off the right edge so it reads as more to come. */
+.tabs {
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  position: relative;
+  flex: none;
+  /* a 48px row: easy to hit with a thumb */
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #777;
+  font: 500 14px / 1 var(--font-sans);
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+
+.tab::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: #cc5959;
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tab[aria-pressed='true'] {
+  color: #111;
+}
+
+.tab[aria-pressed='true']::after {
+  scale: 1 1;
+}
+
+.links {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  border-bottom: 1px solid #ececec;
+  color: inherit;
+  text-decoration: none;
+}
+
+.linkTitle {
+  font-family: var(--font-big);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.25;
+  color: #ad4823;
+}
+
+.chevron {
+  width: 14px;
+  height: 14px;
+  color: #999;
+}
+
+.link:active,
+.about:active {
+  background: #f7f1ef;
+}
+
+/* The promo card, as in the desktop menu: coral with its pale frame, the woven shape at its foot. */
+.card {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin: 28px 6px 0;
+  padding: 22px 20px 20px;
+  overflow: clip;
+  border-radius: 12px;
+  background: #cc5959;
+  box-shadow: 0 0 0 6px #f2d9d9;
+  color: #fff;
+  text-decoration: none;
+}
+
+.cardKicker {
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.cardTitle {
+  max-width: 13em;
+  font-family: var(--font-big);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.12;
+}
+
+.cardGo {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin-top: 10px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: rgb(54 54 54 / 0.24);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.cardShape {
+  position: absolute;
+  right: -34px;
+  bottom: -30px;
+  width: 190px;
+  max-width: none;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.about {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 14px;
+  margin-top: 30px;
+  padding: 14px 0;
+  border-top: 1px solid #e5e5e5;
+  color: inherit;
+  text-decoration: none;
+}
+
+.aboutLogo {
+  width: 48px;
+  height: auto;
+}
+
+.aboutTitle {
+  display: block;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.aboutText {
+  display: block;
+  margin-top: 2px;
+  color: #666;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.tab:focus-visible,
+.link:focus-visible,
+.card:focus-visible,
+.about:focus-visible {
+  outline: 2px solid #cc5959;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .tab::after {
+    transition: none;
+  }
+}

@@ -292,23 +292,27 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
         const name = letters(find(cls(s.name))[0])
         const line = letters(find(cls(s.line))[0])
         const today = find(cls(s.shots))[0] as HTMLElement
-        const grow = gsap.fromTo(
-          [today, ...find(cls(s.render))],
-          { scale: SEED, transformOrigin: i % 2 ? '0% 0%' : '100% 0%' },
-          { scale: 1, ease: 'sine.inOut', duration: 1, paused: true },
-        )
-        const growth = glide((p) => grow.progress(p))
-        const read = (self: ScrollTrigger) => growth.to(self.progress)
-        ScrollTrigger.create({
-          trigger: today,
-          // the group itself changes size, but not where its top is
-          start: 'top 92%',
-          end: 'top 42%',
-          refreshPriority: -1,
-          onUpdate: read,
-          onRefresh: read,
+        const pictures = [today, ...(find(cls(s.render)) as unknown as HTMLElement[])]
+        // side by side they grow as one, on today's place; stacked (phones) each grows as it comes up itself
+        ;(byRiver ? [pictures] : pictures.map((p) => [p])).forEach((group) => {
+          const grow = gsap.fromTo(
+            group,
+            { scale: SEED, transformOrigin: i % 2 ? '0% 0%' : '100% 0%' },
+            { scale: 1, ease: 'sine.inOut', duration: 1, paused: true },
+          )
+          const growth = glide((p) => grow.progress(p))
+          const read = (self: ScrollTrigger) => growth.to(self.progress)
+          ScrollTrigger.create({
+            trigger: group[0],
+            // the group itself changes size, but not where its top is
+            start: 'top 92%',
+            end: byRiver ? 'top 42%' : 'top 58%',
+            refreshPriority: -1,
+            onUpdate: read,
+            onRefresh: read,
+          })
+          stops.push(growth.stop)
         })
-        stops.push(growth.stop)
         const small = (tl: gsap.core.Timeline, button: number) =>
           tl
             .fromTo(find(cls(s.label)), FROM_SMALL, SMALL, 0.15)

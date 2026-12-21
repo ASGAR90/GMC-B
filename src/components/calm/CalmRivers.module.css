@@ -269,4 +269,8 @@
     display: inline;
     white-space: normal;
   }
+  /* the lines run on as one sentence here, so each needs its space back */
+  .line::after {
+    content: ' ';
+  }
 }

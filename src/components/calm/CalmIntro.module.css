@@ -85,3 +85,15 @@
   object-fit: cover;
   max-width: none;
 }
+
+/* Phones: the line is wider than the screen, so it sets on two lines (the words still fly to their corners from
+   wherever they stand). */
+@media (max-width: 700px) {
+  .words {
+    padding: 0 16px;
+    white-space: normal;
+    font-size: clamp(16px, 5vw, 22px);
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+}

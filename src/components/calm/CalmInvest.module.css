@@ -1503,6 +1503,93 @@
   }
 }
 
+/* Phones: the split page stacks. The title, its line and the small portrait on the white above; the photo with the
+   four figures takes the rest of the screen. Everything is in the flow here, so nothing can run over anything. */
+@media (max-width: 700px) {
+  .split {
+    --side: 20px;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .sLeft {
+    --ts: clamp(30px, 9.6vw, 44px);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 14px 16px;
+    padding: clamp(76px, 11svh, 96px) var(--side) 20px;
+  }
+  .sTitle {
+    position: static;
+    grid-column: 1 / -1;
+  }
+  .sLead {
+    font-size: 20px;
+  }
+  .sLine {
+    position: static;
+    max-width: none;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .sPortrait {
+    position: static;
+    width: 64px;
+  }
+  .sFigures {
+    /* clear of the Ask GMC pill at the foot of the screen */
+    bottom: 84px;
+  }
+  /* the four figures two by two, each number over its words: half the height of a list, so they fit a short phone */
+  .sFigures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+  .sFigure {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 6px;
+    padding: clamp(10px, 1.6svh, 14px) 0;
+  }
+  .sFigure:nth-last-child(2) {
+    border-bottom: 1px solid rgb(251 246 238 / 0.28);
+  }
+  .sValue {
+    font-size: clamp(26px, 7.4vw, 34px);
+  }
+  .sSource {
+    margin-top: 3px;
+  }
+}
+
+/* Short phones: the small portrait goes and the line takes the whole width, so the photo keeps room for all four
+   figures. */
+@media (max-width: 700px) and (max-height: 700px) {
+  .sLeft {
+    grid-template-columns: 1fr;
+    padding-top: 72px;
+    padding-bottom: 16px;
+  }
+  .sPortrait {
+    display: none;
+  }
+  .sFigures {
+    bottom: 76px;
+  }
+  /* the same source under every figure is dropped here; the numbers and their words stay */
+  .sSource {
+    display: none;
+  }
+}
+
+/* Tablets: the line at the foot of the white half stays inside it. */
+@media (min-width: 701px) and (max-width: 1000px) {
+  .sLine {
+    right: var(--side);
+  }
+}
+
 @media (max-width: 520px) {
   .track {
     --per: 1;

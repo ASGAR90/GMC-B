@@ -122,7 +122,7 @@ export function CalmAct2() {
         // everything starts in its place before the scroll reaches it (a staggered part would show until its turn)
         gsap.set(card, { autoAlpha: 1 })
         gsap.set(title, FROM_LETTER)
-        gsap.set([notes, q(cls(s.foot))], FROM_SMALL)
+        gsap.set(notes, FROM_SMALL)
         const rise = { yPercent: 0, duration: 0.3, ease: 'power2.out', stagger: { amount: 0.22 } }
         const small = { y: 0, autoAlpha: 1, duration: 0.3, ease: 'sine.out' }
         gsap
@@ -139,7 +139,6 @@ export function CalmAct2() {
           // open past its edges, so its shadow shows
           .fromTo(card, BAND, { ...OPEN, clipPath: 'inset(-20% -80px -20% -80px)', duration: 0.9 }, 0)
           .fromTo(title, FROM_LETTER, rise, 0.3)
-          .fromTo(q(cls(s.foot)), FROM_SMALL, small, 0.55)
           .fromTo(notes, FROM_SMALL, { ...small, stagger: 0.05 }, 0.6)
         return
       }
@@ -474,7 +473,7 @@ export function CalmAct2() {
                 <span>{act2.heading.slice(1).join(' ')}</span>
               </h2>
             )}
-            <p className={s.foot}>{act2.card.foot}</p>
+            {/* its foot line ("gmc.bt · as of ...") is a source line: gone with the others (user, 21 Dec 2026) */}
           </div>
         </div>
       </div>

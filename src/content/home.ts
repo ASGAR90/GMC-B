@@ -795,16 +795,16 @@ export const calm = {
     title: ['Held in trust', 'for Bhutan'],
     chair: 'GMCA Board of Directors · Chaired by His Majesty The King',
     body: 'Bhutanese and global minds, guiding the city across aviation, infrastructure, law, education and green finance.',
-    /** Shown beside the heading, in this order (user, 21 Dec 2026: Siddharth Shah joins the two co-chief executives,
-     *  and the quotes under them are taken out). `portrait` replaces the shared one, framed to match the others. */
+    /** Shown beside the heading, in this order (user, 21 Dec 2026: Siddharth Shah first, then the two co-chief
+     *  executives, and the quotes under them are taken out). `portrait` replaces the shared one, framed to match the others. */
     featured: [
-      { name: 'Seow Hiang Lee', role: 'Co-Chief Executive Officer and Board Member' },
-      { name: 'Yee Ean Pang', role: 'Co-Chief Executive Officer and Board Member' },
       {
         name: 'Siddharth Shah',
         role: 'Board Director',
         portrait: '/images/board/siddharth-shah-portrait.webp',
       },
+      { name: 'Seow Hiang Lee', role: 'Co-Chief Executive Officer and Board Member' },
+      { name: 'Yee Ean Pang', role: 'Co-Chief Executive Officer and Board Member' },
     ] as { name: string; role: string; portrait?: string }[],
   },
   /** The calm footer's landscape (the user's picture, 16 Dec 2026): misty forested hills over the valley. The main

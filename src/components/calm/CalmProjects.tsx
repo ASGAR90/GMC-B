@@ -430,10 +430,10 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
                 <p className={s.line}>{LINES[l.id]}</p>
               </header>
 
-              <div className={s.compare}>
+              <div className={s.compare} data-tall={l.yesterday ? true : undefined}>
                 <section className={s.half}>
                   <div className={s.label}>
-                    <h4 className={s.kind}>Today</h4>
+                    <h4 className={s.kind}>{l.yesterday ? 'Now' : 'Today'}</h4>
                     {/* a percentage only where the draft gives one */}
                     <p className={s.when}>
                       {latest?.pct && `${latest.pct} complete · `}
@@ -444,7 +444,12 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
                     {l.today.map((shot, n) => (
                       <li key={shot.src}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={shot.src} alt={`${l.name} today, picture ${n + 1}`} loading="lazy" />
+                        <img
+                          src={shot.src}
+                          alt={shot.alt ?? `${l.name} today, picture ${n + 1}`}
+                          style={{ objectPosition: shot.at }}
+                          loading="lazy"
+                        />
                       </li>
                     ))}
                   </ul>
@@ -452,12 +457,17 @@ export function CalmProjects({ source }: { source?: Source } = {}) {
 
                 <section className={s.half}>
                   <div className={s.label}>
-                    <h4 className={s.kind}>The concept</h4>
-                    <p className={s.when}>Render</p>
+                    <h4 className={s.kind}>{l.yesterday ? 'Yesterday' : 'The concept'}</h4>
+                    {!l.yesterday && <p className={s.when}>Render</p>}
                   </div>
                   <div className={s.render}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={l.render.src} alt={l.render.alt} loading="lazy" />
+                    <img
+                      src={(l.yesterday ?? l.render).src}
+                      alt={(l.yesterday ?? l.render).alt}
+                      style={l.yesterday ? { objectPosition: l.yesterday.at } : { scale: l.render.zoom }}
+                      loading="lazy"
+                    />
                   </div>
                   <CalmButton
                     href={calm.act2.end.link.href}

@@ -45,7 +45,8 @@
 /* the left half: the title, a small photo over its last line, a portrait photo and the line at the foot. The title
    and the photo are placed by the same numbers, so the light copy inside the photo lines up with the title. */
 .sLeft {
-  --ts: clamp(44px, min(6.4vw, 10.5vh), 112px);
+  /* the longest line, "Landscape &", stays well inside the white half */
+  --ts: clamp(38px, min(5.2vw, 10.5vh), 96px);
   --tTop: clamp(120px, 19vh, 180px);
   --tLeft: calc(var(--side) + clamp(16px, 3vw, 48px));
   --oTop: calc(var(--tTop) + var(--ts) * 1.2);

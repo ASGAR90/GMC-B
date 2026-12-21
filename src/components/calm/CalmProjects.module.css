@@ -189,6 +189,8 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
+  /* the same height with or without a date, so the pictures on both sides stay level */
+  min-height: 18px;
 }
 
 .kind {
@@ -230,6 +232,17 @@
   grid-row: span 2;
 }
 
+/* Now and yesterday (Project 108): yesterday's photo is an upright one, so both boxes are a little taller, and it shows
+   the whole spire and the crew under it. The upper pictures keep their wide shape, for the whole row of people. */
+.compare[data-tall] .shots,
+.compare[data-tall] .render {
+  aspect-ratio: 7 / 6;
+}
+
+.compare[data-tall] .shots {
+  grid-template-rows: 46fr 54fr;
+}
+
 .shots > li {
   min-width: 0;
   min-height: 0;
@@ -242,6 +255,15 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* a render may be enlarged in its box (its `zoom`), up from the bottom edge */
+.render {
+  overflow: hidden;
+}
+
+.render img {
+  transform-origin: 50% 100%;
 }
 
 .button {

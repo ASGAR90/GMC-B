@@ -312,6 +312,29 @@
   text-align: center;
 }
 
+/* Phones (user, 22 Dec 2026): the pill is its icon alone, a round button in the same corner, so it covers less of
+   the page. Its name stays for screen readers. */
+@media (max-width: 700px) {
+  .root {
+    right: 16px;
+    bottom: 16px;
+  }
+  .pill {
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+  }
+  .pillLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .panel,
   .typing {

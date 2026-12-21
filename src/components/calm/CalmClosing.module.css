@@ -988,6 +988,22 @@
   }
 }
 
+/* "See all members": in the header beside the portraits; on phones after them instead, the full width */
+.pFootCta {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .pHeadCta {
+    display: none;
+  }
+  .pFootCta {
+    display: flex;
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+
 @media (max-width: 560px) {
   .people {
     --cols: 2;

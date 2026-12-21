@@ -909,7 +909,7 @@ export function CalmInvest({ children, backdrop }: { children?: ReactNode; backd
                   <div className={c.words}>
                     <div className={c.top}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <img fetchPriority="low"
                         className={c.mark}
                         src="/images/gmc-logo-color.png"
                         alt=""

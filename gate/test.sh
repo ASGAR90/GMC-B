@@ -89,7 +89,8 @@ open / | grep -q "SITE-SECRET index" || fail "/ with the key"; pass
 open /invest | grep -q "SITE-SECRET invest" || fail "/invest with the key"; pass
 open /landmarks/ | grep -q "SITE-SECRET map" || fail "/landmarks/ with the key"; pass
 open /images/king.png | grep -q "SITE-SECRET image" || fail "an image with the key"; pass
-open /_next/static/app.js | grep -qi "cache-control: public, max-age=31536000, immutable" || fail "the build files' cache"; pass
+open /_next/static/app.js | grep -qi "cache-control: private, max-age=31536000, immutable" || fail "the build files' cache"; pass
+open /video/hero.mp4 | grep -qi "cache-control: private, max-age=600, stale-while-revalidate" || fail "the media cache"; pass
 open / | grep -qi "cache-control: no-cache" || fail "the pages' cache"; pass
 open /calm/ | grep -q "^HTTP/1.1 301" || fail "/calm/ no longer goes to /calm"; pass
 open /nope | grep -q "^HTTP/1.1 404" || fail "a missing page is not a 404"; pass

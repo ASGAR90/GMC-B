@@ -183,7 +183,7 @@ export function CalmVision({ motion = 'v1', river = false }: { motion?: Motion; 
             <img className={s.sideR} src={calm.vision.work.src} alt={calm.vision.work.alt} />
             <div className={s.frame}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <img fetchPriority="low"
                 src={vision.image.src}
                 alt={vision.image.alt}
                 width={vision.image.width}

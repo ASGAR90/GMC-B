@@ -20,8 +20,8 @@ import { Inter } from 'next/font/google'
  */
 export const lora = localFont({
   src: [
-    { path: './fonts/Lora-VariableFont_wght.ttf', weight: '400 700', style: 'normal' },
-    { path: './fonts/Lora-Italic-VariableFont_wght.ttf', weight: '400 700', style: 'italic' },
+    { path: './fonts/Lora-VariableFont_wght.woff2', weight: '400 700', style: 'normal' },
+    { path: './fonts/Lora-Italic-VariableFont_wght.woff2', weight: '400 700', style: 'italic' },
   ],
   variable: '--font-lora',
   display: 'swap',
@@ -34,7 +34,7 @@ export const lora = localFont({
  * needing font-style. Not preloaded, so it downloads only on pages that use it.
  */
 export const loraItalic = localFont({
-  src: './fonts/Lora-Italic-VariableFont_wght.ttf',
+  src: './fonts/Lora-Italic-VariableFont_wght.woff2',
   weight: '400 700',
   style: 'normal',
   variable: '--font-lora-italic',
@@ -44,7 +44,7 @@ export const loraItalic = localFont({
 })
 
 export const baltime = localFont({
-  src: './fonts/Baltime.ttf',
+  src: './fonts/Baltime.woff2',
   weight: '400',
   variable: '--font-baltime',
   display: 'swap',
@@ -52,7 +52,7 @@ export const baltime = localFont({
 })
 
 export const parisienne = localFont({
-  src: './fonts/Parisienne-Regular.ttf',
+  src: './fonts/Parisienne-Regular.woff2',
   weight: '400',
   variable: '--font-parisienne',
   display: 'swap',

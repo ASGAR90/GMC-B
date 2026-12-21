@@ -560,7 +560,7 @@ function MistFooter() {
       <div className={s.mName}>
         <a className={s.fMark} href="#top" aria-label="Gelephu Mindfulness City, back to top">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={header.logoOnLight} alt="" width={238} height={240} />
+          <img fetchPriority="low" src={header.logoOnLight} alt="" width={238} height={240} />
         </a>
         <p className={s.mWord} aria-hidden>
           {m.wordmark}
@@ -685,7 +685,7 @@ function MountainFooter() {
           <div className={s.fName}>
             <a className={s.fMark} href="#top" aria-label="Gelephu Mindfulness City, back to top">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={header.logoOnLight} alt="" width={238} height={240} />
+              <img fetchPriority="low" src={header.logoOnLight} alt="" width={238} height={240} />
             </a>
             <p className={s.wordmark} aria-hidden>
               {footer.wordmark.map((line) => (

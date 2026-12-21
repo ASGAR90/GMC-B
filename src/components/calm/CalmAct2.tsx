@@ -443,7 +443,7 @@ export function CalmAct2() {
           data-full={!SHOW_PANEL || undefined}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={SHOW_PANEL ? act2.background : act2.full.src} alt={SHOW_PANEL ? '' : act2.full.alt} />
+          <img fetchPriority="low" src={SHOW_PANEL ? act2.background : act2.full.src} alt={SHOW_PANEL ? '' : act2.full.alt} />
           <div className={s.card}>
             <div className={s.cardTop}>
               <p className={s.note}>
@@ -460,7 +460,7 @@ export function CalmAct2() {
             </div>
             <div className={s.window}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={act2.window.src} alt={act2.window.alt} />
+              <img fetchPriority="low" src={act2.window.src} alt={act2.window.alt} />
             </div>
             {SHOW_PANEL ? (
               <p className={s.title}>

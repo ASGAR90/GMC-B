@@ -113,8 +113,12 @@ p {
   margin: 0;
 }
 
-a {
-  color: inherit;
+/* In the base layer, so a colour class on a link wins over it (the menus' Tailwind classes sit in the utilities
+   layer, which any unlayered rule beats: the promo card's white words came out in the page's ink, 21 Dec 2026). */
+@layer base {
+  a {
+    color: inherit;
+  }
 }
 
 :focus-visible {
